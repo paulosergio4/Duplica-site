@@ -4,17 +4,18 @@
 // Para criar uma tela nova: copie um arquivo desta pasta, mude o "id",
 // "rotulo", "visivel" e "render", e acrescente aqui.
 // =====================================================================
-import { telaFiscal } from './fiscal.js?v=e906fe0';
-import { telaFinanceiro } from './financeiro.js?v=e906fe0';
-import { telaCalendario } from './calendario.js?v=e906fe0';
-import { telaContasFixas } from './contas-fixas.js?v=e906fe0';
-import { telaContabilidade } from './contabilidade.js?v=e906fe0';
-import { telaUsuarios } from './usuarios.js?v=e906fe0';
-import { telaFiliais } from './filiais.js?v=e906fe0';
-import { telaRecebimento } from './recebimento.js?v=e906fe0';
-import { telaTransferencias } from './transferencias.js?v=e906fe0';
+import { telaFiscal } from './fiscal.js?v=13b6044';
+import { telaFinanceiro } from './financeiro.js?v=13b6044';
+import { telaCalendario } from './calendario.js?v=13b6044';
+import { telaContasFixas } from './contas-fixas.js?v=13b6044';
+import { telaContabilidade } from './contabilidade.js?v=13b6044';
+import { telaUsuarios } from './usuarios.js?v=13b6044';
+import { telaFiliais } from './filiais.js?v=13b6044';
+import { telaRecebimento } from './recebimento.js?v=13b6044';
+import { telaTransferencias } from './transferencias.js?v=13b6044';
+import { telaEntrada } from './entrada.js?v=13b6044';
 
-export const TELAS = [telaFiscal, telaRecebimento, telaTransferencias, telaFinanceiro, telaCalendario, telaContasFixas, telaContabilidade, telaUsuarios, telaFiliais];
+export const TELAS = [telaFiscal, telaRecebimento, telaEntrada, telaTransferencias, telaFinanceiro, telaCalendario, telaContasFixas, telaContabilidade, telaUsuarios, telaFiliais];
 
 /** Telas que a pessoa logada pode ver */
 export const telasDe = (perfil) => TELAS.filter((t) => t.visivel(perfil));

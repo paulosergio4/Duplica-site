@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=e906fe0';
-import { dvChave } from '../util/chave.js?v=e906fe0';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=13b6044';
+import { dvChave } from '../util/chave.js?v=13b6044';
 
 const CHAVE = 'duplica-demo-v1';
 const SESSAO = 'duplica-demo-sessao';
@@ -703,4 +703,21 @@ export const apiDemo = {
     salvar(); return { produtos: Object.keys(d.produtos).length, codigos, completados };
   },
   async contarProdutos() { eu(); return { total: Object.keys(carregar().produtos || {}).length, atualizado: null }; },
+
+  // ---------------- entrada no ERP (demo) ----------------
+  async notasParaEntrada() {
+    eu(); const d = carregar();
+    return (d.recebimentos || []).filter((r) => r.finalizado_em && r.nota_id).map((r) => {
+      const n = d.notas.find((x) => x.id === r.nota_id) || {};
+      const itens = (d.itens || []).filter((i) => i.nota_id === r.nota_id);
+      return { recebimento_id: r.id, nota_id: n.id, filial_id: n.filial_id, numero: n.numero, serie: n.serie, fornecedor: n.fornecedor, valor: n.valor,
+        emissao: n.emissao, finalizado_em: r.finalizado_em, finalizado_por: r.finalizado_por, entrada_em: r.entrada_em || null, entrada_por: r.entrada_por || null,
+        total: itens.length, conferidos: itens.filter((i) => i.conferido_em).length, divergentes: itens.filter((i) => i.ean_divergente).length };
+    });
+  },
+  async marcarEntrada(ids, feita = true) {
+    const p = eu(); const d = carregar(); let n = 0;
+    for (const r of d.recebimentos || []) if (ids.includes(r.id) && r.finalizado_em) { r.entrada_em = feita ? agora() : null; r.entrada_por = feita ? p.nome : null; n++; }
+    salvar(); return n;
+  },
 };

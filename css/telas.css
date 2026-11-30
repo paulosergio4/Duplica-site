@@ -319,3 +319,11 @@
 .tr-rodape .bp{flex:1 1 200px;height:52px}
 .tr-arquivo{display:inline-flex;align-items:center;cursor:pointer}
 @media (max-width:520px){.tr-item{flex-wrap:wrap}.tr-item>div{flex-basis:100%}.tr-q{margin-right:auto;text-align:left}}
+
+/* ---------- Entrada no ERP (escritório) ---------- */
+.tr-cartao.ent{align-items:flex-start}
+.ent-selos{display:flex;gap:6px;flex-wrap:wrap}
+.ent-feita{height:40px;font-size:13px}
+.ent-det{flex-basis:100%;margin:0;padding:10px 12px;border-radius:10px;background:var(--creme-2);font-size:13px;display:flex;flex-direction:column;gap:8px}
+.ent-prob{display:flex;flex-direction:column;gap:2px}
+.ent-prob small{color:var(--alerta-txt)}
