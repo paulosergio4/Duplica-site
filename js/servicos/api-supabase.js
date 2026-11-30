@@ -7,8 +7,8 @@
 // Usuários → função "usuarios" no servidor          (supabase/functions/usuarios)
 // =====================================================================
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { CONFIG } from '../config.js?v=13b6044';
-import { normalizarLogin } from '../util/formato.js?v=13b6044';
+import { CONFIG } from '../config.js?v=47dffd0';
+import { normalizarLogin } from '../util/formato.js?v=47dffd0';
 
 // login guardado só nesta aba (sessionStorage): fechou a aba ou o navegador, pede usuário e senha de novo
 let guarda;
@@ -114,7 +114,8 @@ export const apiSupabase = {
     // conferência de produtos: quantos itens de cada nota já foram conferidos
     const conferencia = emp.data?.recebimento_desde ? await this.resumoConferencia(emp.data.recebimento_desde).catch(() => []) : [];
     // Entrada no ERP: notas que o CD terminou (para o número no menu do Fiscal)
-    const eu = perfis.find((x) => x.id === (await sb.auth.getUser()).data?.user?.id);
+    const meuId = (await sb.auth.getUser()).data?.user?.id;
+    const eu = perfis.find((x) => x.id === meuId);
     const entNotas = eu && (eu.papel === 'gerente' || eu.setor === 'Fiscal') ? await this.notasParaEntrada().catch(() => undefined) : undefined;
     return { empresa: emp.data, filiais, perfis, notas: [...notas.values()], boletos, recorrencias, recebimentos, conferencia, ...(entNotas ? { entNotas } : {}) };
   },
