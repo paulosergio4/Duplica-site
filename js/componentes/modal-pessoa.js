@@ -9,19 +9,20 @@
 //   data-acao="avancar"       data-id="<boleto>"
 //   data-acao="avancar-lote"  data-nota="<nota>" data-etapa="esperado|chegou|enviado"
 // =====================================================================
-import { estado, boletoDe, notaDe, filialDe, pessoasAtivas } from '../nucleo/estado.js?v=b874cc2';
-import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=b874cc2';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=b874cc2';
-import { docNota } from './comuns.js?v=b874cc2';
-import { esc, brl, dataBR } from '../util/formato.js?v=b874cc2';
-import { podeFiscal } from '../nucleo/regras.js?v=b874cc2';
-import { modalAvulsoHtml, modalParcelasHtml } from './modal-avulso.js?v=b874cc2';
-import { modalEditarPessoaHtml, modalMensagemAcessoHtml } from '../telas/usuarios.js?v=b874cc2';
-import { modalFotosBoletoHtml, modalVerNotaHtml } from '../telas/recebimento.js?v=b874cc2';
-import { modalQualProdutoHtml } from '../telas/conferencia.js?v=b874cc2';
-import { modalAssociarHtml } from './ler-boleto.js?v=b874cc2';
-import { modalPagarHtml } from '../telas/financeiro.js?v=b874cc2';
-import { modalRelatorioHtml } from './relatorio.js?v=b874cc2';
+import { estado, boletoDe, notaDe, filialDe, pessoasAtivas } from '../nucleo/estado.js?v=e906fe0';
+import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=e906fe0';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=e906fe0';
+import { docNota } from './comuns.js?v=e906fe0';
+import { esc, brl, dataBR } from '../util/formato.js?v=e906fe0';
+import { podeFiscal } from '../nucleo/regras.js?v=e906fe0';
+import { modalAvulsoHtml, modalParcelasHtml } from './modal-avulso.js?v=e906fe0';
+import { modalEditarPessoaHtml, modalMensagemAcessoHtml } from '../telas/usuarios.js?v=e906fe0';
+import { modalFotosBoletoHtml, modalVerNotaHtml } from '../telas/recebimento.js?v=e906fe0';
+import { modalTransferencia } from '../telas/transferencias.js?v=e906fe0';
+import { modalQualProdutoHtml } from '../telas/conferencia.js?v=e906fe0';
+import { modalAssociarHtml } from './ler-boleto.js?v=e906fe0';
+import { modalPagarHtml } from '../telas/financeiro.js?v=e906fe0';
+import { modalRelatorioHtml } from './relatorio.js?v=e906fe0';
 
 const ROTULO = { esperado: 'Chegou', chegou: 'Enviado ao financeiro', enviado: 'Visto do financeiro' };
 
@@ -95,6 +96,7 @@ function modalCancelarHtml(bs) {
 
 export function modalHtml() {
   if (!estado.modal) return '';
+  if (String(estado.modal.tipo).startsWith('tr-')) return modalTransferencia();
   if (estado.modal.tipo === 'avulso') return modalAvulsoHtml();
   if (estado.modal.tipo === 'associar') return modalAssociarHtml();
   if (estado.modal.tipo === 'editar-pessoa') return modalEditarPessoaHtml();

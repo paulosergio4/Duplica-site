@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=b874cc2';
-import { dvChave } from '../util/chave.js?v=b874cc2';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=e906fe0';
+import { dvChave } from '../util/chave.js?v=e906fe0';
 
 const CHAVE = 'duplica-demo-v1';
 const SESSAO = 'duplica-demo-sessao';
@@ -637,9 +637,70 @@ export const apiDemo = {
 
   /** Só no modo demo: apaga tudo e volta aos dados de exemplo */
   async reiniciarDemo() { db = dadosIniciais(); salvar(); },
+
+  // ---------------- transferências (demo: tudo no navegador) ----------------
+  async transferencias() {
+    eu(); const d = carregar();
+    return (d.transferencias || []).map((t) => ({ ...t, itens: (d.transfItens || []).filter((i) => i.transferencia_id === t.id) }))
+      .sort((a, b) => (a.criado_em < b.criado_em ? 1 : -1));
+  },
+  async novaTransferencia(destinoId) {
+    const p = eu(); const d = carregar();
+    d.transferencias = d.transferencias || []; d.seqTransf = (d.seqTransf || 0) + 1;
+    d.transferencias.push({ id: d.seqTransf, destino_id: destinoId, situacao: 'separando', criado_perfil: p.id, criado_por: p.nome, criado_em: agora() });
+    salvar(); return d.seqTransf;
+  },
+  async buscarProduto(codigo) {
+    eu(); const d = carregar(); const c = String(codigo || '').replace(/\D/g, '').replace(/^0+/, '');
+    const e = (d.produtoEans || {})[c] || (c.length <= 7 && (d.produtos || {})[c] ? c : null);
+    return e && d.produtos?.[e] ? { item: e, ...d.produtos[e] } : null;
+  },
+  async somarItemTransferencia(id, codigo, qtd) {
+    eu(); const d = carregar(); const c = String(codigo || '').replace(/\D/g, '').replace(/^0+/, '');
+    if (!c) throw new Error('Bipe ou digite o código do produto.');
+    if (!(qtd > 0)) throw new Error('Digite a quantidade (maior que zero).');
+    const prod = await this.buscarProduto(c);
+    d.transfItens = d.transfItens || [];
+    let it = d.transfItens.find((i) => i.transferencia_id === id && i.codigo === c);
+    if (it) it.quantidade += qtd;
+    else { d.seqTI = (d.seqTI || 0) + 1; it = { id: d.seqTI, transferencia_id: id, codigo: c, item: prod?.item || null, descricao: prod?.descricao || null, quantidade: qtd, criado_em: agora() }; d.transfItens.push(it); }
+    salvar(); return it;
+  },
+  async quantidadeItemTransferencia(itemId, qtd) {
+    eu(); const d = carregar();
+    if (!(qtd > 0)) d.transfItens = d.transfItens.filter((i) => i.id !== itemId);
+    else d.transfItens.find((i) => i.id === itemId).quantidade = qtd;
+    salvar();
+  },
+  async enviarTransferencia(id) {
+    eu(); const d = carregar(); const t = d.transferencias.find((x) => x.id === id);
+    if (!(d.transfItens || []).some((i) => i.transferencia_id === id)) throw new Error('Bipe pelo menos um produto antes de enviar.');
+    t.situacao = 'enviada'; t.enviado_em = agora(); salvar();
+  },
+  async cancelarTransferencia(id) { eu(); const d = carregar(); d.transferencias.find((x) => x.id === id).situacao = 'cancelada'; salvar(); },
+  async marcarTransferenciasGeradas(ids, nota = null, gerada = true) {
+    const p = eu(); const d = carregar(); let n = 0;
+    for (const t of d.transferencias) if (ids.includes(t.id) && ['enviada', 'gerada'].includes(t.situacao)) {
+      Object.assign(t, gerada ? { situacao: 'gerada', gerado_em: agora(), gerado_por: p.nome, nota_numero: nota || t.nota_numero } : { situacao: 'enviada', gerado_em: null, gerado_por: null }); n++;
+    }
+    salvar(); return n;
+  },
+  async importarProdutos(linhas) {
+    eu(); const d = carregar(); d.produtos = d.produtos || {}; d.produtoEans = d.produtoEans || {};
+    const limpa = (t) => String(t || '').replace(/\D/g, '').replace(/^0+/, '');
+    let codigos = 0;
+    for (const l of linhas) {
+      const item = limpa(l.item); if (!item || !l.descricao) continue;
+      d.produtos[item] = { descricao: l.descricao, unidade: l.unidade || null };
+      const e = limpa(l.ean); if (e.length >= 7) { d.produtoEans[e] = item; codigos++; }
+    }
+    let completados = 0;
+    for (const i of d.transfItens || []) {
+      const t = (d.transferencias || []).find((x) => x.id === i.transferencia_id);
+      const item = d.produtoEans[i.codigo];
+      if (!i.item && item && t && ['separando', 'enviada'].includes(t.situacao)) { i.item = item; i.descricao = d.produtos[item].descricao; completados++; }
+    }
+    salvar(); return { produtos: Object.keys(d.produtos).length, codigos, completados };
+  },
+  async contarProdutos() { eu(); return { total: Object.keys(carregar().produtos || {}).length, atualizado: null }; },
 };
-
-function reg(boleto_id, acao, detalhe, p) {
-  carregar().historico.push({ boleto_id, acao, detalhe, feito_por_nome: p.nome, feito_em: agora() });
-}
-

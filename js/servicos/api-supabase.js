@@ -7,8 +7,8 @@
 // Usuários → função "usuarios" no servidor          (supabase/functions/usuarios)
 // =====================================================================
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { CONFIG } from '../config.js?v=b874cc2';
-import { normalizarLogin } from '../util/formato.js?v=b874cc2';
+import { CONFIG } from '../config.js?v=e906fe0';
+import { normalizarLogin } from '../util/formato.js?v=e906fe0';
 
 // login guardado só nesta aba (sessionStorage): fechou a aba ou o navegador, pede usuário e senha de novo
 let guarda;
@@ -393,5 +393,64 @@ export const apiSupabase = {
     const { data, error } = await sb.rpc('salvar_filial', { nome_filial: nome, cnpj_filial: cnpj });
     falha(error);
     return data;
+  },
+
+  // ---------------- transferências do CD (sem caderno) ----------------
+  /** Transferências dos últimos 30 dias (e as abertas de qualquer data), com os produtos */
+  async transferencias() {
+    const corte = new Date(); corte.setDate(corte.getDate() - 30);
+    return buscarTodas(() => sb.from('transferencias').select('*, itens:transferencia_itens(*)')
+      .or(`situacao.in.(separando,enviada),criado_em.gte.${corte.toISOString()}`)
+      .order('criado_em', { ascending: false }));
+  },
+  async novaTransferencia(destinoId) {
+    const { data, error } = await sb.rpc('nova_transferencia', { p_destino: destinoId });
+    falha(error);
+    return data;
+  },
+  async buscarProduto(codigo) {
+    const { data, error } = await sb.rpc('buscar_produto', { codigo });
+    falha(error);
+    return data;
+  },
+  async somarItemTransferencia(id, codigo, qtd) {
+    const { data, error } = await sb.rpc('transferencia_somar', { p_id: id, p_codigo: codigo, p_qtd: qtd });
+    falha(error);
+    return data;
+  },
+  async quantidadeItemTransferencia(itemId, qtd) {
+    const { error } = await sb.rpc('transferencia_quantidade', { p_item: itemId, p_qtd: qtd });
+    falha(error);
+  },
+  async enviarTransferencia(id) {
+    const { error } = await sb.rpc('enviar_transferencia', { p_id: id });
+    falha(error);
+  },
+  async cancelarTransferencia(id) {
+    const { error } = await sb.rpc('cancelar_transferencia', { p_id: id });
+    falha(error);
+  },
+  async marcarTransferenciasGeradas(ids, nota = null, gerada = true) {
+    const { data, error } = await sb.rpc('transferencias_geradas', { p_ids: ids, p_nota: nota, p_gerada: gerada });
+    falha(error);
+    return data;
+  },
+  /** Cadastro de produtos (CSV do Avanço): manda em lotes de 2.000 linhas */
+  async importarProdutos(linhas, aoAvancar) {
+    let produtos = 0, codigos = 0;
+    for (let i = 0; i < linhas.length; i += 2000) {
+      const { data, error } = await sb.rpc('importar_produtos', { lote: linhas.slice(i, i + 2000) });
+      falha(error);
+      produtos += data.produtos; codigos += data.codigos;
+      aoAvancar?.(Math.min(linhas.length, i + 2000), linhas.length);
+    }
+    const { data: completados } = await sb.rpc('completar_itens_transferencia');
+    return { produtos, codigos, completados: completados || 0 };
+  },
+  async contarProdutos() {
+    const { count, error } = await sb.from('produtos').select('item', { count: 'exact', head: true });
+    falha(error);
+    const { data } = await sb.from('produtos').select('atualizado_em').order('atualizado_em', { ascending: false }).limit(1);
+    return { total: count || 0, atualizado: data?.[0]?.atualizado_em || null };
   },
 };

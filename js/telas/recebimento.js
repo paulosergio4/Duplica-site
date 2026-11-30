@@ -9,15 +9,15 @@
 // Fiscal/Admin veem TODAS as notas (XML) desde empresas.recebimento_desde,
 // "Não chegou" / "Chegou", e podem marcar na tela que chegou.
 // =====================================================================
-import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=b874cc2';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=b874cc2';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=b874cc2';
-import { cabecalho, toastHtml, vazio, docNota, pillEtapa } from '../componentes/comuns.js?v=b874cc2';
-import { esc, plural, brl, dataBR, dataHoraBR } from '../util/formato.js?v=b874cc2';
-import { chaveValida, chaveFormatada, numeroDaChave } from '../util/chave.js?v=b874cc2';
-import { abrirCamera, bip } from '../util/camera.js?v=b874cc2';
-import { lerBoleto } from '../util/boleto.js?v=b874cc2';
-import { conferenciaHtml, seloConferencia, resumoDaNota } from './conferencia.js?v=b874cc2';
+import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=e906fe0';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=e906fe0';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=e906fe0';
+import { cabecalho, toastHtml, vazio, docNota, pillEtapa } from '../componentes/comuns.js?v=e906fe0';
+import { esc, plural, brl, dataBR, dataHoraBR } from '../util/formato.js?v=e906fe0';
+import { chaveValida, chaveFormatada, numeroDaChave } from '../util/chave.js?v=e906fe0';
+import { abrirCamera, bip } from '../util/camera.js?v=e906fe0';
+import { lerBoleto } from '../util/boleto.js?v=e906fe0';
+import { conferenciaHtml, seloConferencia, resumoDaNota } from './conferencia.js?v=e906fe0';
 
 /** Recebimento (o primeiro, não repetido) de cada nota */
 function recebimentoDaNota(notaId) {

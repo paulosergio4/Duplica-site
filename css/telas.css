@@ -281,3 +281,41 @@
 /* cartão (boleto, conferência, terminar) aberto dentro do próprio ticket */
 .rec-tickets .rec-ticket .rec-banner{grid-column:1/-1;flex:1 1 100%;width:100%;margin-top:4px}
 .rec-banner .receber-resultado{box-shadow:none}
+
+/* ---------- Transferências do CD (sem caderno) ---------- */
+.tr-col{display:flex;flex-direction:column;gap:20px;max-width:860px}
+.tr-nova{height:56px;font-size:17px;align-self:flex-start}
+.tr-acoes{display:flex;gap:8px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--linha)}
+.tr-acoes .bp[disabled],.tr-rodape .bp[disabled]{opacity:.45;cursor:not-allowed}
+.tr-cartao{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--linha);flex-wrap:wrap}
+.tr-cartao:last-child{border-bottom:0}
+.tr-check{width:22px;height:22px;accent-color:var(--petroleo);flex:none}
+.tr-abrir{flex:1 1 220px;min-width:0;text-align:left;background:none;border:0;padding:0;color:var(--cafe);display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.tr-abrir b{font-size:15px;color:var(--petroleo)}
+.tr-abrir small{color:var(--terra);font-size:12.5px}
+.tr-lojas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:20px}
+.tr-loja{min-height:96px;border-radius:14px;border:1.5px solid var(--nevoa);background:var(--branco);color:var(--petroleo);font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;cursor:pointer;text-align:center}
+.tr-loja .num{font-size:30px;font-weight:800;line-height:1}
+.tr-loja:hover,.tr-loja:focus-visible{background:var(--creme-2)}
+.tr-passo{display:flex;flex-direction:column;gap:12px;padding:18px 20px;border-bottom:1px solid var(--linha)}
+.tr-camera{height:60px;font-size:17px}
+.tr-codigo{display:flex;gap:8px}
+.tr-codigo .inp{flex:1;min-width:0}
+.tr-prod{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:12px;background:var(--creme-2)}
+.tr-prod b{font-size:16px;color:var(--petroleo)}
+.tr-prod small{color:var(--terra)}
+.tr-qtd{height:64px;font-size:28px;font-weight:800;text-align:center}
+.tr-linha-botoes{display:flex;gap:8px;flex-wrap:wrap}
+.tr-linha-botoes .bp{flex:1}
+.tr-itens{display:flex;flex-direction:column}
+.tr-item{display:flex;align-items:center;gap:10px;padding:11px 20px;border-bottom:1px solid var(--linha)}
+.tr-item>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tr-item b{font-size:14px;overflow-wrap:anywhere}
+.tr-item small{color:var(--terra);font-size:12px}
+.tr-item.sem b{color:var(--alerta-txt)}
+.tr-q{font-size:18px;font-weight:800;min-width:52px;text-align:right}
+.tr-item .bg{height:36px;padding:0 10px}
+.tr-rodape{display:flex;gap:8px;flex-wrap:wrap;padding:16px 20px}
+.tr-rodape .bp{flex:1 1 200px;height:52px}
+.tr-arquivo{display:inline-flex;align-items:center;cursor:pointer}
+@media (max-width:520px){.tr-item{flex-wrap:wrap}.tr-item>div{flex-basis:100%}.tr-q{margin-right:auto;text-align:left}}

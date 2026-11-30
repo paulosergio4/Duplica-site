@@ -1,0 +1,377 @@
+// =====================================================================
+// DUPLICA · telas/transferencias.js
+// Transferências do CD (Matriz, loja 3) para as lojas, sem caderno.
+//   Quem separa: "Nova transferência" → escolhe a loja → bipa (câmera,
+//   leitor de mão ou digitando) e digita a quantidade → "Enviar para o fiscal".
+//   Fiscal: vê as enviadas, baixa a planilha "Lista exata" (Loja;Item;
+//   Descricao;Quantidade) para o Transfera lançar no ERP e marca "Nota gerada".
+//   O Transfera precisa do código interno do Avanço: ele vem do cadastro de
+//   produtos (CSV do Avanço, subido aqui pelo Fiscal toda semana).
+// Quem vê: Recebimento, Fiscal e gerente.
+// =====================================================================
+import { estado, filialDe } from '../nucleo/estado.js?v=e906fe0';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=e906fe0';
+import { desenhar } from '../nucleo/desenhar.js?v=e906fe0';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=e906fe0';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=e906fe0';
+import { abrirCamera, bip } from '../util/camera.js?v=e906fe0';
+
+const ORIGEM_LOJA = 3;   // o CD fica na Matriz
+const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
+const numeroLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;
+const lojasDestino = () => estado.filiais.filter((f) => numeroLoja(f) && numeroLoja(f) !== ORIGEM_LOJA)
+  .sort((a, b) => numeroLoja(a) - numeroLoja(b));
+const qtdBR = (q) => Number(q).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+const numero = (t) => Number(String(t || '').trim().replace(/\./g, '').replace(',', '.'));
+const tr = () => (estado.transf || []).find((t) => t.id === estado.trAberta);
+
+const SITUACAO = {
+  separando: ['Separando', 'p-breve'],
+  enviada: ['Enviada ao fiscal', 'p-esperado'],
+  gerada: ['Nota gerada', 'p-visto'],
+  cancelada: ['Cancelada', 'p-vencido'],
+};
+
+async function carregar() {
+  estado.trCarregando = true;
+  try {
+    const [lista, cad] = await Promise.all([estado.api.transferencias(), ehFiscal(estado.perfil) ? estado.api.contarProdutos() : null]);
+    estado.transf = lista;
+    if (cad) estado.trCadastro = cad;
+  } catch (e) { avisar(e.message, true); estado.transf = estado.transf || []; }
+  estado.trCarregando = false;
+  desenhar();
+}
+
+export const telaTransferencias = {
+  id: 'transferir',
+  rotulo: () => 'Transferências',
+  visivel: (p) => ehFiscal(p) || p.setor === 'Recebimento',
+
+  render() {
+    if (!estado.transf && !estado.trCarregando) setTimeout(carregar, 0);
+    const corpo = estado.trEscolhendo ? escolherLoja()
+      : estado.trAberta && tr() ? editor(tr())
+      : lista();
+    return cabecalho('CD Matriz → lojas', 'Transferências') + toastHtml() + corpo;
+  },
+};
+
+// ------------------------------- lista -------------------------------
+function cartao(t, comSelecao) {
+  const [rot, cls] = SITUACAO[t.situacao];
+  const loja = filialDe(t.destino_id);
+  const itens = t.itens || [];
+  const semCod = itens.filter((i) => !i.item).length;
+  const sel = (estado.trSel || []).includes(t.id);
+  return `<div class="tr-cartao">
+    ${comSelecao ? `<input type="checkbox" class="tr-check" data-acao="tr-sel" data-id="${t.id}" aria-label="Escolher transferência ${t.id}"${sel ? ' checked' : ''}>` : ''}
+    <button type="button" class="tr-abrir" data-acao="tr-abrir" data-id="${t.id}">
+      <b>${esc(loja?.nome || 'Loja')}</b>
+      <small>${plural(itens.length, 'produto', 'produtos')} · separado por ${esc(t.criado_por || '')} · ${dataHoraBR(t.enviado_em || t.criado_em)}${t.nota_numero ? ` · NF ${esc(t.nota_numero)}` : ''}</small>
+    </button>
+    <span class="pill ${cls}">${rot}</span>
+    ${semCod && t.situacao !== 'gerada' && t.situacao !== 'cancelada' ? `<span class="pill p-vencido" title="Produtos sem código interno no cadastro">${semCod} sem código</span>` : ''}
+  </div>`;
+}
+
+function lista() {
+  const p = estado.perfil, fiscal = ehFiscal(p);
+  if (!estado.transf) return `<section class="secao"><p style="padding:20px;margin:0">Carregando as transferências…</p></section>`;
+  const todas = estado.transf;
+  const abertas = todas.filter((t) => t.situacao === 'separando' && (fiscal || t.criado_perfil === p.id));
+  const enviadas = todas.filter((t) => t.situacao === 'enviada');
+  const geradas = todas.filter((t) => t.situacao === 'gerada').slice(0, 30);
+  const selecionadas = (estado.trSel || []).filter((id) => enviadas.some((t) => t.id === id) || geradas.some((t) => t.id === id));
+
+  const novo = `<button class="bp tr-nova" type="button" data-acao="tr-nova">+ Nova transferência</button>`;
+  const secAbertas = `<section class="secao"><div class="secao-h"><h2>Separando agora</h2><button class="bg" type="button" data-acao="tr-atualizar">Atualizar</button></div>
+    ${abertas.length ? abertas.map((t) => cartao(t, false)).join('') : vazio('Nenhuma transferência sendo separada. Toque em "Nova transferência" para começar.')}</section>`;
+
+  if (!fiscal) {
+    const minhas = todas.filter((t) => t.criado_perfil === p.id && t.situacao !== 'separando').slice(0, 15);
+    return `<div class="tr-col">${novo}${secAbertas}
+      <section class="secao"><div class="secao-h"><h2>Que eu enviei</h2></div>${minhas.length ? minhas.map((t) => cartao(t, false)).join('') : vazio('As transferências que você enviar aparecem aqui.')}</section></div>`;
+  }
+
+  const cad = estado.trCadastro;
+  const acoesFiscal = `<div class="tr-acoes">
+      <button class="bp" type="button" data-acao="tr-baixar"${selecionadas.length ? '' : ' disabled'}>Baixar planilha (${selecionadas.length})</button>
+      <button class="bg" type="button" data-acao="tr-gerada"${selecionadas.length ? '' : ' disabled'}>Marcar nota gerada</button>
+      <button class="bg" type="button" data-acao="tr-todas">Escolher todas</button>
+    </div>`;
+  return `<div class="tr-col">${novo}
+    <section class="secao"><div class="secao-h"><div><h2>${plural(enviadas.length, 'transferência para gerar nota', 'transferências para gerar nota')}</h2>
+      <small style="color:var(--terra)">Escolha, baixe a planilha e abra no Transfera em "Lista exata".</small></div></div>
+      ${acoesFiscal}
+      ${enviadas.length ? enviadas.map((t) => cartao(t, true)).join('') : vazio('Nada enviado pelo CD ainda.')}</section>
+    ${secAbertas}
+    <section class="secao"><div class="secao-h"><h2>Notas geradas (30 dias)</h2></div>
+      ${geradas.length ? geradas.map((t) => cartao(t, true)).join('') : vazio('As transferências marcadas como "Nota gerada" ficam aqui.')}</section>
+    <section class="secao"><div class="secao-h"><div><h2>Cadastro de produtos</h2>
+      <small style="color:var(--terra)">${cad ? `${cad.total.toLocaleString('pt-BR')} produtos${cad.atualizado ? ` · atualizado em ${dataHoraBR(cad.atualizado)}` : ''}` : '…'}</small></div>
+      <label class="bg tr-arquivo">Atualizar (CSV do Avanço)<input type="file" id="tr-cadastro" accept=".csv,.txt,text/csv,text/plain" hidden multiple></label></div>
+      <p style="margin:0;padding:14px 20px;font-size:13px;line-height:1.5;color:var(--terra)">É o cadastro que diz o código interno de cada código de barras, e o Transfera precisa dele. Suba toda semana o CSV do Avanço com as colunas Item, Descrição e Ean (pode ser em vários arquivos de uma vez). Produto novo que ainda não está no cadastro aparece como "sem código" na transferência.</p>
+      ${estado.trImportando ? `<p style="margin:0;padding:0 20px 16px;font-weight:700">${esc(estado.trImportando)}</p>` : ''}</section>
+  </div>`;
+}
+
+// --------------------------- escolher loja ---------------------------
+function escolherLoja() {
+  const lojas = lojasDestino();
+  return `<section class="secao"><div class="secao-h"><h2>Para qual loja vai?</h2><button class="bg" type="button" data-acao="tr-voltar">Voltar</button></div>
+    <div class="tr-lojas">${lojas.map((f) => `<button type="button" class="tr-loja" data-acao="tr-criar" data-id="${f.id}"><span class="num">${numeroLoja(f)}</span>${esc(f.nome.replace(/^loja\s*\d+\s*[-·]\s*/i, ''))}</button>`).join('')
+      || '<p style="margin:0">Nenhuma loja cadastrada com o nome "Loja N". Ajuste em Filiais.</p>'}</div></section>`;
+}
+
+// ------------------------------ editor -------------------------------
+function editor(t) {
+  const p = estado.perfil;
+  const loja = filialDe(t.destino_id);
+  const pode = t.situacao === 'separando' || (t.situacao === 'enviada' && ehFiscal(p));
+  const itens = [...(t.itens || [])].sort((a, b) => (a.criado_em < b.criado_em ? 1 : -1));
+  const total = itens.reduce((s, i) => s + Number(i.quantidade), 0);
+  const b = estado.trBipado;
+  const [rot, cls] = SITUACAO[t.situacao];
+
+  const passo = !pode ? '' : b ? `<form class="tr-passo" id="form-tr-qtd" novalidate>
+        <div class="tr-prod"><b>${esc(b.produto?.descricao || 'Produto sem cadastro')}</b>
+          <small class="num">${esc(b.codigo)}${b.produto?.item ? ` · cód. ${esc(b.produto.item)}` : ' · sem código interno'}${b.produto?.unidade ? ` · ${esc(b.produto.unidade)}` : ''}</small></div>
+        <div class="field"><label for="tr-qtd">Quantidade que vai</label>
+          <input class="inp num tr-qtd" id="tr-qtd" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+        ${estado.erroForm.trQtd ? `<p class="erro" role="alert">${esc(estado.erroForm.trQtd)}</p>` : ''}
+        <div class="tr-linha-botoes"><button class="bp" type="submit">Adicionar</button><button class="bg" type="button" data-acao="tr-desistir" style="height:46px">Outro produto</button></div>
+      </form>`
+    : `<div class="tr-passo">
+        <button class="bp tr-camera" type="button" data-acao="tr-camera">Bipar com a câmera</button>
+        <form id="form-tr-codigo" novalidate class="tr-codigo">
+          <label for="tr-cod" class="sr">Código de barras ou código interno</label>
+          <input class="inp num" id="tr-cod" inputmode="numeric" autocomplete="off" placeholder="ou digite / use o leitor e Enter">
+          <button class="bg" type="submit" style="height:48px">OK</button>
+        </form>
+        ${estado.erroForm.trCod ? `<p class="erro" role="alert">${esc(estado.erroForm.trCod)}</p>` : ''}
+      </div>`;
+
+  const linhas = itens.map((i) => `<div class="tr-item${i.item ? '' : ' sem'}">
+      <div><b>${esc(i.descricao || 'Produto sem cadastro')}</b><small class="num">${esc(i.codigo)}${i.item ? ` · cód. ${esc(i.item)}` : ' · sem código interno'}</small></div>
+      <span class="num tr-q">${qtdBR(i.quantidade)}</span>
+      ${pode ? `<button class="bg" type="button" data-acao="tr-mudar" data-id="${i.id}" aria-label="Mudar quantidade">Mudar</button>
+        <button class="bg" type="button" data-acao="tr-tirar" data-id="${i.id}" aria-label="Tirar da transferência">Tirar</button>` : ''}
+    </div>`).join('');
+
+  const rodape = t.situacao === 'separando'
+    ? `<div class="tr-rodape"><button class="bp" type="button" data-acao="tr-enviar"${itens.length ? '' : ' disabled'}>Enviar para o fiscal</button>
+        <button class="bg" type="button" data-acao="tr-cancelar">Cancelar transferência</button></div>`
+    : t.situacao === 'enviada' && ehFiscal(p)
+      ? `<div class="tr-rodape"><button class="bp" type="button" data-acao="tr-baixar-uma">Baixar planilha</button><button class="bg" type="button" data-acao="tr-gerada-uma">Marcar nota gerada</button>
+          <button class="bg" type="button" data-acao="tr-cancelar">Cancelar</button></div>` : '';
+
+  return `<section class="secao tr-editor"><div class="secao-h"><div><h2>Para ${esc(loja?.nome || 'loja')}</h2>
+      <small style="color:var(--terra)">Nº ${t.id} · ${esc(t.criado_por || '')} · ${plural(itens.length, 'produto', 'produtos')} · ${qtdBR(total)} no total</small></div>
+      <div style="display:flex;gap:8px;align-items:center"><span class="pill ${cls}">${rot}</span><button class="bg" type="button" data-acao="tr-voltar">Voltar</button></div></div>
+    ${passo}
+    ${itens.length ? `<div class="tr-itens">${linhas}</div>` : vazio('Nenhum produto ainda. Bipe o primeiro.')}
+    ${rodape}
+  </section>`;
+}
+
+// ------------------------------ ações --------------------------------
+function focar(id) { setTimeout(() => document.getElementById(id)?.focus(), 30); }
+
+async function escolherCodigo(codigo) {
+  const c = String(codigo || '').replace(/\D/g, '');
+  if (!c) { estado.erroForm.trCod = 'Bipe ou digite o código do produto.'; desenhar(); return; }
+  if (c.length === 44) { estado.erroForm.trCod = 'Esse é o código de uma nota. Bipe o código de barras do produto.'; desenhar(); return; }
+  estado.erroForm.trCod = ''; estado.erroForm.trQtd = '';
+  let produto = null;
+  try { produto = await estado.api.buscarProduto(c); } catch { /* sem cadastro: segue sem nome */ }
+  estado.trBipado = { codigo: c, produto };
+  desenhar();
+  focar('tr-qtd');
+}
+
+async function recarregarAberta() {
+  estado.transf = await estado.api.transferencias();
+  desenhar();
+}
+
+function baixar(ids) {
+  const sel = estado.transf.filter((t) => ids.includes(t.id));
+  const linhas = [], semCodigo = [];
+  for (const t of sel) {
+    const loja = numeroLoja(filialDe(t.destino_id));
+    for (const i of t.itens || []) {
+      if (!i.item) { semCodigo.push(`${i.descricao || 'sem cadastro'} (${i.codigo})`); continue; }
+      linhas.push([loja, i.item, String(i.descricao || '').replace(/[;\r\n]/g, ' '), String(i.quantidade).replace('.', ',')].join(';'));
+    }
+  }
+  if (!linhas.length) { avisar('Nenhum produto com código interno: atualize o cadastro de produtos antes.', true); return; }
+  const csv = '﻿' + ['Loja;Item;Descricao;Quantidade', ...linhas].join('\r\n') + '\r\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const d = new Date();
+  a.download = `transferencias-${d.toISOString().slice(0, 10)}-${String(d.getHours()).padStart(2, '0')}h${String(d.getMinutes()).padStart(2, '0')}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  avisar(semCodigo.length
+    ? `Planilha baixada com ${plural(linhas.length, 'produto', 'produtos')}. Ficaram de fora ${plural(semCodigo.length, 'produto sem código interno', 'produtos sem código interno')}: ${semCodigo.slice(0, 4).join(', ')}${semCodigo.length > 4 ? '…' : ''}`
+    : `Planilha baixada: ${plural(linhas.length, 'produto', 'produtos')}. Abra no Transfera em "Lista exata".`, Boolean(semCodigo.length), 9000);
+}
+
+async function marcarGeradas(ids) {
+  const nota = ids.length === 1 ? (estado.trNota || '') : '';
+  const n = await estado.api.marcarTransferenciasGeradas(ids, nota || null, true);
+  estado.trSel = []; estado.trAberta = null;
+  await recarregarAberta();
+  avisar(`${plural(n, 'transferência marcada', 'transferências marcadas')} como "Nota gerada".`);
+}
+
+registrarAcoes({
+  'tr-atualizar': () => executar(recarregarAberta),
+  'tr-nova': () => { estado.trEscolhendo = true; desenhar(); },
+  'tr-voltar': () => { estado.trEscolhendo = false; estado.trAberta = null; estado.trBipado = null; estado.erroForm.trCod = ''; desenhar(); },
+  'tr-criar': (el) => executar(async () => {
+    const id = await estado.api.novaTransferencia(el.dataset.id);
+    estado.trEscolhendo = false; estado.trAberta = id; estado.trBipado = null;
+    await recarregarAberta();
+    focar('tr-cod');
+  }),
+  'tr-abrir': (el) => { estado.trAberta = Number(el.dataset.id); estado.trBipado = null; desenhar(); focar('tr-cod'); },
+  'tr-sel': (el) => {
+    const id = Number(el.dataset.id); const s = new Set(estado.trSel || []);
+    if (s.has(id)) s.delete(id); else s.add(id);
+    estado.trSel = [...s]; desenhar();
+  },
+  'tr-todas': () => { estado.trSel = estado.transf.filter((t) => t.situacao === 'enviada').map((t) => t.id); desenhar(); },
+  'tr-baixar': () => baixar(estado.trSel || []),
+  'tr-baixar-uma': () => baixar([estado.trAberta]),
+  'tr-gerada': () => executar(() => marcarGeradas(estado.trSel || [])),
+  'tr-gerada-uma': () => { estado.modal = { tipo: 'tr-nota' }; desenhar(); },
+  'tr-camera': () => executar(async () => {
+    await abrirCamera({
+      titulo: 'Bipe o código de barras do produto',
+      dica: 'Depois do bip, digite a quantidade.',
+      aoLer: async (texto) => {
+        const c = String(texto).replace(/\D/g, '');
+        if (c.length === 44) return 'Esse é o código de uma nota. Bipe o código do produto.';
+        if (c.length < 7) return 'Não parece código de barras de produto. Tente de novo.';
+        bip(true);
+        estado.trCameraSeguida = true;
+        await escolherCodigo(c);
+        return true;
+      },
+    });
+  }),
+  'tr-desistir': () => { estado.trBipado = null; estado.trCameraSeguida = false; estado.erroForm.trQtd = ''; desenhar(); focar('tr-cod'); },
+  'tr-mudar': (el) => { estado.modal = { tipo: 'tr-mudar', id: Number(el.dataset.id) }; desenhar(); focar('tr-nova-qtd'); },
+  'tr-tirar': (el) => executar(async () => { await estado.api.quantidadeItemTransferencia(Number(el.dataset.id), 0); await recarregarAberta(); }),
+  'tr-enviar': () => executar(async () => {
+    await estado.api.enviarTransferencia(estado.trAberta);
+    const t = tr(); estado.trAberta = null;
+    await recarregarAberta();
+    avisar(`Transferência para ${filialDe(t?.destino_id)?.nome || 'a loja'} enviada para o fiscal.`);
+  }),
+  'tr-cancelar': () => { estado.modal = { tipo: 'tr-cancelar' }; desenhar(); },
+  'tr-cancelar-sim': () => executar(async () => {
+    await estado.api.cancelarTransferencia(estado.trAberta);
+    estado.modal = null; estado.trAberta = null;
+    await recarregarAberta();
+    avisar('Transferência cancelada.');
+  }),
+  'tr-fechar-modal': () => { estado.modal = null; desenhar(); },
+});
+
+registrarFormulario('form-tr-codigo', () => executar(() => escolherCodigo(document.getElementById('tr-cod').value)));
+
+registrarFormulario('form-tr-qtd', () => executar(async () => {
+  const q = numero(document.getElementById('tr-qtd').value);
+  if (!(q > 0)) { estado.erroForm.trQtd = 'Digite a quantidade que vai (ex.: 12).'; desenhar(); focar('tr-qtd'); return; }
+  if (q > 100000) { estado.erroForm.trQtd = 'Quantidade alta demais. Confira o número.'; desenhar(); focar('tr-qtd'); return; }
+  const b = estado.trBipado;
+  await estado.api.somarItemTransferencia(estado.trAberta, b.codigo, q);
+  estado.trBipado = null; estado.erroForm.trQtd = '';
+  await recarregarAberta();
+  avisar(`+ ${qtdBR(q)} · ${b.produto?.descricao || b.codigo}`);
+  if (estado.trCameraSeguida) setTimeout(() => document.querySelector('[data-acao="tr-camera"]')?.click(), 250);
+  else focar('tr-cod');
+}));
+
+registrarFormulario('form-tr-mudar', () => executar(async () => {
+  const q = numero(document.getElementById('tr-nova-qtd').value);
+  if (!(q >= 0)) return;
+  await estado.api.quantidadeItemTransferencia(estado.modal.id, q);
+  estado.modal = null;
+  await recarregarAberta();
+}));
+
+registrarFormulario('form-tr-nota', () => executar(async () => {
+  estado.trNota = document.getElementById('tr-nf').value.trim();
+  const id = estado.trAberta; estado.modal = null;
+  await marcarGeradas([id]);
+  estado.trNota = '';
+}));
+
+// --------------------- cadastro de produtos (CSV) ---------------------
+const tirarAcento = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+function lerTexto(buf) {
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { return new TextDecoder('windows-1252').decode(buf); }
+}
+
+/** Lê o CSV do Avanço (separador ; ) e devolve [{item, descricao, unidade, ean}] */
+export function lerCadastroCsv(texto) {
+  const linhas = texto.split(/\r?\n/).filter((l) => l.trim());
+  if (!linhas.length) return [];
+  const sep = (linhas[0].match(/;/g) || []).length >= (linhas[0].match(/,/g) || []).length ? ';' : ',';
+  const cab = linhas[0].split(sep).map((c) => tirarAcento(c.trim()));
+  const achar = (...nomes) => cab.findIndex((c) => nomes.includes(c));
+  const iItem = achar('item', 'codigo', 'cod', 'codinterno', 'produto');
+  const iDesc = achar('descricao', 'descr', 'nome');
+  const iEan = achar('ean', 'codbarras', 'codigodebarras', 'gtin', 'barras');
+  const iUn = achar('un', 'unidade', 'und');
+  if (iItem < 0 || iDesc < 0) throw new Error(`Não achei as colunas Item e Descricao no arquivo. Cabeçalho lido: ${linhas[0].slice(0, 120)}`);
+  const out = [];
+  for (const l of linhas.slice(1)) {
+    const c = l.split(sep);
+    const item = (c[iItem] || '').trim(), descricao = (c[iDesc] || '').trim();
+    if (!/\d/.test(item) || !descricao) continue;
+    out.push({ item, descricao, unidade: iUn >= 0 ? (c[iUn] || '').trim() : '', ean: iEan >= 0 ? (c[iEan] || '').trim() : '' });
+  }
+  return out;
+}
+
+registrarCampo('tr-cadastro', (el) => executar(async () => {
+  const arquivos = [...(el.files || [])];
+  el.value = '';
+  if (!arquivos.length) return;
+  let todas = [];
+  for (const f of arquivos) todas = todas.concat(lerCadastroCsv(lerTexto(await f.arrayBuffer())));
+  if (!todas.length) { avisar('Nenhum produto encontrado no arquivo.', true); return; }
+  estado.trImportando = `Enviando ${todas.length.toLocaleString('pt-BR')} linhas…`; desenhar();
+  try {
+    const r = await estado.api.importarProdutos(todas, (feito, total) => { estado.trImportando = `Enviando… ${feito.toLocaleString('pt-BR')} de ${total.toLocaleString('pt-BR')}`; desenhar(); });
+    estado.trImportando = '';
+    estado.trCadastro = await estado.api.contarProdutos();
+    await recarregarAberta();
+    avisar(`Cadastro atualizado: ${r.produtos.toLocaleString('pt-BR')} produtos e ${r.codigos.toLocaleString('pt-BR')} códigos de barras.${r.completados ? ` ${plural(r.completados, 'produto de transferência ganhou', 'produtos de transferência ganharam')} o código interno.` : ''}`);
+  } finally { estado.trImportando = ''; desenhar(); }
+}));
+
+/** Janelas desta tela (chamado pelo app ao desenhar o modal) */
+export function modalTransferencia() {
+  const m = estado.modal;
+  if (!m || !String(m.tipo).startsWith('tr-')) return '';
+  const caixa = (conteudo) => `<div class="modal-fundo" data-fechar-fundo="tr-fechar-modal"><div class="modal" role="dialog" aria-modal="true">${conteudo}</div></div>`;
+  if (m.tipo === 'tr-cancelar') return caixa(`<h2>Cancelar esta transferência?</h2><p>Os produtos bipados nela não vão para o fiscal.</p>
+    <p style="margin:0" hidden></p><div class="tr-linha-botoes"><button class="bp" type="button" data-acao="tr-cancelar-sim" style="background:var(--alerta)">Cancelar transferência</button><button class="bg" type="button" data-acao="tr-fechar-modal" style="height:46px">Voltar</button></div>`);
+  if (m.tipo === 'tr-mudar') {
+    const it = (tr()?.itens || []).find((i) => i.id === m.id);
+    return caixa(`<form id="form-tr-mudar" novalidate class="tr-passo" style="padding:0"><h2>${esc(it?.descricao || it?.codigo || 'Produto')}</h2>
+      <div class="field"><label for="tr-nova-qtd">Quantidade certa (0 tira o produto)</label><input class="inp num tr-qtd" id="tr-nova-qtd" inputmode="decimal" value="${it ? qtdBR(it.quantidade) : ''}"></div>
+      <div class="tr-linha-botoes"><button class="bp" type="submit">Salvar</button><button class="bg" type="button" data-acao="tr-fechar-modal" style="height:46px">Voltar</button></div></form>`);
+  }
+  if (m.tipo === 'tr-nota') return caixa(`<form id="form-tr-nota" novalidate class="tr-passo" style="padding:0"><h2>Nota gerada</h2>
+      <div class="field"><label for="tr-nf">Número da nota no ERP (opcional)</label><input class="inp num" id="tr-nf" inputmode="numeric" placeholder="ex.: 1283"></div>
+      <div class="tr-linha-botoes"><button class="bp" type="submit">Marcar nota gerada</button><button class="bg" type="button" data-acao="tr-fechar-modal" style="height:46px">Voltar</button></div></form>`);
+  return '';
+}
