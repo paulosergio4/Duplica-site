@@ -11,7 +11,7 @@
 // / registrarCampo. Para achar "o que acontece quando clico em X", procure
 // pelo nome do data-acao nos arquivos da pasta js/telas.
 // =====================================================================
-import { estado } from './estado.js?v=47dffd0';
+import { estado } from './estado.js?v=826d6b5';
 
 const acoes = {};
 const formularios = {};

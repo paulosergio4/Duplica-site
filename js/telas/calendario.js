@@ -6,11 +6,11 @@
 //   vermelho = tem boleto que não chegou   azul = chegou, falta visto
 //   verde    = tudo com visto
 // =====================================================================
-import { estado, notaDe, filialDe, naLoja } from '../nucleo/estado.js?v=47dffd0';
-import { registrarAcoes } from '../nucleo/eventos.js?v=47dffd0';
-import { desenhar } from '../nucleo/desenhar.js?v=47dffd0';
-import { cabecalho, toastHtml, faixaFiliais, pillEtapa, vazio, docNota } from '../componentes/comuns.js?v=47dffd0';
-import { esc, brl, brlCurto, isoDe, hojeISO, MESES, plural } from '../util/formato.js?v=47dffd0';
+import { estado, notaDe, filialDe, naLoja } from '../nucleo/estado.js?v=826d6b5';
+import { registrarAcoes } from '../nucleo/eventos.js?v=826d6b5';
+import { desenhar } from '../nucleo/desenhar.js?v=826d6b5';
+import { cabecalho, toastHtml, faixaFiliais, pillEtapa, vazio, docNota } from '../componentes/comuns.js?v=826d6b5';
+import { esc, brl, brlCurto, isoDe, hojeISO, MESES, plural } from '../util/formato.js?v=826d6b5';
 
 export const telaCalendario = {
   id: 'calendario',

@@ -6,10 +6,10 @@
 //   2. api.cadastrarEmpresa → função "usuarios" (cadastro_publico) cria tudo;
 //   3. já faz o login e abre o sistema (html/app.html).
 // =====================================================================
-import { ligarBotaoTema } from './util/tema.js?v=47dffd0';
-import { obterApi } from './servicos/api.js?v=47dffd0';
-import { CONFIG } from './config.js?v=47dffd0';
-import { normalizarLogin, mascaraCnpj, cnpjValido, soDigitos } from './util/formato.js?v=47dffd0';
+import { ligarBotaoTema } from './util/tema.js?v=826d6b5';
+import { obterApi } from './servicos/api.js?v=826d6b5';
+import { CONFIG } from './config.js?v=826d6b5';
+import { normalizarLogin, mascaraCnpj, cnpjValido, soDigitos } from './util/formato.js?v=826d6b5';
 
 const $ = (id) => document.getElementById(id);
 let api;

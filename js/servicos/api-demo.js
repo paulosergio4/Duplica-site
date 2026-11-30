@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=47dffd0';
-import { dvChave } from '../util/chave.js?v=47dffd0';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=826d6b5';
+import { dvChave } from '../util/chave.js?v=826d6b5';
 
 const CHAVE = 'duplica-demo-v1';
 const SESSAO = 'duplica-demo-sessao';
@@ -718,6 +718,40 @@ export const apiDemo = {
   async marcarEntrada(ids, feita = true) {
     const p = eu(); const d = carregar(); let n = 0;
     for (const r of d.recebimentos || []) if (ids.includes(r.id) && r.finalizado_em) { r.entrada_em = feita ? agora() : null; r.entrada_por = feita ? p.nome : null; n++; }
+    salvar(); return n;
+  },
+
+  // ---------------- validade e perdas (demo) ----------------
+  async validades() { eu(); return [...(carregar().validades || [])].sort((a, b) => (a.validade < b.validade ? -1 : 1)); },
+  async registrarValidade(filialId, codigo, validade, lote, qtd) {
+    const p = eu(); const d = carregar(); const c = String(codigo || '').replace(/\D/g, '').replace(/^0+/, '');
+    if (!c) throw new Error('Bipe ou digite o código do produto.');
+    if (!validade) throw new Error('Digite a data de validade.');
+    const prod = await this.buscarProduto(c);
+    d.validades = d.validades || []; d.seqVal = (d.seqVal || 0) + 1;
+    d.validades.push({ id: d.seqVal, filial_id: filialId, codigo: c, item: prod?.item || null, descricao: prod?.descricao || null, validade, lote: lote || null, quantidade: qtd ?? null, situacao: 'ativo', criado_por: p.nome, criado_perfil: p.id, criado_em: agora() });
+    salvar(); return d.seqVal;
+  },
+  async baixarValidade(id, situacao) {
+    const p = eu(); const v = carregar().validades.find((x) => x.id === id);
+    Object.assign(v, { situacao, baixa_em: situacao === 'ativo' ? null : agora(), baixa_por: situacao === 'ativo' ? null : p.nome }); salvar();
+  },
+  async perdas() { eu(); return [...(carregar().perdas || [])].sort((a, b) => (a.criado_em < b.criado_em ? 1 : -1)); },
+  async registrarPerda(filialId, codigo, qtd, motivo, obs, validadeId) {
+    const p = eu(); const d = carregar(); const c = String(codigo || '').replace(/\D/g, '').replace(/^0+/, '');
+    if (!c) throw new Error('Bipe ou digite o código do produto.');
+    if (!(qtd > 0)) throw new Error('Digite a quantidade perdida (maior que zero).');
+    const prod = await this.buscarProduto(c);
+    d.perdas = d.perdas || []; d.seqPerda = (d.seqPerda || 0) + 1;
+    const r = { id: d.seqPerda, filial_id: filialId, codigo: c, item: prod?.item || null, descricao: prod?.descricao || null, quantidade: qtd, motivo, custo_unit: null, obs: obs || null, validade_id: validadeId || null, criado_por: p.nome, criado_perfil: p.id, criado_em: agora() };
+    d.perdas.push(r);
+    if (validadeId) { const v = d.validades.find((x) => x.id === validadeId); if (v) Object.assign(v, { situacao: 'perda', baixa_em: agora(), baixa_por: p.nome }); }
+    salvar(); return r;
+  },
+  async apagarPerda(id) { eu(); const d = carregar(); d.perdas = d.perdas.filter((x) => x.id !== id); salvar(); },
+  async marcarPerdasBaixadas(ids, baixada = true) {
+    const p = eu(); const d = carregar(); let n = 0;
+    for (const r of d.perdas || []) if (ids.includes(r.id)) { r.baixa_em = baixada ? agora() : null; r.baixa_por = baixada ? p.nome : null; n++; }
     salvar(); return n;
   },
 };

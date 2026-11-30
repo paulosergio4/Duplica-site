@@ -1,0 +1,287 @@
+// =====================================================================
+// DUPLICA · telas/validade.js
+// Validade e perdas, pelo celular, no CD e nas lojas.
+//   Vencendo: o que vence (vencido, 7, 15, 30 dias), por loja. Cada registro
+//     termina como Acabou/vendido, Transferido ou Virou perda.
+//   Registrar validade: bipa, digita a validade (lote e quantidade opcionais).
+//   Perdas: bipa, quantidade, motivo. Valor estimado pelo último custo do XML.
+//     O Fiscal baixa a planilha para lançar a baixa no Avanço e marca "Baixa lançada".
+// Quem vê: Recebimento, Fiscal e gerente.
+// =====================================================================
+import { estado, filialDe } from '../nucleo/estado.js?v=826d6b5';
+import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=826d6b5';
+import { desenhar } from '../nucleo/desenhar.js?v=826d6b5';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=826d6b5';
+import { esc, brl, plural, dataBR, dataHoraBR, hojeISO } from '../util/formato.js?v=826d6b5';
+import { abrirCamera, bip } from '../util/camera.js?v=826d6b5';
+
+const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
+const numeroLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;
+const lojas = () => estado.filiais.filter((f) => numeroLoja(f)).sort((a, b) => numeroLoja(a) - numeroLoja(b));
+const qtdBR = (q) => Number(q).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+const numero = (t) => Number(String(t || '').trim().replace(/\./g, '').replace(',', '.'));
+const diasPara = (iso) => Math.round((new Date(iso + 'T12:00:00') - new Date(hojeISO() + 'T12:00:00')) / 864e5);
+
+export const MOTIVOS = {
+  vencido: 'Vencido', avaria: 'Avaria / quebra', deterioracao: 'Estragou', consumo: 'Consumo interno',
+  producao: 'Padaria / produção', troca: 'Troca com fornecedor', furto: 'Furto',
+};
+
+function lojaAtual() {
+  if (!estado.vpLoja || !filialDe(estado.vpLoja)) estado.vpLoja = (lojas().find((f) => numeroLoja(f) === 3) || lojas()[0])?.id || null;
+  return estado.vpLoja;
+}
+
+async function carregar() {
+  estado.vpCarregando = true;
+  try { [estado.vpValidades, estado.vpPerdas] = await Promise.all([estado.api.validades(), estado.api.perdas()]); }
+  catch (e) { avisar(e.message, true); estado.vpValidades = estado.vpValidades || []; estado.vpPerdas = estado.vpPerdas || []; }
+  estado.vpCarregando = false;
+  desenhar();
+}
+
+export const telaValidade = {
+  id: 'validade',
+  rotulo: () => 'Validade e perdas',
+  visivel: (p) => ehFiscal(p) || p.setor === 'Recebimento',
+  contador: () => (estado.vpValidades || []).filter((v) => v.situacao === 'ativo' && diasPara(v.validade) <= 7).length || 0,
+
+  render() {
+    if (!estado.vpValidades && !estado.vpCarregando) setTimeout(carregar, 0);
+    const aba = estado.vpAba || 'vencendo';
+    const loja = lojaAtual();
+    const abas = [['vencendo', 'Vencendo'], ['validade', 'Registrar validade'], ['perdas', 'Perdas']]
+      .map(([id, t]) => `<button type="button" class="vp-aba" data-acao="vp-aba" data-id="${id}"${aba === id ? ' aria-current="page"' : ''}>${t}</button>`).join('');
+    const seletor = `<label class="vp-loja"><span>Loja</span><select class="inp" id="vp-loja">${lojas().map((f) => `<option value="${f.id}"${f.id === loja ? ' selected' : ''}>${esc(f.nome)}</option>`).join('')}${aba === 'vencendo' ? `<option value="todas"${estado.vpLojaVer === 'todas' ? ' selected' : ''}>Todas as lojas</option>` : ''}</select></label>`;
+    const corpo = !estado.vpValidades ? '<section class="secao"><p style="padding:20px;margin:0">Carregando…</p></section>'
+      : aba === 'vencendo' ? vencendo() : aba === 'validade' ? registrar('validade') : perdas();
+    return cabecalho('CD e lojas', 'Validade e perdas') + toastHtml()
+      + `<div class="tr-col"><div class="vp-topo"><nav class="vp-abas" aria-label="Partes">${abas}</nav>${seletor}</div>${corpo}</div>`;
+  },
+};
+
+// ------------------------------ vencendo ------------------------------
+function vencendo() {
+  const ver = estado.vpLojaVer === 'todas' ? null : lojaAtual();
+  const ativos = estado.vpValidades.filter((v) => v.situacao === 'ativo' && (!ver || v.filial_id === ver));
+  const faixas = [
+    ['Vencido', (d) => d < 0, 'p-vencido', 'Tire da prateleira e registre a perda.'],
+    ['Vence em até 7 dias', (d) => d >= 0 && d <= 7, 'p-vencido', 'Oferta, etiqueta de desconto ou troca com o fornecedor.'],
+    ['8 a 15 dias', (d) => d > 7 && d <= 15, 'p-breve', 'Ponta de gôndola ou oferta.'],
+    ['16 a 30 dias', (d) => d > 15 && d <= 30, 'p-esperado', 'Se não está vendendo, transfira para outra loja.'],
+    ['Mais de 30 dias', (d) => d > 30, 'p-visto', ''],
+  ];
+  if (!ativos.length) return `<section class="secao">${vazio('Nenhuma validade registrada para acompanhar. Use "Registrar validade": bipe o produto e digite a data. Os produtos registrados aparecem aqui conforme o vencimento se aproxima.')}</section>`;
+  return faixas.map(([titulo, f, cls, dica]) => {
+    const lista = ativos.filter((v) => f(diasPara(v.validade)));
+    if (!lista.length) return '';
+    return `<section class="secao"><div class="secao-h"><div><h2>${titulo} <span class="pill ${cls}">${lista.length}</span></h2>${dica ? `<small style="color:var(--terra)">${dica}</small>` : ''}</div></div>
+      ${lista.map((v) => { const d = diasPara(v.validade); return `<div class="tr-item">
+        <div><b>${esc(v.descricao || 'Produto sem cadastro')}</b>
+          <small class="num">${esc(filialDe(v.filial_id)?.nome || '')} · vence ${dataBR(v.validade)} (${d < 0 ? `venceu há ${-d} ${-d === 1 ? 'dia' : 'dias'}` : d === 0 ? 'hoje' : `em ${d} ${d === 1 ? 'dia' : 'dias'}`})${v.lote ? ` · lote ${esc(v.lote)}` : ''}${v.quantidade ? ` · ${qtdBR(v.quantidade)} un` : ''} · ${esc(v.codigo)}</small></div>
+        <div class="vp-acoes"><button class="bg" type="button" data-acao="vp-baixa" data-id="${v.id}" data-sit="vendido">Acabou</button>
+          <button class="bg" type="button" data-acao="vp-baixa" data-id="${v.id}" data-sit="transferido">Transferido</button>
+          <button class="bg vp-perda" type="button" data-acao="vp-virou-perda" data-id="${v.id}">Virou perda</button></div>
+      </div>`; }).join('')}</section>`;
+  }).join('');
+}
+
+// --------------------- registrar (validade / perda) ---------------------
+function registrar(tipo) {
+  const b = estado.vpBipado;
+  const loja = filialDe(lojaAtual())?.nome || '';
+  if (!b) {
+    return `<section class="secao"><div class="secao-h"><div><h2>${tipo === 'validade' ? 'Registrar validade' : 'Registrar perda'}</h2><small style="color:var(--terra)">${esc(loja)}</small></div></div>
+      <div class="tr-passo">
+        <button class="bp tr-camera" type="button" data-acao="vp-camera">Bipar com a câmera</button>
+        <form id="form-vp-codigo" novalidate class="tr-codigo">
+          <label for="vp-cod" class="sr">Código de barras ou código interno</label>
+          <input class="inp num" id="vp-cod" inputmode="numeric" autocomplete="off" placeholder="ou digite / use o leitor e Enter">
+          <button class="bg" type="submit" style="height:48px">OK</button>
+        </form>
+        ${estado.erroForm.vpCod ? `<p class="erro" role="alert">${esc(estado.erroForm.vpCod)}</p>` : ''}
+      </div></section>`;
+  }
+  const prod = `<div class="tr-prod"><b>${esc(b.produto?.descricao || 'Produto sem cadastro')}</b>
+      <small class="num">${esc(b.codigo)}${b.produto?.item ? ` · cód. ${esc(b.produto.item)}` : ''} · ${esc(loja)}</small></div>`;
+  const erro = estado.erroForm.vp ? `<p class="erro" role="alert">${esc(estado.erroForm.vp)}</p>` : '';
+  const botoes = `<div class="tr-linha-botoes"><button class="bp" type="submit">${tipo === 'validade' ? 'Salvar validade' : 'Registrar perda'}</button><button class="bg" type="button" data-acao="vp-desistir" style="height:46px">Outro produto</button></div>`;
+  if (tipo === 'validade') {
+    return `<section class="secao"><form class="tr-passo" id="form-vp-validade" novalidate>${prod}
+      <div class="field"><label for="vp-data">Validade (dia/mês/ano)</label><input class="inp num tr-qtd" id="vp-data" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aa" maxlength="10" data-rascunho="1" value="${esc(estado.rascunho["vp-data"] ?? '')}"></div>
+      <div class="vp-dois">
+        <div class="field"><label for="vp-lote">Lote (opcional)</label><input class="inp" id="vp-lote" autocomplete="off" data-rascunho="1" value="${esc(estado.rascunho["vp-lote"] ?? '')}"></div>
+        <div class="field"><label for="vp-qtd">Quantidade (opcional)</label><input class="inp num" id="vp-qtd" inputmode="decimal" autocomplete="off" data-rascunho="1" value="${esc(estado.rascunho["vp-qtd"] ?? '')}"></div>
+      </div>${erro}${botoes}</form></section>`;
+  }
+  const v = b.validadeId ? estado.vpValidades.find((x) => x.id === b.validadeId) : null;
+  const motivo = estado.vpMotivo || (v ? 'vencido' : '');
+  return `<section class="secao"><form class="tr-passo" id="form-vp-perda" novalidate>${prod}
+      ${v ? `<p class="vp-nota">Da validade de ${dataBR(v.validade)}${v.lote ? `, lote ${esc(v.lote)}` : ''}.</p>` : ''}
+      <div class="field"><label for="vp-qtd">Quantidade perdida</label><input class="inp num tr-qtd" id="vp-qtd" inputmode="decimal" autocomplete="off" data-rascunho="1" value="${esc(estado.rascunho['vp-qtd'] ?? (v?.quantidade ? qtdBR(v.quantidade) : ''))}"></div>
+      <fieldset class="vp-motivos"><legend>Motivo</legend>${Object.entries(MOTIVOS).map(([id, t]) =>
+        `<button type="button" class="vp-motivo" data-acao="vp-motivo" data-id="${id}" aria-pressed="${motivo === id}">${t}</button>`).join('')}</fieldset>
+      <div class="field"><label for="vp-obs">Observação (opcional)</label><input class="inp" id="vp-obs" autocomplete="off" placeholder="ex.: caiu da pilha na descarga" data-rascunho="1" value="${esc(estado.rascunho["vp-obs"] ?? '')}"></div>
+      ${erro}${botoes}</form></section>`;
+}
+
+// ------------------------------- perdas -------------------------------
+function perdas() {
+  const p = estado.perfil, fiscal = ehFiscal(p), loja = lojaAtual();
+  const todas = estado.vpPerdas || [];
+  const valor = (r) => (r.custo_unit ? Number(r.custo_unit) * Number(r.quantidade) : null);
+  const semana = new Date(); semana.setDate(semana.getDate() - 7);
+  const ult7 = todas.filter((r) => new Date(r.criado_em) >= semana);
+  const porMotivo = Object.keys(MOTIVOS).map((m) => { const l = ult7.filter((r) => r.motivo === m); return [m, l.length, l.reduce((s, r) => s + (valor(r) || 0), 0)]; }).filter((x) => x[1]);
+  const pendentes = todas.filter((r) => !r.baixa_em);
+  const sel = (estado.vpSel || []).filter((id) => pendentes.some((r) => r.id === id));
+  const linha = (r) => `<div class="tr-item">
+      ${fiscal && !r.baixa_em ? `<input type="checkbox" class="tr-check" data-acao="vp-sel" data-id="${r.id}" aria-label="Escolher perda"${sel.includes(r.id) ? ' checked' : ''}>` : ''}
+      <div><b>${esc(r.descricao || 'Produto sem cadastro')}</b>
+        <small class="num">${esc(filialDe(r.filial_id)?.nome || '')} · ${MOTIVOS[r.motivo]} · ${esc(r.criado_por || '')} · ${dataHoraBR(r.criado_em)}${r.obs ? ` · ${esc(r.obs)}` : ''}${r.baixa_em ? ' · baixa lançada' : ''}</small></div>
+      <span class="num tr-q">${qtdBR(r.quantidade)}</span>
+      <span class="num vp-valor">${valor(r) != null ? brl(valor(r)) : '—'}</span>
+      ${!r.baixa_em && (fiscal || r.criado_perfil === p.id) ? `<button class="bg" type="button" data-acao="vp-apagar" data-id="${r.id}">Apagar</button>` : ''}
+    </div>`;
+  const total7 = porMotivo.reduce((s, x) => s + x[2], 0);
+  return `${registrar('perda')}
+    <section class="secao"><div class="secao-h"><div><h2>Últimos 7 dias</h2><small style="color:var(--terra)">${plural(ult7.length, 'perda', 'perdas')}${ult7.some((r) => r.custo_unit) ? ` · cerca de ${brl(total7)} pelo último custo das notas` : ''}</small></div></div>
+      ${porMotivo.length ? `<div class="vp-resumo">${porMotivo.map(([m, n, v]) => `<div><b>${MOTIVOS[m]}</b><span class="num">${plural(n, 'registro', 'registros')}${v ? ` · ${brl(v)}` : ''}</span></div>`).join('')}</div>` : vazio('Nenhuma perda registrada nos últimos 7 dias.')}</section>
+    <section class="secao"><div class="secao-h"><div><h2>${fiscal ? `${plural(pendentes.length, 'perda para lançar baixa', 'perdas para lançar baixa')}` : 'Perdas registradas'}</h2>
+      ${fiscal ? '<small style="color:var(--terra)">Baixe a planilha, lance a baixa no Avanço e marque "Baixa lançada".</small>' : ''}</div></div>
+      ${fiscal ? `<div class="tr-acoes"><button class="bp" type="button" data-acao="vp-baixar"${sel.length ? '' : ' disabled'}>Baixar planilha (${sel.length})</button>
+        <button class="bg" type="button" data-acao="vp-baixadas"${sel.length ? '' : ' disabled'}>Baixa lançada</button>
+        <button class="bg" type="button" data-acao="vp-todas">Escolher todas</button></div>` : ''}
+      ${(fiscal ? pendentes : todas.filter((r) => r.filial_id === loja).slice(0, 40)).map(linha).join('') || vazio('Nada por aqui.')}</section>`;
+}
+
+// ------------------------------- ações -------------------------------
+const limparRascunho = () => ['vp-data', 'vp-lote', 'vp-qtd', 'vp-obs'].forEach((k) => delete estado.rascunho[k]);
+
+function focar(id) { setTimeout(() => document.getElementById(id)?.focus(), 30); }
+
+async function escolherCodigo(codigo, extra = {}) {
+  const c = String(codigo || '').replace(/\D/g, '');
+  if (!c) { estado.erroForm.vpCod = 'Bipe ou digite o código do produto.'; desenhar(); return; }
+  if (c.length === 44) { estado.erroForm.vpCod = 'Esse é o código de uma nota. Bipe o código do produto.'; desenhar(); return; }
+  estado.erroForm.vpCod = ''; estado.erroForm.vp = '';
+  let produto = null;
+  try { produto = await estado.api.buscarProduto(c); } catch { /* sem cadastro */ }
+  limparRascunho();
+  estado.vpBipado = { codigo: c, produto, ...extra };
+  desenhar();
+  focar((estado.vpAba || 'vencendo') === 'validade' ? 'vp-data' : 'vp-qtd');
+}
+
+/** "28/02/27", "280227", "28/2/2027" → "2027-02-28" (ou null) */
+export function lerData(t) {
+  const s = String(t || '').trim();
+  let d, m, a;
+  const sep = s.match(/^(\d{1,2})\D(\d{1,2})\D(\d{2}|\d{4})$/);
+  if (sep) [, d, m, a] = sep;
+  else if (/^\d{6}$|^\d{8}$/.test(s)) { d = s.slice(0, 2); m = s.slice(2, 4); a = s.slice(4); }
+  else return null;
+  a = a.length === 2 ? '20' + a : a;
+  const iso = `${a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const dt = new Date(iso + 'T12:00:00');
+  return !isNaN(dt) && dt.getUTCDate() === Number(d) && dt.getUTCMonth() + 1 === Number(m) ? iso : null;
+}
+
+function baixarPlanilha(ids) {
+  const sel = estado.vpPerdas.filter((r) => ids.includes(r.id));
+  const linhas = sel.map((r) => [numeroLoja(filialDe(r.filial_id)) || '', r.item || r.codigo, String(r.descricao || '').replace(/[;\r\n]/g, ' '),
+    String(r.quantidade).replace('.', ','), MOTIVOS[r.motivo], r.criado_por || '', dataHoraBR(r.criado_em)].join(';'));
+  const csv = '﻿' + ['Loja;Item;Descricao;Quantidade;Motivo;Registrado por;Quando', ...linhas].join('\r\n') + '\r\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `perdas-${hojeISO()}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  const sem = sel.filter((r) => !r.item).length;
+  avisar(`Planilha baixada com ${plural(sel.length, 'perda', 'perdas')}.${sem ? ` ${plural(sem, 'produto está', 'produtos estão')} sem código interno (vai o código de barras).` : ''}`);
+}
+
+registrarAcoes({
+  'vp-aba': (el) => { estado.vpAba = el.dataset.id; estado.vpBipado = null; estado.erroForm.vp = ''; estado.erroForm.vpCod = ''; desenhar(); if (el.dataset.id !== 'vencendo') focar('vp-cod'); },
+  'vp-camera': () => executar(async () => {
+    await abrirCamera({
+      titulo: 'Bipe o código de barras do produto',
+      dica: (estado.vpAba === 'validade') ? 'Depois do bip, digite a validade.' : 'Depois do bip, digite a quantidade e o motivo.',
+      aoLer: async (texto) => {
+        const c = String(texto).replace(/\D/g, '');
+        if (c.length === 44) return 'Esse é o código de uma nota. Bipe o código do produto.';
+        if (c.length < 7) return 'Não parece código de barras de produto. Tente de novo.';
+        bip(true); estado.vpCameraSeguida = true;
+        await escolherCodigo(c);
+        return true;
+      },
+    });
+  }),
+  'vp-desistir': () => { limparRascunho(); estado.vpBipado = null; estado.vpCameraSeguida = false; estado.erroForm.vp = ''; estado.vpMotivo = ''; desenhar(); focar('vp-cod'); },
+  'vp-motivo': (el) => { estado.vpMotivo = el.dataset.id; desenhar(); },
+  'vp-baixa': (el) => executar(async () => {
+    await estado.api.baixarValidade(Number(el.dataset.id), el.dataset.sit);
+    await carregar();
+    avisar(el.dataset.sit === 'vendido' ? 'Marcado como acabou.' : 'Marcado como transferido.');
+  }),
+  'vp-virou-perda': (el) => executar(async () => {
+    const v = estado.vpValidades.find((x) => x.id === Number(el.dataset.id));
+    estado.vpAba = 'perdas'; estado.vpLoja = v.filial_id; estado.vpMotivo = 'vencido'; estado.vpCameraSeguida = false;
+    await escolherCodigo(v.codigo, { validadeId: v.id });
+  }),
+  'vp-sel': (el) => {
+    const id = Number(el.dataset.id); const s = new Set(estado.vpSel || []);
+    if (s.has(id)) s.delete(id); else s.add(id);
+    estado.vpSel = [...s]; desenhar();
+  },
+  'vp-todas': () => { estado.vpSel = estado.vpPerdas.filter((r) => !r.baixa_em).map((r) => r.id); desenhar(); },
+  'vp-baixar': () => baixarPlanilha(estado.vpSel || []),
+  'vp-baixadas': () => executar(async () => {
+    const n = await estado.api.marcarPerdasBaixadas(estado.vpSel || [], true);
+    estado.vpSel = []; await carregar();
+    avisar(`${plural(n, 'perda marcada', 'perdas marcadas')} como "Baixa lançada".`);
+  }),
+  'vp-apagar': (el) => executar(async () => { await estado.api.apagarPerda(Number(el.dataset.id)); await carregar(); avisar('Perda apagada.'); }),
+});
+
+// a loja escolhida no seletor (o eventos.js liga "input"; select dispara change e input)
+document.addEventListener('change', (ev) => {
+  if (ev.target.id !== 'vp-loja') return;
+  if (ev.target.value === 'todas') estado.vpLojaVer = 'todas';
+  else { estado.vpLojaVer = null; estado.vpLoja = ev.target.value; }
+  desenhar();
+});
+
+registrarFormulario('form-vp-codigo', () => executar(() => escolherCodigo(document.getElementById('vp-cod').value)));
+
+function depoisDeSalvar() {
+  limparRascunho();
+  estado.vpBipado = null; estado.erroForm.vp = ''; estado.vpMotivo = '';
+  if (estado.vpCameraSeguida) setTimeout(() => document.querySelector('[data-acao="vp-camera"]')?.click(), 250);
+  else focar('vp-cod');
+}
+
+registrarFormulario('form-vp-validade', () => executar(async () => {
+  const data = lerData(document.getElementById('vp-data').value);
+  if (!data) { estado.erroForm.vp = 'Data inválida. Digite assim: 28/02/27 ou 280227.'; desenhar(); focar('vp-data'); return; }
+  const qTxt = document.getElementById('vp-qtd').value.trim();
+  const q = qTxt ? numero(qTxt) : null;
+  if (qTxt && !(q > 0)) { estado.erroForm.vp = 'Quantidade inválida (ou deixe em branco).'; desenhar(); return; }
+  const b = estado.vpBipado;
+  await estado.api.registrarValidade(lojaAtual(), b.codigo, data, document.getElementById('vp-lote').value.trim(), q);
+  const d = diasPara(data);
+  avisar(`Validade salva: ${b.produto?.descricao || b.codigo} · ${dataBR(data)}${d <= 7 ? ` · ATENÇÃO: ${d < 0 ? 'já venceu' : `vence em ${d} ${d === 1 ? 'dia' : 'dias'}`}` : ''}`, d <= 7);
+  depoisDeSalvar();
+  await carregar();
+}));
+
+registrarFormulario('form-vp-perda', () => executar(async () => {
+  const q = numero(document.getElementById('vp-qtd').value);
+  if (!(q > 0)) { estado.erroForm.vp = 'Digite a quantidade perdida.'; desenhar(); focar('vp-qtd'); return; }
+  if (!estado.vpMotivo) { estado.erroForm.vp = 'Escolha o motivo da perda.'; desenhar(); return; }
+  const b = estado.vpBipado;
+  const r = await estado.api.registrarPerda(lojaAtual(), b.codigo, q, estado.vpMotivo, document.getElementById('vp-obs').value.trim(), b.validadeId || null);
+  avisar(`Perda registrada: ${qtdBR(q)} · ${b.produto?.descricao || b.codigo}${r?.custo_unit ? ` · cerca de ${brl(Number(r.custo_unit) * q)}` : ''}`);
+  depoisDeSalvar();
+  await carregar();
+}));

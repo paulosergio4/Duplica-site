@@ -327,3 +327,24 @@
 .ent-det{flex-basis:100%;margin:0;padding:10px 12px;border-radius:10px;background:var(--creme-2);font-size:13px;display:flex;flex-direction:column;gap:8px}
 .ent-prob{display:flex;flex-direction:column;gap:2px}
 .ent-prob small{color:var(--alerta-txt)}
+
+/* ---------- Validade e perdas ---------- */
+.vp-topo{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between}
+.vp-abas{display:flex;gap:6px;flex-wrap:wrap}
+.vp-aba{height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--nevoa);background:transparent;color:var(--petroleo);font-weight:700;font-size:14px;cursor:pointer}
+.vp-aba[aria-current="page"]{background:var(--petroleo);color:var(--sobre);border-color:var(--petroleo)}
+.vp-loja{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--terra);min-width:0;flex:0 1 260px}
+.vp-loja .inp{height:42px}
+.vp-dois{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vp-motivos{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.vp-motivos legend{font-size:13px;font-weight:700;margin-bottom:8px;padding:0}
+.vp-motivo{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--nevoa);background:var(--branco);color:var(--cafe);font-weight:700;font-size:14px;cursor:pointer}
+.vp-motivo[aria-pressed="true"]{background:var(--petroleo);color:var(--sobre);border-color:var(--petroleo)}
+.vp-acoes{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.vp-perda{color:var(--alerta-txt);border-color:var(--alerta)}
+.vp-valor{min-width:86px;text-align:right;color:var(--terra);font-size:13px}
+.vp-resumo{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;padding:16px 20px}
+.vp-resumo div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:var(--creme-2)}
+.vp-resumo span{color:var(--terra);font-size:13px}
+.vp-nota{margin:0;font-size:13px;color:var(--terra)}
+@media (max-width:520px){.vp-acoes{flex-basis:100%;justify-content:flex-start}.vp-valor{text-align:left}}

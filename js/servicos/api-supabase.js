@@ -7,8 +7,8 @@
 // Usuários → função "usuarios" no servidor          (supabase/functions/usuarios)
 // =====================================================================
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { CONFIG } from '../config.js?v=47dffd0';
-import { normalizarLogin } from '../util/formato.js?v=47dffd0';
+import { CONFIG } from '../config.js?v=826d6b5';
+import { normalizarLogin } from '../util/formato.js?v=826d6b5';
 
 // login guardado só nesta aba (sessionStorage): fechou a aba ou o navegador, pede usuário e senha de novo
 let guarda;
@@ -466,6 +466,40 @@ export const apiSupabase = {
   },
   async marcarEntrada(ids, feita = true) {
     const { data, error } = await sb.rpc('marcar_entrada', { p_ids: ids, p_feita: feita });
+    falha(error);
+    return data;
+  },
+
+  // ---------------- validade e perdas ----------------
+  async validades() {
+    const corte = new Date(); corte.setDate(corte.getDate() - 30);
+    return buscarTodas(() => sb.from('validades').select('*')
+      .or(`situacao.eq.ativo,baixa_em.gte.${corte.toISOString()}`).order('validade'));
+  },
+  async registrarValidade(filialId, codigo, validade, lote, qtd) {
+    const { data, error } = await sb.rpc('registrar_validade', { p_filial: filialId, p_codigo: codigo, p_validade: validade, p_lote: lote || null, p_qtd: qtd ?? null });
+    falha(error);
+    return data;
+  },
+  async baixarValidade(id, situacao) {
+    const { error } = await sb.rpc('baixar_validade', { p_id: id, p_situacao: situacao });
+    falha(error);
+  },
+  async perdas() {
+    const corte = new Date(); corte.setDate(corte.getDate() - 30);
+    return buscarTodas(() => sb.from('perdas').select('*').gte('criado_em', corte.toISOString()).order('criado_em', { ascending: false }));
+  },
+  async registrarPerda(filialId, codigo, qtd, motivo, obs, validadeId) {
+    const { data, error } = await sb.rpc('registrar_perda', { p_filial: filialId, p_codigo: codigo, p_qtd: qtd, p_motivo: motivo, p_obs: obs || null, p_validade_id: validadeId || null });
+    falha(error);
+    return data;
+  },
+  async apagarPerda(id) {
+    const { error } = await sb.rpc('apagar_perda', { p_id: id });
+    falha(error);
+  },
+  async marcarPerdasBaixadas(ids, baixada = true) {
+    const { data, error } = await sb.rpc('perdas_baixadas', { p_ids: ids, p_baixada: baixada });
     falha(error);
     return data;
   },
