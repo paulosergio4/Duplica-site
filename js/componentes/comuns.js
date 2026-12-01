@@ -3,12 +3,12 @@
 // Pedaços de tela usados em várias telas: aviso (toast), cabeçalho,
 // faixa de filiais e etiquetas de etapa/prazo.
 // =====================================================================
-import { estado, notaDe } from '../nucleo/estado.js?v=f6cf5b0';
-import { NOME_ETAPA } from '../nucleo/regras.js?v=f6cf5b0';
-import { registrarAcoes } from '../nucleo/eventos.js?v=f6cf5b0';
-import { desenhar } from '../nucleo/desenhar.js?v=f6cf5b0';
-import { esc, diasAte, hojeExtenso } from '../util/formato.js?v=f6cf5b0';
-import { CONFIG } from '../config.js?v=f6cf5b0';
+import { estado, notaDe } from '../nucleo/estado.js?v=4360b00';
+import { NOME_ETAPA } from '../nucleo/regras.js?v=4360b00';
+import { registrarAcoes, registrarCampo } from '../nucleo/eventos.js?v=4360b00';
+import { desenhar } from '../nucleo/desenhar.js?v=4360b00';
+import { esc, diasAte, hojeExtenso } from '../util/formato.js?v=4360b00';
+import { CONFIG } from '../config.js?v=4360b00';
 
 /** Aviso no topo (sucesso em azul, erro em terracota) */
 export function toastHtml() {
@@ -87,9 +87,12 @@ export function faixaFiliais(lista, rotulo) {
   const conta = (fid) => lista.filter((b) => notaDe(b.nota_id)?.filial_id === fid).length;
   const botoes = [{ id: 'todas', nome: 'Todas as filiais', n: lista.length },
     ...estado.filiais.map((f) => ({ id: f.id, nome: f.nome, n: conta(f.id) }))];
-  return `<div class="filiais" role="group" aria-label="Filial"><span class="eyebrow">Filial</span>${
-    botoes.map((f) => `<button type="button" data-acao="escolher-filial" data-id="${f.id}" aria-pressed="${estado.loja === f.id}">${esc(f.nome)}<span class="num">${f.n}</span></button>`).join('')
-  }<span style="font-size:12px;color:var(--terra)">${esc(rotulo)}</span></div>`;
+  // menu fechado: as lojas com boleto primeiro, as sem boleto num grupo separado
+  const op = (f) => `<option value="${f.id}"${estado.loja === f.id ? ' selected' : ''}>${esc(f.nome)} (${f.n})</option>`;
+  const com = botoes.slice(1).filter((f) => f.n > 0), sem = botoes.slice(1).filter((f) => f.n === 0);
+  return `<div class="filiais filiais-sel"><label for="sel-filial" class="eyebrow">Filial</label>
+    <select class="inp" id="sel-filial">${op(botoes[0])}${com.map(op).join('')}${sem.length ? `<optgroup label="Sem ${esc(rotulo)}">${sem.map(op).join('')}</optgroup>` : ''}</select>
+    <span style="font-size:12px;color:var(--terra)">${esc(rotulo)}</span></div>`;
 }
 
 /** Mensagem de lista vazia dentro de uma seção */
@@ -98,3 +101,4 @@ export const vazio = (texto) => `<p style="margin:0;padding:28px 20px;color:var(
 registrarAcoes({
   'escolher-filial': (el) => { estado.loja = el.dataset.id; desenhar(); },
 });
+registrarCampo('sel-filial', (el) => { estado.loja = el.value; desenhar(); });

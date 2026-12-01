@@ -7,11 +7,11 @@
 //
 // Botão que abre: data-acao="abrir-avulso"   (Fiscal e Financeiro)
 // =====================================================================
-import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=f6cf5b0';
-import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=f6cf5b0';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=f6cf5b0';
-import { esc, brl, dataBR, hojeISO, mascaraCnpj } from '../util/formato.js?v=f6cf5b0';
-import { TIPOS_NOTA } from './comuns.js?v=f6cf5b0';
+import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=4360b00';
+import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=4360b00';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=4360b00';
+import { esc, brl, dataBR, hojeISO, mascaraCnpj } from '../util/formato.js?v=4360b00';
+import { TIPOS_NOTA } from './comuns.js?v=4360b00';
 
 /** Copia o que está digitado na janela para o estado (para não perder ao redesenhar) */
 function lerCampos() {

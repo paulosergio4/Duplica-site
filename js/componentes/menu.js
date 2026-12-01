@@ -2,14 +2,14 @@
 // DUPLICA · componentes/menu.js
 // Menu lateral: marca, empresa, telas que a pessoa pode ver e botão Sair.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=f6cf5b0';
-import { NOME_PAPEL } from '../nucleo/regras.js?v=f6cf5b0';
-import { registrarAcoes } from '../nucleo/eventos.js?v=f6cf5b0';
-import { desenhar } from '../nucleo/desenhar.js?v=f6cf5b0';
-import { telasDe } from '../telas/index.js?v=f6cf5b0';
-import { ICONE } from './icones.js?v=f6cf5b0';
-import { esc } from '../util/formato.js?v=f6cf5b0';
-import { temaAtual, alternarTema, LUA, SOL } from '../util/tema.js?v=f6cf5b0';
+import { estado } from '../nucleo/estado.js?v=4360b00';
+import { NOME_PAPEL } from '../nucleo/regras.js?v=4360b00';
+import { registrarAcoes, registrarCampo } from '../nucleo/eventos.js?v=4360b00';
+import { desenhar } from '../nucleo/desenhar.js?v=4360b00';
+import { telasDe, AREAS, AREA_DO_SETOR } from '../telas/index.js?v=4360b00';
+import { ICONE } from './icones.js?v=4360b00';
+import { esc } from '../util/formato.js?v=4360b00';
+import { temaAtual, alternarTema, LUA, SOL } from '../util/tema.js?v=4360b00';
 
 // Ícone e grupo de cada tela no menu lateral (PC)
 const IC_MENU = {
@@ -26,11 +26,23 @@ const IC_MENU = {
   usuarios: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3.5 3.5 0 010 7M21 20c0-2.6-1.6-4.8-4-5.6"/>',
   filiais: '<path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/>',
 };
-const GRUPOS = [
-  ['CD', ['inicio', 'receber', 'transferir', 'validade']],
-  ['Escritório', ['fiscal', 'entrada', 'financeiro', 'calendario', 'contas-fixas', 'contabilidade']],
-  ['Administração', ['usuarios', 'filiais']],
-];
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento: tudo bem */ } };
+const lembrado = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+
+/** Áreas que a pessoa pode ver (só as que têm alguma tela dela) */
+function areasDe(p) {
+  const minhas = telasDe(p);
+  return AREAS.map(([id, nome, ids]) => [id, nome, ids.map((x) => minhas.find((t) => t.id === x)).filter(Boolean)])
+    .filter(([, , ts]) => ts.length);
+}
+/** Área da tela aberta (a escolhida, se a tela está nela) */
+export function areaAtual(p) {
+  const areas = areasDe(p);
+  const tem = (a) => a && a[2].some((t) => t.id === estado.tela);
+  const escolhida = areas.find(([id]) => id === (estado.area || lembrado('duplica-area')));
+  if (tem(escolhida)) return escolhida;
+  return areas.find((a) => tem(a) && a[0] === AREA_DO_SETOR[p.setor]) || areas.find(tem) || areas[0];
+}
 const icMenu = (id) => `<svg class="nav-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC_MENU[id] || '<circle cx="12" cy="12" r="3"/>'}</svg>`;
 
 export function menuHtml() {
@@ -40,13 +52,11 @@ export function menuHtml() {
     return `<button type="button" data-acao="abrir-tela" data-id="${t.id}"${estado.tela === t.id ? ' aria-current="page"' : ''}>
       ${icMenu(t.id)}<span class="nav-rot">${t.rotulo(p)}</span>${n ? `<span class="badge num">${n}</span>` : ''}</button>`;
   };
-  const minhas = telasDe(p);
-  const usadas = new Set();
-  const itens = GRUPOS.map(([nome, ids]) => {
-    const ts = ids.map((id) => minhas.find((t) => t.id === id)).filter(Boolean);
-    ts.forEach((t) => usadas.add(t.id));
-    return ts.length ? `<div class="nav-grupo"><span class="nav-titulo">${nome}</span>${ts.map(botao).join('')}</div>` : '';
-  }).join('') + (() => { const resto = minhas.filter((t) => !usadas.has(t.id)); return resto.length ? `<div class="nav-grupo">${resto.map(botao).join('')}</div>` : ''; })();
+  const areas = areasDe(p), area = areaAtual(p);
+  const avisosArea = (a) => a[2].reduce((s, t) => s + (t.contador ? t.contador() : 0), 0);
+  const seletor = areas.length > 1 ? `<div class="area-sel"><label for="sel-area">Área</label>
+      <select id="sel-area" class="inp">${areas.map((a) => { const n = avisosArea(a); return `<option value="${a[0]}"${a[0] === area?.[0] ? ' selected' : ''}>${esc(a[1])}${n && a[0] !== area?.[0] ? ` (${n})` : ''}</option>`; }).join('')}</select></div>` : '';
+  const itens = seletor + `<div class="nav-grupo">${(area ? area[2] : telasDe(p)).map(botao).join('')}</div>`;
   const papel = p.papel === 'gerente' ? NOME_PAPEL.gerente : p.setor + (p.papel === 'admin_setor' ? ' · admin do setor' : '');
 
   const atual = telasDe(p).find((t) => t.id === estado.tela);
@@ -86,6 +96,14 @@ export function menuHtml() {
       <button class="sair" type="button" data-acao="sair" aria-label="Sair" title="Sair">${ICONE.sair()}</button></div>
   </nav>`;
 }
+
+registrarCampo('sel-area', (el) => {
+  const a = areasDe(estado.perfil).find(([id]) => id === el.value);
+  if (!a) return;
+  estado.area = a[0]; guardar('duplica-area', a[0]);
+  Object.assign(estado, { tela: a[2][0].id, sel: null, corrigindo: false, modal: null, menuAberto: false });
+  desenhar();
+});
 
 registrarAcoes({
   'abrir-tela': (el) => {

@@ -257,3 +257,17 @@ main{flex:999 1 560px;min-width:0;padding-block:28px 48px;padding-left:max(16px,
   .ini-cartao{padding:20px 22px}
   .ini-ontem{max-width:720px}
 }
+
+/* seletor de área (setor) no topo do menu e filial em menu fechado */
+.area-sel{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.area-sel label{font-size:12px;font-weight:700;color:var(--menu-txt2);padding:0 2px}
+.area-sel select{height:44px;font-weight:700;background:rgba(255,255,255,.08);color:var(--menu-txt);border:1px solid rgba(255,255,255,.2)}
+.area-sel select option,.area-sel select optgroup{color:#1F2933;background:#FFFFFF}
+.filiais-sel{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.filiais-sel select{height:42px;min-width:260px;max-width:100%;font-weight:600;padding-right:36px}
+@media (min-width:901px){
+  .area-sel label{color:var(--apagado);padding:0 12px}
+  .area-sel select{background:var(--creme-2);color:var(--cafe);border:1px solid transparent;border-radius:12px}
+  .area-sel select:hover{border-color:var(--linha)}
+}
+.filiais.filiais-sel{background:transparent;padding:0}
