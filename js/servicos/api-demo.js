@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=6b37772';
-import { dvChave } from '../util/chave.js?v=6b37772';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=7a32f15';
+import { dvChave } from '../util/chave.js?v=7a32f15';
 
 const CHAVE = 'duplica-demo-v1';
 const SESSAO = 'duplica-demo-sessao';
@@ -666,6 +666,11 @@ export const apiDemo = {
     eu(); const d = carregar();
     return (d.transferencias || []).map((t) => ({ ...t, itens: (d.transfItens || []).filter((i) => i.transferencia_id === t.id) }))
       .sort((a, b) => (a.criado_em < b.criado_em ? 1 : -1));
+  },
+  async transferenciasDoMes(mes) {
+    const [a, m] = mes.split('-').map(Number);
+    const ini = new Date(a, m - 1, 1).toISOString(), fim = new Date(a, m, 1).toISOString();
+    return (await this.transferencias()).filter((t) => t.criado_em >= ini && t.criado_em < fim);
   },
   async novaTransferencia(destinoId) {
     const p = eu(); const d = carregar();

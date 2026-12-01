@@ -7,8 +7,8 @@
 // Usuários → função "usuarios" no servidor          (supabase/functions/usuarios)
 // =====================================================================
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { CONFIG } from '../config.js?v=6b37772';
-import { normalizarLogin } from '../util/formato.js?v=6b37772';
+import { CONFIG } from '../config.js?v=7a32f15';
+import { normalizarLogin } from '../util/formato.js?v=7a32f15';
 
 // login guardado só nesta aba (sessionStorage): fechou a aba ou o navegador, pede usuário e senha de novo
 let guarda;
@@ -417,6 +417,13 @@ export const apiSupabase = {
     const corte = new Date(); corte.setDate(corte.getDate() - 30);
     return buscarTodas(() => sb.from('transferencias').select('*, itens:transferencia_itens(*)')
       .or(`situacao.in.(separando,enviada),criado_em.gte.${corte.toISOString()}`)
+      .order('criado_em', { ascending: false }));
+  },
+  async transferenciasDoMes(mes) {
+    const [a, m] = mes.split('-').map(Number);
+    const ini = new Date(a, m - 1, 1), fim = new Date(a, m, 1);
+    return buscarTodas(() => sb.from('transferencias').select('*, itens:transferencia_itens(*)')
+      .gte('criado_em', ini.toISOString()).lt('criado_em', fim.toISOString())
       .order('criado_em', { ascending: false }));
   },
   async novaTransferencia(destinoId) {

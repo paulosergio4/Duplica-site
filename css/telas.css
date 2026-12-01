@@ -376,3 +376,20 @@
 .cv-check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px}
 .cv-check input{width:22px;height:22px}
 .cv-aviso{margin:0;padding:12px 14px;border-radius:12px;background:#FBE7E1;color:#9A3A24;font-weight:700;font-size:14px}
+
+/* Transferências: abas e mês */
+.tr-abas{display:flex;gap:6px;background:var(--linha);padding:4px;border-radius:14px;max-width:860px;margin-bottom:16px}
+.tr-abas button{flex:1;height:42px;border:0;border-radius:10px;background:transparent;font:inherit;font-weight:700;color:var(--terra)}
+.tr-abas button.on{background:var(--branco);color:var(--cafe)}
+.tr-mes-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--linha)}
+.tr-mes-nav b{font-size:17px;text-transform:none}
+.tr-mes-nav .bg{width:46px;height:42px;font-size:20px}
+.tr-mes-nav .bg[disabled]{opacity:.35}
+.tr-resumo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:16px 20px}
+.tr-resumo div{display:flex;flex-direction:column;gap:2px;background:var(--creme-2);border-radius:12px;padding:12px}
+.tr-resumo b{font-size:22px}
+.tr-resumo span{font-size:12px;color:var(--terra)}
+.tr-tabela{width:calc(100% - 40px);margin:0 20px 12px;border-collapse:collapse;font-size:14px}
+.tr-tabela th{text-align:left;font-size:12px;color:var(--terra);padding:6px 4px;border-bottom:1px solid var(--linha)}
+.tr-tabela td{padding:8px 4px;border-bottom:1px solid var(--linha)}
+.tr-tabela td.num,.tr-tabela th:not(:first-child){text-align:right}

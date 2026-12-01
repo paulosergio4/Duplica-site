@@ -4,11 +4,11 @@
 // e um resumo de ontem. É a primeira tela no celular.
 // Quem vê: quem vê o Recebimento, as Transferências ou Validade e perdas.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=6b37772';
-import { registrarAcoes, avisar } from '../nucleo/eventos.js?v=6b37772';
-import { desenhar } from '../nucleo/desenhar.js?v=6b37772';
-import { toastHtml } from '../componentes/comuns.js?v=6b37772';
-import { esc, brl, hojeExtenso, hojeISO } from '../util/formato.js?v=6b37772';
+import { estado } from '../nucleo/estado.js?v=7a32f15';
+import { registrarAcoes, avisar } from '../nucleo/eventos.js?v=7a32f15';
+import { desenhar } from '../nucleo/desenhar.js?v=7a32f15';
+import { toastHtml } from '../componentes/comuns.js?v=7a32f15';
+import { esc, brl, hojeExtenso, hojeISO } from '../util/formato.js?v=7a32f15';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const podeCD = (p) => ehFiscal(p) || p.setor === 'Recebimento';
@@ -79,8 +79,8 @@ export const telaInicio = {
 
     const cartoes = [
       cartao({ tela: 'receber', icone: 'caminhao', titulo: 'Notas para receber', sub: faltam.length ? nomes(faltam, 'fornecedor') : 'Nenhuma nota esperando', n: faltam.length }),
-      fiscal
-        ? cartao({ tela: 'transferir', icone: 'setas', titulo: 'Transferências para gerar nota', sub: paraNota.length ? [...new Set(paraNota.map((t) => nomeLoja(t.destino_id)))].join(', ') : 'Nada enviado pelo CD', n: paraNota.length })
+      paraNota.length
+        ? cartao({ tela: 'transferir', icone: 'setas', titulo: 'Transferências sem nota', sub: [...new Set(paraNota.map((t) => nomeLoja(t.destino_id)))].join(', '), n: paraNota.length, tom: 'aviso' })
         : cartao({ tela: 'transferir', icone: 'setas', titulo: 'Transferências em separação', sub: separando.length ? [...new Set(separando.map((t) => nomeLoja(t.destino_id)))].join(', ') : 'Toque para começar uma', n: separando.length }),
       cartao({ tela: 'validade', icone: 'relogio', titulo: 'Vencem em até 7 dias', sub: vencendo.length ? nomes(vencendo, 'descricao') || 'Produtos sem cadastro' : 'Nada vencendo', n: vencendo.length, tom: vencendo.length ? 'alerta' : '' }),
       fiscal ? cartao({ tela: 'validade', icone: 'lixo', titulo: 'Perdas para dar baixa', sub: perdasPend.length ? (valorPerdas ? `Cerca de ${brl(valorPerdas)}` : 'No Avanço') : 'Nenhuma pendente', n: perdasPend.length, tom: perdasPend.length ? 'aviso' : '' }) : '',
