@@ -9,11 +9,11 @@
 // depois de cada balanço ou uma vez por semana.
 // Quem vê: CD (Recebimento), Fiscal e gerente.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=456ded7';
-import { registrarAcoes, registrarCampo, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=456ded7';
-import { desenhar } from '../nucleo/desenhar.js?v=456ded7';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=456ded7';
-import { esc, brl, plural, dataHoraBR } from '../util/formato.js?v=456ded7';
+import { estado } from '../nucleo/estado.js?v=2cda726';
+import { registrarAcoes, registrarCampo, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=2cda726';
+import { desenhar } from '../nucleo/desenhar.js?v=2cda726';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=2cda726';
+import { esc, brl, plural, dataHoraBR } from '../util/formato.js?v=2cda726';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const numeroLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;
@@ -146,14 +146,26 @@ const numero = (t) => { const v = Number(String(t || '').trim().replace(/\./g, '
 
 /** Lê o relatório de estoque do Avanço (separado por ;) e devolve as linhas que interessam */
 export function lerEstoque(texto) {
-  const linhas = texto.split(/\r?\n/);
-  const cab = linhas[0].split(';').map((c) => c.trim().toLowerCase());
-  const col = (nome) => cab.indexOf(nome);
-  const c = { l: col('lj'), i: col('item'), d: col('descricao'), e: col('ean'), u: col('un'), q: col('quant'), p: col('preco'), v: col('ultven'), ub: col('ultcomp') };
-  if (c.l < 0 || c.i < 0 || c.q < 0) throw new Error('Esse arquivo não parece o relatório de estoque do Avanço (faltam as colunas Lj, Item e Quant).');
+  const linhas = texto.replace(/^\ufeff/, '').split(/\r?\n/);
+  // acha a linha do cabeçalho (pode ter linhas em branco ou título antes) e o separador (; , ou tab)
+  const limpo = (t) => t.trim().replace(/^"|"$/g, '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  let topo = -1, sep = ';', cab = [];
+  for (let k = 0; k < Math.min(linhas.length, 40) && topo < 0; k++) {
+    for (const s of [';', '\t', ',']) {
+      const cs = linhas[k].split(s).map(limpo);
+      if (cs.includes('item') && (cs.includes('lj') || cs.includes('loja')) && (cs.includes('quant') || cs.includes('quantidade') || cs.includes('estoque'))) { topo = k; sep = s; cab = cs; break; }
+    }
+  }
+  if (topo < 0) {
+    const visto = (linhas.find((l) => l.trim()) || '').slice(0, 80);
+    throw new Error(`Esse arquivo não parece o relatório de estoque do Avanço (faltam as colunas Lj, Item e Quant). O começo dele é: "${visto}"`);
+  }
+  const col = (...nomes) => { for (const n of nomes) { const i = cab.indexOf(n); if (i >= 0) return i; } return -1; };
+  const c = { l: col('lj', 'loja'), i: col('item'), d: col('descricao'), e: col('ean'), u: col('un', 'unidade'), q: col('quant', 'quantidade', 'estoque'),
+    p: col('preco', 'custo'), v: col('ultven'), ub: col('ultcomp') };
   const out = [];
-  for (let k = 1; k < linhas.length; k++) {
-    const x = linhas[k].split(';');
+  for (let k = topo + 1; k < linhas.length; k++) {
+    const x = linhas[k].split(sep).map((v) => v.replace(/^"|"$/g, ''));
     if (x.length < 6) continue;
     const loja = Number(x[c.l]);
     if (!loja || loja === 10) continue;                        // loja 10 = base de preço

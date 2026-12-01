@@ -11,12 +11,12 @@
 //   - As fotos ficam 3 meses; depois o Fiscal/Admin apaga sozinho (ver
 //     limparFotosProduto) e fica só quem conferiu e quando.
 // =====================================================================
-import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=456ded7';
-import { registrarAcoes, registrarCampo, registrarFormulario, avisar } from '../nucleo/eventos.js?v=456ded7';
-import { desenhar } from '../nucleo/desenhar.js?v=456ded7';
-import { esc, plural, dataHoraBR } from '../util/formato.js?v=456ded7';
-import { abrirCamera, bip } from '../util/camera.js?v=456ded7';
-import { lerData } from './validade.js?v=456ded7';
+import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=2cda726';
+import { registrarAcoes, registrarCampo, registrarFormulario, avisar } from '../nucleo/eventos.js?v=2cda726';
+import { desenhar } from '../nucleo/desenhar.js?v=2cda726';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=2cda726';
+import { abrirCamera, bip } from '../util/camera.js?v=2cda726';
+import { lerData } from './validade.js?v=2cda726';
 
 const semZeros = (t) => String(t || '').replace(/\D/g, '').replace(/^0+/, '');
 const diasAte = (iso) => Math.round((new Date(iso + 'T12:00:00') - new Date(new Date().toLocaleDateString('sv-SE') + 'T12:00:00')) / 864e5);

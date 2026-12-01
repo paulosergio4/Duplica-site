@@ -10,12 +10,12 @@
 //   produtos (CSV do Avanço, subido aqui pelo Fiscal toda semana).
 // Quem vê: Recebimento, Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=456ded7';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=456ded7';
-import { desenhar } from '../nucleo/desenhar.js?v=456ded7';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=456ded7';
-import { esc, plural, dataHoraBR } from '../util/formato.js?v=456ded7';
-import { abrirCamera, bip } from '../util/camera.js?v=456ded7';
+import { estado, filialDe } from '../nucleo/estado.js?v=2cda726';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=2cda726';
+import { desenhar } from '../nucleo/desenhar.js?v=2cda726';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=2cda726';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=2cda726';
+import { abrirCamera, bip } from '../util/camera.js?v=2cda726';
 
 const ORIGEM_LOJA = 3;   // o CD fica na Matriz
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
