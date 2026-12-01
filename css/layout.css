@@ -193,3 +193,67 @@ main{flex:999 1 560px;min-width:0;padding-block:28px 48px;padding-left:max(16px,
 .ini-ontem div{background:var(--creme);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:2px}
 .ini-ontem b{font-size:22px;font-weight:800}
 .ini-ontem span{font-size:12px;color:var(--terra)}
+
+/* =====================================================================
+   PC mais limpo (dez/2026): menu lateral claro com ícones e grupos,
+   menos contornos, filtros sem borda e conteúdo com largura confortável.
+   Só vale de 901px para cima; o celular continua igual.
+   ===================================================================== */
+.nav-grupo{display:flex;flex-direction:column;gap:2px}
+.nav-grupo + .nav-grupo{margin-top:14px}
+.nav-titulo{font-size:12px;font-weight:700;color:var(--menu-txt2);padding:0 14px 6px}
+.nav-ic{flex:none;opacity:.85}
+.nav button{justify-content:flex-start}
+.nav-rot{flex:1;min-width:0}
+
+@media (min-width:901px){
+  .menu{flex:0 0 236px;background:var(--creme);color:var(--cafe);border-right:1px solid var(--linha);gap:18px;padding-block:22px 16px;padding-right:14px}
+  .menu .marca{color:var(--petroleo)}
+  .empresa{background:transparent;padding:0 14px;gap:0}
+  .empresa small{color:var(--terra)}
+  .empresa b{font-size:14px;font-weight:700;color:var(--cafe)}
+  .nav{gap:0;flex:1}
+  .nav-titulo{color:var(--apagado);padding:0 12px 6px}
+  .nav button{min-height:40px;padding:0 12px;border-radius:10px;color:var(--terra);font-weight:600;font-size:14px;gap:12px}
+  .nav button:hover{background:var(--creme-2);color:var(--cafe)}
+  .nav button[aria-current="page"]{background:var(--azul-bg);color:var(--petroleo);font-weight:700}
+  .nav button[aria-current="page"] .nav-ic{opacity:1}
+  .eu{margin-top:0;background:transparent;border-top:1px solid var(--linha);border-radius:0;padding:14px 4px 0 12px}
+  .av{background:var(--azul-bg);color:var(--petroleo)}
+  .eu b{font-size:14px}
+  .eu small{color:var(--terra)}
+  .sair{color:var(--terra);width:38px;height:38px}
+  .sair:hover{background:var(--creme-2);color:var(--cafe)}
+
+  main{padding-block:32px 56px;padding-inline:clamp(24px,3vw,48px);gap:20px}
+  main > *{width:100%;max-width:1280px}
+  .eyebrow{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600}
+
+  /* sem contorno nem sombra: o branco no cinza já separa */
+  .secao,.card,.resultado{box-shadow:none}
+  :root[data-tema="escuro"] .secao,:root[data-tema="escuro"] .card{box-shadow:0 0 0 1px var(--linha)}
+  .card{border:0;padding:18px 20px}
+  .card:hover{background:var(--hover)}
+  .card.on{box-shadow:inset 0 0 0 2px var(--petroleo)}
+  .card.alerta{border:0;background:var(--alerta-row)}
+  .card.alerta strong{color:var(--alerta-txt)}
+
+  /* filtros e botões mais leves */
+  .chips button{height:36px;padding:0 14px;border:0;background:var(--creme-2);color:var(--cafe);font-weight:600}
+  .chips button:hover{background:var(--linha)}
+  .chips button[aria-pressed="true"]{background:var(--petroleo);color:var(--sobre)}
+  .bg{border:1px solid var(--linha);background:var(--creme);color:var(--cafe)}
+  .bg:hover{background:var(--creme-2)}
+  .inp,.busca input{border:1px solid var(--linha);background:var(--creme)}
+  .inp:hover,.busca input:hover{border-color:var(--nevoa)}
+  .p-esperado{border:0}
+  .nota{border-radius:16px}
+  .nota-h{border-bottom-color:var(--creme-2)}
+  .linha{border-bottom-color:var(--creme-2)}
+
+  /* Início no PC: cartões em duas colunas */
+  .inicio{max-width:1080px}
+  .ini-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .ini-cartao{padding:20px 22px}
+  .ini-ontem{max-width:720px}
+}

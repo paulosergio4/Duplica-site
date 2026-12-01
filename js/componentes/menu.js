@@ -2,22 +2,51 @@
 // DUPLICA · componentes/menu.js
 // Menu lateral: marca, empresa, telas que a pessoa pode ver e botão Sair.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=7a32f15';
-import { NOME_PAPEL } from '../nucleo/regras.js?v=7a32f15';
-import { registrarAcoes } from '../nucleo/eventos.js?v=7a32f15';
-import { desenhar } from '../nucleo/desenhar.js?v=7a32f15';
-import { telasDe } from '../telas/index.js?v=7a32f15';
-import { ICONE } from './icones.js?v=7a32f15';
-import { esc } from '../util/formato.js?v=7a32f15';
-import { temaAtual, alternarTema, LUA, SOL } from '../util/tema.js?v=7a32f15';
+import { estado } from '../nucleo/estado.js?v=f6cf5b0';
+import { NOME_PAPEL } from '../nucleo/regras.js?v=f6cf5b0';
+import { registrarAcoes } from '../nucleo/eventos.js?v=f6cf5b0';
+import { desenhar } from '../nucleo/desenhar.js?v=f6cf5b0';
+import { telasDe } from '../telas/index.js?v=f6cf5b0';
+import { ICONE } from './icones.js?v=f6cf5b0';
+import { esc } from '../util/formato.js?v=f6cf5b0';
+import { temaAtual, alternarTema, LUA, SOL } from '../util/tema.js?v=f6cf5b0';
+
+// Ícone e grupo de cada tela no menu lateral (PC)
+const IC_MENU = {
+  inicio: '<path d="M4 11l8-7 8 7v9H4z"/>',
+  receber: '<path d="M3 7h13v10H3z"/><path d="M16 10h3l2 3v4h-5"/><circle cx="7" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/>',
+  transferir: '<path d="M4 8h14l-3-3"/><path d="M20 16H6l3 3"/>',
+  validade: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/>',
+  fiscal: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/>',
+  entrada: '<path d="M4 12h12"/><path d="M12 8l4 4-4 4"/><path d="M20 4v16"/>',
+  financeiro: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h4"/>',
+  calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  'contas-fixas': '<path d="M4 4v16h16"/><path d="M8 14l3-3 3 3 5-6"/>',
+  contabilidade: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h1M14 11h1M9 15h1M14 15h1"/>',
+  usuarios: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3.5 3.5 0 010 7M21 20c0-2.6-1.6-4.8-4-5.6"/>',
+  filiais: '<path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/>',
+};
+const GRUPOS = [
+  ['CD', ['inicio', 'receber', 'transferir', 'validade']],
+  ['Escritório', ['fiscal', 'entrada', 'financeiro', 'calendario', 'contas-fixas', 'contabilidade']],
+  ['Administração', ['usuarios', 'filiais']],
+];
+const icMenu = (id) => `<svg class="nav-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC_MENU[id] || '<circle cx="12" cy="12" r="3"/>'}</svg>`;
 
 export function menuHtml() {
   const p = estado.perfil;
-  const itens = telasDe(p).map((t) => {
+  const botao = (t) => {
     const n = t.contador ? t.contador() : 0;
     return `<button type="button" data-acao="abrir-tela" data-id="${t.id}"${estado.tela === t.id ? ' aria-current="page"' : ''}>
-      <span>${t.rotulo(p)}</span>${n ? `<span class="badge num">${n}</span>` : ''}</button>`;
-  }).join('');
+      ${icMenu(t.id)}<span class="nav-rot">${t.rotulo(p)}</span>${n ? `<span class="badge num">${n}</span>` : ''}</button>`;
+  };
+  const minhas = telasDe(p);
+  const usadas = new Set();
+  const itens = GRUPOS.map(([nome, ids]) => {
+    const ts = ids.map((id) => minhas.find((t) => t.id === id)).filter(Boolean);
+    ts.forEach((t) => usadas.add(t.id));
+    return ts.length ? `<div class="nav-grupo"><span class="nav-titulo">${nome}</span>${ts.map(botao).join('')}</div>` : '';
+  }).join('') + (() => { const resto = minhas.filter((t) => !usadas.has(t.id)); return resto.length ? `<div class="nav-grupo">${resto.map(botao).join('')}</div>` : ''; })();
   const papel = p.papel === 'gerente' ? NOME_PAPEL.gerente : p.setor + (p.papel === 'admin_setor' ? ' · admin do setor' : '');
 
   const atual = telasDe(p).find((t) => t.id === estado.tela);
