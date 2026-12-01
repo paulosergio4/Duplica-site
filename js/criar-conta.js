@@ -6,10 +6,10 @@
 //   2. api.cadastrarEmpresa → função "usuarios" (cadastro_publico) cria tudo;
 //   3. já faz o login e abre o sistema (html/app.html).
 // =====================================================================
-import { ligarBotaoTema } from './util/tema.js?v=3508d57';
-import { obterApi } from './servicos/api.js?v=3508d57';
-import { CONFIG } from './config.js?v=3508d57';
-import { normalizarLogin, mascaraCnpj, cnpjValido, soDigitos } from './util/formato.js?v=3508d57';
+import { ligarBotaoTema } from './util/tema.js?v=641cb6e';
+import { obterApi } from './servicos/api.js?v=641cb6e';
+import { CONFIG } from './config.js?v=641cb6e';
+import { normalizarLogin, mascaraCnpj, cnpjValido, soDigitos } from './util/formato.js?v=641cb6e';
 
 const $ = (id) => document.getElementById(id);
 let api;
@@ -104,7 +104,7 @@ $('form-cadastro').addEventListener('submit', async (ev) => {
     const r = await api.cadastrarEmpresa(dados);
     await api.entrar(r.empresa, dados.responsavel.usuario, dados.responsavel.senha);
     try { localStorage.setItem('duplica-empresa', r.empresa); } catch { /* sem storage */ }
-    location.href = 'app.html';
+    location.replace('app.html');
   } catch (e) {
     erro(e.message);
     botao.disabled = false; botao.textContent = 'Criar conta e começar o teste';

@@ -8,11 +8,11 @@
 //   - As fotos ficam 3 meses; depois o Fiscal/Admin apaga sozinho (ver
 //     limparFotosProduto) e fica só quem conferiu e quando.
 // =====================================================================
-import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=3508d57';
-import { registrarAcoes, registrarCampo, avisar } from '../nucleo/eventos.js?v=3508d57';
-import { desenhar } from '../nucleo/desenhar.js?v=3508d57';
-import { esc, plural, dataHoraBR } from '../util/formato.js?v=3508d57';
-import { abrirCamera, bip } from '../util/camera.js?v=3508d57';
+import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=641cb6e';
+import { registrarAcoes, registrarCampo, avisar } from '../nucleo/eventos.js?v=641cb6e';
+import { desenhar } from '../nucleo/desenhar.js?v=641cb6e';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=641cb6e';
+import { abrirCamera, bip } from '../util/camera.js?v=641cb6e';
 
 const semZeros = (t) => String(t || '').replace(/\D/g, '').replace(/^0+/, '');
 

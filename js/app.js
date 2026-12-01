@@ -5,20 +5,21 @@
 //   2. carrega os dados
 //   3. desenha o menu + a tela aberta + os detalhes do boleto e a janela (se houver)
 // =====================================================================
-import { estado } from './nucleo/estado.js?v=3508d57';
-import { ligarEventos, registrarAcoes, avisar } from './nucleo/eventos.js?v=3508d57';
-import { definirDesenho, recarregar } from './nucleo/desenhar.js?v=3508d57';
-import { obterApi } from './servicos/api.js?v=3508d57';
-import { TELAS, telasDe, telaInicial } from './telas/index.js?v=3508d57';
-import { menuHtml } from './componentes/menu.js?v=3508d57';
-import { modalHtml } from './componentes/modal-pessoa.js?v=3508d57';
-import { painelHtml } from './componentes/painel-boleto.js?v=3508d57';
-import { esc, dataBR, hojeISO } from './util/formato.js?v=3508d57';
-import { CONFIG } from './config.js?v=3508d57';
-import { prepararInstalacao } from './util/instalar.js?v=3508d57';
-import { bip } from './util/camera.js?v=3508d57';
-import { numeroDaChave } from './util/chave.js?v=3508d57';
-import { limparFotosProduto } from './telas/conferencia.js?v=3508d57';
+import { estado } from './nucleo/estado.js?v=641cb6e';
+import { ligarEventos, registrarAcoes, avisar } from './nucleo/eventos.js?v=641cb6e';
+import { definirDesenho, recarregar } from './nucleo/desenhar.js?v=641cb6e';
+import { obterApi } from './servicos/api.js?v=641cb6e';
+import { TELAS, telasDe, telaInicial } from './telas/index.js?v=641cb6e';
+import { ligarVoltar, notarTela } from './nucleo/voltar.js?v=641cb6e';
+import { menuHtml } from './componentes/menu.js?v=641cb6e';
+import { modalHtml } from './componentes/modal-pessoa.js?v=641cb6e';
+import { painelHtml } from './componentes/painel-boleto.js?v=641cb6e';
+import { esc, dataBR, hojeISO } from './util/formato.js?v=641cb6e';
+import { CONFIG } from './config.js?v=641cb6e';
+import { prepararInstalacao } from './util/instalar.js?v=641cb6e';
+import { bip } from './util/camera.js?v=641cb6e';
+import { numeroDaChave } from './util/chave.js?v=641cb6e';
+import { limparFotosProduto } from './telas/conferencia.js?v=641cb6e';
 
 const raiz = document.getElementById('app');
 const inicioCarga = performance.now();
@@ -87,6 +88,7 @@ async function avisoRecebimento(r, atualizou) {
 
 /** Redesenha tudo, mantendo o cursor no campo em que a pessoa estava digitando */
 function desenhar() {
+  notarTela();
   const ativo = document.activeElement;
   const focoId = ativo && ativo.id;
   const cursor = focoId && typeof ativo.selectionStart === 'number' ? ativo.selectionStart : null;
@@ -107,7 +109,7 @@ function desenhar() {
 async function iniciar() {
   estado.api = await obterApi();
   const sessao = await estado.api.sessao();
-  if (!sessao) { location.href = '../index.html'; return; }
+  if (!sessao) { location.replace('../index.html'); return; }
   if (sessao.perfil.pendente) { location.href = '../index.html?primeiro-acesso=1'; return; }
 
   estado.perfil = sessao.perfil;
@@ -122,6 +124,7 @@ async function iniciar() {
 
   definirDesenho(desenhar);
   ligarEventos(raiz, desenhar);
+  ligarVoltar(desenhar);
   // cria os boletos das contas fixas que já entraram no prazo (nunca duplica)
   try { await estado.api.gerarRecorrentes(); } catch (e) { console.warn('Contas fixas:', e.message); }
   await recarregar(logoPronto);

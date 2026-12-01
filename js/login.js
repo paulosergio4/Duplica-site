@@ -5,11 +5,11 @@
 //   - primeiro acesso: troca da senha provisória
 // Depois de entrar, vai para html/app.html
 // =====================================================================
-import { ligarBotaoTema } from './util/tema.js?v=3508d57';
-import { prepararInstalacao } from './util/instalar.js?v=3508d57';
-import { obterApi } from './servicos/api.js?v=3508d57';
-import { MODO_DEMO } from './config.js?v=3508d57';
-import { normalizarLogin } from './util/formato.js?v=3508d57';
+import { ligarBotaoTema } from './util/tema.js?v=641cb6e';
+import { prepararInstalacao } from './util/instalar.js?v=641cb6e';
+import { obterApi } from './servicos/api.js?v=641cb6e';
+import { MODO_DEMO } from './config.js?v=641cb6e';
+import { normalizarLogin } from './util/formato.js?v=641cb6e';
 
 const $ = (id) => document.getElementById(id);
 let api;
@@ -39,7 +39,7 @@ async function iniciar() {
   // já logado? vai direto (ou para o primeiro acesso)
   const s = await api.sessao();
   if (s && s.perfil.pendente) mostrarPrimeiroAcesso(s.perfil.nome);
-  else if (s && !new URLSearchParams(location.search).has('sair')) location.href = 'html/app.html';
+  else if (s && !new URLSearchParams(location.search).has('sair')) location.replace('html/app.html');
 
   $(($('empresa').value ? 'usuario' : 'empresa')).focus();
 }
@@ -58,7 +58,7 @@ $('form-login').addEventListener('submit', async (ev) => {
     const perfil = await api.entrar(empresa, usuario, senha);
     lembrarEmpresa(empresa);
     if (perfil.pendente) mostrarPrimeiroAcesso(perfil.nome);
-    else location.href = 'html/app.html';
+    else location.replace('html/app.html');
   } catch (e) {
     mostrarErro('erro-login', e.message);
   } finally { botao.disabled = false; }
@@ -72,7 +72,7 @@ $('form-senha').addEventListener('submit', async (ev) => {
   if (s1 !== s2) { mostrarErro('erro-senha', 'As duas senhas não são iguais. Digite de novo.'); return; }
   try {
     await api.trocarSenha(s1);
-    location.href = 'html/app.html';
+    location.replace('html/app.html');
   } catch (e) { mostrarErro('erro-senha', e.message); }
 });
 

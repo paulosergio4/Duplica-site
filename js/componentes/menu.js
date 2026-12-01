@@ -2,14 +2,14 @@
 // DUPLICA · componentes/menu.js
 // Menu lateral: marca, empresa, telas que a pessoa pode ver e botão Sair.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=3508d57';
-import { NOME_PAPEL } from '../nucleo/regras.js?v=3508d57';
-import { registrarAcoes } from '../nucleo/eventos.js?v=3508d57';
-import { desenhar } from '../nucleo/desenhar.js?v=3508d57';
-import { telasDe } from '../telas/index.js?v=3508d57';
-import { ICONE } from './icones.js?v=3508d57';
-import { esc } from '../util/formato.js?v=3508d57';
-import { temaAtual, alternarTema, LUA, SOL } from '../util/tema.js?v=3508d57';
+import { estado } from '../nucleo/estado.js?v=641cb6e';
+import { NOME_PAPEL } from '../nucleo/regras.js?v=641cb6e';
+import { registrarAcoes } from '../nucleo/eventos.js?v=641cb6e';
+import { desenhar } from '../nucleo/desenhar.js?v=641cb6e';
+import { telasDe } from '../telas/index.js?v=641cb6e';
+import { ICONE } from './icones.js?v=641cb6e';
+import { esc } from '../util/formato.js?v=641cb6e';
+import { temaAtual, alternarTema, LUA, SOL } from '../util/tema.js?v=641cb6e';
 
 export function menuHtml() {
   const p = estado.perfil;
