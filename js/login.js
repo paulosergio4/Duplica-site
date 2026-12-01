@@ -5,11 +5,11 @@
 //   - primeiro acesso: troca da senha provisória
 // Depois de entrar, vai para html/app.html
 // =====================================================================
-import { ligarBotaoTema } from './util/tema.js?v=d4d7b89';
-import { prepararInstalacao } from './util/instalar.js?v=d4d7b89';
-import { obterApi } from './servicos/api.js?v=d4d7b89';
-import { MODO_DEMO } from './config.js?v=d4d7b89';
-import { normalizarLogin } from './util/formato.js?v=d4d7b89';
+import { ligarBotaoTema } from './util/tema.js?v=51d003b';
+import { prepararInstalacao } from './util/instalar.js?v=51d003b';
+import { obterApi } from './servicos/api.js?v=51d003b';
+import { MODO_DEMO } from './config.js?v=51d003b';
+import { normalizarLogin } from './util/formato.js?v=51d003b';
 
 const $ = (id) => document.getElementById(id);
 let api;

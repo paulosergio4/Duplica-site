@@ -11,12 +11,12 @@
 //   produtos (CSV do Avanço, subido aqui pelo Fiscal toda semana).
 // Quem vê: Recebimento, Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=d4d7b89';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=d4d7b89';
-import { desenhar } from '../nucleo/desenhar.js?v=d4d7b89';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=d4d7b89';
-import { esc, plural, dataHoraBR } from '../util/formato.js?v=d4d7b89';
-import { abrirCamera, bip } from '../util/camera.js?v=d4d7b89';
+import { estado, filialDe } from '../nucleo/estado.js?v=51d003b';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=51d003b';
+import { desenhar } from '../nucleo/desenhar.js?v=51d003b';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=51d003b';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=51d003b';
+import { abrirCamera, bip } from '../util/camera.js?v=51d003b';
 
 const ORIGEM_LOJA = 3;   // o CD fica na Matriz
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
@@ -252,7 +252,7 @@ function editor(t) {
       ? `<div class="tr-rodape"><button class="bp" type="button" data-acao="tr-gerada-uma">Nota feita</button><button class="bg" type="button" data-acao="tr-baixar-uma">Baixar arquivo</button>
           <button class="bg" type="button" data-acao="tr-cancelar">Cancelar</button></div>`
       : t.situacao === 'gerada'
-        ? `<div class="tr-rodape"><button class="bg" type="button" data-acao="tr-baixar-uma">Baixar o arquivo</button></div>` : '';
+        ? `<div class="tr-rodape"><button class="bp" type="button" data-acao="tr-wpp-uma">Mensagem WhatsApp</button><button class="bg" type="button" data-acao="tr-baixar-uma">Baixar o arquivo</button></div>` : '';
 
   return `<section class="secao tr-editor"><div class="secao-h"><div><h2>Para ${esc(loja?.nome || 'loja')}</h2>
       <small style="color:var(--terra)">Nº ${t.id} · ${esc(t.criado_por || '')} · ${plural(itens.length, 'produto', 'produtos')} · ${qtdBR(total)} no total</small></div>
@@ -311,6 +311,29 @@ async function marcarGeradas(ids) {
   await recarregarAberta();
   estado.trHist = null;
   avisar(`${plural(n, 'transferência marcada', 'transferências marcadas')} com a nota feita.`);
+  abrirMensagem(ids);
+}
+
+// ------------------------- mensagem de WhatsApp -------------------------
+const nomeCurto = (f) => (f?.nome || 'Loja').replace(/\s*[-·]\s*/, ' · ');
+function mensagemWpp(lista) {
+  const origem = nomeCurto(estado.filiais.find((f) => numeroLoja(f) === ORIGEM_LOJA) || { nome: `Loja ${ORIGEM_LOJA}` });
+  const quando = (t) => new Date(t.gerado_em || t.enviado_em || t.criado_em);
+  const dia = (d) => d.toLocaleDateString('pt-BR');
+  const hora = (d) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  if (lista.length === 1) {
+    const t = lista[0], d = quando(t);
+    return `*Transferência* ✅\n*NF ${t.nota_numero || '—'}* · ${dia(d)} às ${hora(d)}\n${origem} ➜ ${nomeCurto(filialDe(t.destino_id))}`;
+  }
+  const dias = [...new Set(lista.map((t) => dia(quando(t))))];
+  return `*Transferências ${dias.join(', ')}* ✅\n\n` + lista.map((t) => { const d = quando(t);
+    return `*NF ${t.nota_numero || '—'}* · ${dias.length > 1 ? `${dia(d)} ` : ''}${hora(d)} · ${origem} ➜ ${nomeCurto(filialDe(t.destino_id))}`; }).join('\n');
+}
+function abrirMensagem(ids) {
+  const lista = (estado.transf || []).filter((t) => ids.includes(t.id)).sort((a, b) => (Number(a.nota_numero) || 0) - (Number(b.nota_numero) || 0));
+  if (!lista.length) return;
+  estado.modal = { tipo: 'tr-wpp', texto: mensagemWpp(lista) };
+  desenhar();
 }
 
 registrarAcoes({
@@ -333,6 +356,11 @@ registrarAcoes({
   'tr-baixar': () => baixar(estado.trSel || []),
   'tr-baixar-uma': () => baixar([estado.trAberta]),
   'tr-baixar-id': (el) => baixar([Number(el.dataset.id)]),
+  'tr-wpp-uma': () => abrirMensagem([estado.trAberta]),
+  'tr-copiar-wpp': () => {
+    const t = estado.modal?.texto || '';
+    (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => avisar('Mensagem copiada. É só colar no WhatsApp.'), () => avisar('Não deu para copiar: segure o texto e copie.', true));
+  },
   'tr-gerada': () => executar(() => marcarGeradas(estado.trSel || [])),
   'tr-gerada-uma': () => { estado.modal = { tipo: 'tr-nota' }; desenhar(); },
   'tr-camera': () => executar(async () => {
@@ -473,6 +501,11 @@ export function modalTransferencia() {
       <div class="field"><label for="tr-nova-qtd">Quantidade certa (0 tira o produto)</label><input class="inp num tr-qtd" id="tr-nova-qtd" inputmode="decimal" value="${it ? qtdBR(it.quantidade) : ''}"></div>
       <div class="tr-linha-botoes"><button class="bp" type="submit">Salvar</button><button class="bg" type="button" data-acao="tr-fechar-modal" style="height:46px">Voltar</button></div></form>`);
   }
+  if (m.tipo === 'tr-wpp') return caixa(`<h2>Mensagem para o WhatsApp</h2>
+      <pre class="tr-wpp">${esc(m.texto)}</pre>
+      <div class="tr-linha-botoes"><a class="bp" href="https://wa.me/?text=${encodeURIComponent(m.texto)}" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+        <button class="bg" type="button" data-acao="tr-copiar-wpp" style="height:46px">Copiar</button>
+        <button class="bg" type="button" data-acao="tr-fechar-modal" style="height:46px">Fechar</button></div>`);
   if (m.tipo === 'tr-nota') return caixa(`<form id="form-tr-nota" novalidate class="tr-passo" style="padding:0"><h2>Nota feita</h2>
       <div class="field"><label for="tr-nf">Número da nota (fica no histórico do mês)</label><input class="inp num" id="tr-nf" inputmode="numeric" placeholder="ex.: 1283"></div>
       <div class="tr-linha-botoes"><button class="bp" type="submit">Salvar</button><button class="bg" type="button" data-acao="tr-fechar-modal" style="height:46px">Voltar</button></div></form>`);

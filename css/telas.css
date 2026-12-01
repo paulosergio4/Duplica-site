@@ -421,3 +421,5 @@
 .tr-atalhos{flex-wrap:wrap}
 .tr-atalhos button.tr-cx{flex:1 1 30%;background:rgba(255,255,255,.26)}
 .tr-atalhos button small{font-weight:600;opacity:.8}
+.tr-wpp{margin:0;padding:14px 16px;border-radius:12px;background:var(--creme-2);font:600 15px/1.5 inherit;font-family:inherit;white-space:pre-wrap;word-break:break-word;color:var(--cafe)}
+.tr-linha-botoes a.bp{display:flex;align-items:center;justify-content:center;text-decoration:none}

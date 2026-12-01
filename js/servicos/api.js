@@ -9,7 +9,7 @@
 // As duas versões têm exatamente as mesmas funções (veja a lista em
 // api-demo.js, que é a mais fácil de ler).
 // =====================================================================
-import { MODO_DEMO } from '../config.js?v=d4d7b89';
+import { MODO_DEMO } from '../config.js?v=51d003b';
 
 let _api = null;
 
@@ -17,8 +17,8 @@ let _api = null;
 export async function obterApi() {
   if (!_api) {
     _api = MODO_DEMO
-      ? (await import('./api-demo.js?v=d4d7b89')).apiDemo
-      : (await import('./api-supabase.js?v=d4d7b89')).apiSupabase;
+      ? (await import('./api-demo.js?v=51d003b')).apiDemo
+      : (await import('./api-supabase.js?v=51d003b')).apiSupabase;
   }
   return _api;
 }
