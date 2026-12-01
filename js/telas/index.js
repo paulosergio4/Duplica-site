@@ -4,18 +4,18 @@
 // Para criar uma tela nova: copie um arquivo desta pasta, mude o "id",
 // "rotulo", "visivel" e "render", e acrescente aqui.
 // =====================================================================
-import { telaFiscal } from './fiscal.js?v=4360b00';
-import { telaFinanceiro } from './financeiro.js?v=4360b00';
-import { telaCalendario } from './calendario.js?v=4360b00';
-import { telaContasFixas } from './contas-fixas.js?v=4360b00';
-import { telaContabilidade } from './contabilidade.js?v=4360b00';
-import { telaUsuarios } from './usuarios.js?v=4360b00';
-import { telaFiliais } from './filiais.js?v=4360b00';
-import { telaRecebimento } from './recebimento.js?v=4360b00';
-import { telaTransferencias } from './transferencias.js?v=4360b00';
-import { telaEntrada } from './entrada.js?v=4360b00';
-import { telaValidade } from './validade.js?v=4360b00';
-import { telaInicio } from './inicio.js?v=4360b00';
+import { telaFiscal } from './fiscal.js?v=1135df9';
+import { telaFinanceiro } from './financeiro.js?v=1135df9';
+import { telaCalendario } from './calendario.js?v=1135df9';
+import { telaContasFixas } from './contas-fixas.js?v=1135df9';
+import { telaContabilidade } from './contabilidade.js?v=1135df9';
+import { telaUsuarios } from './usuarios.js?v=1135df9';
+import { telaFiliais } from './filiais.js?v=1135df9';
+import { telaRecebimento } from './recebimento.js?v=1135df9';
+import { telaTransferencias } from './transferencias.js?v=1135df9';
+import { telaEntrada } from './entrada.js?v=1135df9';
+import { telaValidade } from './validade.js?v=1135df9';
+import { telaInicio } from './inicio.js?v=1135df9';
 
 export const TELAS = [telaInicio, telaFiscal, telaRecebimento, telaEntrada, telaTransferencias, telaValidade, telaFinanceiro, telaCalendario, telaContasFixas, telaContabilidade, telaUsuarios, telaFiliais];
 
@@ -26,7 +26,7 @@ export const telasDe = (perfil) => TELAS.filter((t) => t.visivel(perfil));
 // Cada setor tem a sua área, só com as telas dele. Quem vê mais de uma área
 // (gerente, Fiscal) troca de área no seletor do topo do menu.
 export const AREAS = [
-  ['cd', 'CD · recebimento e estoque', ['inicio', 'receber', 'transferir', 'validade']],
+  ['cd', 'CD · recebimento e estoque', ['inicio', 'receber', 'transferir', 'validade', 'entrada']],
   ['fiscal', 'Fiscal', ['fiscal', 'entrada', 'contas-fixas']],
   ['financeiro', 'Financeiro', ['financeiro', 'calendario', 'contas-fixas']],
   ['contabilidade', 'Contabilidade', ['contabilidade']],

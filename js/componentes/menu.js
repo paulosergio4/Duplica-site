@@ -2,14 +2,14 @@
 // DUPLICA · componentes/menu.js
 // Menu lateral: marca, empresa, telas que a pessoa pode ver e botão Sair.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=4360b00';
-import { NOME_PAPEL } from '../nucleo/regras.js?v=4360b00';
-import { registrarAcoes, registrarCampo } from '../nucleo/eventos.js?v=4360b00';
-import { desenhar } from '../nucleo/desenhar.js?v=4360b00';
-import { telasDe, AREAS, AREA_DO_SETOR } from '../telas/index.js?v=4360b00';
-import { ICONE } from './icones.js?v=4360b00';
-import { esc } from '../util/formato.js?v=4360b00';
-import { temaAtual, alternarTema, LUA, SOL } from '../util/tema.js?v=4360b00';
+import { estado } from '../nucleo/estado.js?v=1135df9';
+import { NOME_PAPEL } from '../nucleo/regras.js?v=1135df9';
+import { registrarAcoes, registrarCampo } from '../nucleo/eventos.js?v=1135df9';
+import { desenhar } from '../nucleo/desenhar.js?v=1135df9';
+import { telasDe, AREAS, AREA_DO_SETOR } from '../telas/index.js?v=1135df9';
+import { ICONE } from './icones.js?v=1135df9';
+import { esc } from '../util/formato.js?v=1135df9';
+import { temaAtual, alternarTema, LUA, SOL } from '../util/tema.js?v=1135df9';
 
 // Ícone e grupo de cada tela no menu lateral (PC)
 const IC_MENU = {
@@ -41,7 +41,9 @@ export function areaAtual(p) {
   const tem = (a) => a && a[2].some((t) => t.id === estado.tela);
   const escolhida = areas.find(([id]) => id === (estado.area || lembrado('duplica-area')));
   if (tem(escolhida)) return escolhida;
-  return areas.find((a) => tem(a) && a[0] === AREA_DO_SETOR[p.setor]) || areas.find(tem) || areas[0];
+  const a = areas.find((x) => tem(x) && x[0] === AREA_DO_SETOR[p.setor]) || areas.find(tem) || areas[0];
+  if (a) estado.area = a[0];        // fica na área até a pessoa trocar (uma tela de duas áreas não muda a área)
+  return a;
 }
 const icMenu = (id) => `<svg class="nav-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC_MENU[id] || '<circle cx="12" cy="12" r="3"/>'}</svg>`;
 

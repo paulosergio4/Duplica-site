@@ -4,11 +4,11 @@
 // e um resumo de ontem. É a primeira tela no celular.
 // Quem vê: quem vê o Recebimento, as Transferências ou Validade e perdas.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=4360b00';
-import { registrarAcoes, avisar } from '../nucleo/eventos.js?v=4360b00';
-import { desenhar } from '../nucleo/desenhar.js?v=4360b00';
-import { toastHtml } from '../componentes/comuns.js?v=4360b00';
-import { esc, hojeExtenso, hojeISO } from '../util/formato.js?v=4360b00';
+import { estado } from '../nucleo/estado.js?v=1135df9';
+import { registrarAcoes, avisar } from '../nucleo/eventos.js?v=1135df9';
+import { desenhar } from '../nucleo/desenhar.js?v=1135df9';
+import { toastHtml } from '../componentes/comuns.js?v=1135df9';
+import { esc, brl, hojeExtenso, hojeISO } from '../util/formato.js?v=1135df9';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const podeCD = (p) => ehFiscal(p) || p.setor === 'Recebimento';
@@ -36,6 +36,7 @@ async function carregarExtras() {
     if (transf) estado.transf = transf;
     if (val) estado.vpValidades = val;
     if (perdas) estado.vpPerdas = perdas;
+    if (ehFiscal(p) && !estado.entNotas) estado.entNotas = await estado.api.notasParaEntrada().catch(() => []);
   } catch (e) { avisar(e.message, true); }
   estado.inicioCarregado = true;
   carregando = false;
@@ -71,6 +72,9 @@ export const telaInicio = {
     const paraNota = transf.filter((t) => t.situacao === 'enviada');
     const separando = transf.filter((t) => t.situacao === 'separando' && (fiscal || t.criado_perfil === p.id));
     const vencendo = (estado.vpValidades || []).filter((v) => v.situacao === 'ativo' && diasPara(v.validade) <= 7);
+    const perdasPend = (estado.vpPerdas || []).filter((r) => !r.baixa_em);
+    const valorPerdas = perdasPend.reduce((s, r) => s + (r.custo_unit ? Number(r.custo_unit) * Number(r.quantidade) : 0), 0);
+    const entrada = (estado.entNotas || []).filter((n) => !n.entrada_em);
     const nomeLoja = (id) => (estado.filiais.find((f) => f.id === id)?.nome || '').replace(/^loja\s*(\d+).*/i, 'Loja $1');
 
     const cartoes = [
@@ -79,7 +83,8 @@ export const telaInicio = {
         ? cartao({ tela: 'transferir', icone: 'setas', titulo: 'Transferências sem nota', sub: [...new Set(paraNota.map((t) => nomeLoja(t.destino_id)))].join(', '), n: paraNota.length, tom: 'aviso' })
         : cartao({ tela: 'transferir', icone: 'setas', titulo: 'Transferências em separação', sub: separando.length ? [...new Set(separando.map((t) => nomeLoja(t.destino_id)))].join(', ') : 'Toque para começar uma', n: separando.length }),
       cartao({ tela: 'validade', icone: 'relogio', titulo: 'Vencem em até 7 dias', sub: vencendo.length ? nomes(vencendo, 'descricao') || 'Produtos sem cadastro' : 'Nada vencendo', n: vencendo.length, tom: vencendo.length ? 'alerta' : '' }),
-      // perdas para baixa e notas prontas para entrada ficam na área Fiscal (menu), não no Início do CD
+      fiscal ? cartao({ tela: 'validade', icone: 'lixo', titulo: 'Perdas para dar baixa', sub: perdasPend.length ? (valorPerdas ? `Cerca de ${brl(valorPerdas)}` : 'No Avanço') : 'Nenhuma pendente', n: perdasPend.length, tom: perdasPend.length ? 'aviso' : '' }) : '',
+      fiscal ? cartao({ tela: 'entrada', icone: 'nota', titulo: 'Notas prontas para entrada', sub: entrada.length ? 'O CD já conferiu' : 'Nenhuma esperando', n: entrada.length }) : '',
     ].join('');
 
     // ontem
