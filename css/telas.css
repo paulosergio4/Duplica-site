@@ -393,3 +393,28 @@
 .tr-tabela th{text-align:left;font-size:12px;color:var(--terra);padding:6px 4px;border-bottom:1px solid var(--linha)}
 .tr-tabela td{padding:8px 4px;border-bottom:1px solid var(--linha)}
 .tr-tabela td.num,.tr-tabela th:not(:first-child){text-align:right}
+
+/* Estoque das lojas */
+.es-subir{cursor:pointer}
+.es-prog{margin:0;padding:24px 20px;font-weight:700}
+.es-filtros{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--creme-2)}
+.es-filtros select{height:42px;min-width:240px;font-weight:600}
+.es-busca{flex:1 1 220px;min-width:0;height:42px}
+.es-resumo{margin:0;padding:12px 20px 4px;font-size:14px;color:var(--terra)}
+.es-lista{display:flex;flex-direction:column}
+.es-linha{display:flex;align-items:flex-start;gap:16px;padding:14px 20px;border-bottom:1px solid var(--creme-2)}
+.es-linha:last-child{border-bottom:0}
+.es-prod{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.es-prod b{font-size:15px}
+.es-prod small{font-size:12px;color:var(--terra)}
+.es-onde{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.es-onde b{font-weight:800}
+.es-q{font-size:20px;font-weight:800;color:var(--alerta-txt);white-space:nowrap}
+.es-q small{font-size:12px;font-weight:600;color:var(--terra)}
+.es-prodbox{padding:16px 20px;border-bottom:1px solid var(--creme-2);display:flex;flex-direction:column;gap:12px}
+.es-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.es-grade div{background:var(--creme-2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.es-grade span{font-size:12px;color:var(--terra)}
+.es-grade b{font-size:18px;font-weight:800}
+.es-grade .neg{background:var(--alerta-bg)}.es-grade .neg b{color:var(--alerta-txt)}
+.es-grade .pos{background:var(--musgo-bg)}.es-grade .pos b{color:var(--musgo-txt)}

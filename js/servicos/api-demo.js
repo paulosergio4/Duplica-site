@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=1135df9';
-import { dvChave } from '../util/chave.js?v=1135df9';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=456ded7';
+import { dvChave } from '../util/chave.js?v=456ded7';
 
 const CHAVE = 'duplica-demo-v1';
 const SESSAO = 'duplica-demo-sessao';
@@ -666,6 +666,31 @@ export const apiDemo = {
     eu(); const d = carregar();
     return (d.transferencias || []).map((t) => ({ ...t, itens: (d.transfItens || []).filter((i) => i.transferencia_id === t.id) }))
       .sort((a, b) => (a.criado_em < b.criado_em ? 1 : -1));
+  },
+  async importarEstoque(linhas, aoProgresso) {
+    eu(); const d = carregar(); const m = new Map((d.estoque || []).map((x) => [`${x.loja}|${x.item}`, x]));
+    const limpa = (t) => String(t || '').replace(/\D/g, '').replace(/^0+/, '');
+    for (const x of linhas) {
+      const item = limpa(x.i); if (!item) continue;
+      m.set(`${x.l}|${item}`, { loja: x.l, item, descricao: x.d, ean: limpa(x.e) || null, unidade: x.u || null, quantidade: x.q, custo: x.c, ult_venda: x.v || null, ult_compra: x.p || null, atualizado_em: agora() });
+    }
+    d.estoque = [...m.values()]; salvar(); aoProgresso?.(1); return linhas.length;
+  },
+  async estoqueResumo() {
+    eu(); const e = carregar().estoque || []; const neg = {};
+    for (const x of e) if (x.quantidade < 0) neg[x.loja] = (neg[x.loja] || 0) + 1;
+    return { linhas: e.length, atualizado: e.reduce((a, x) => (x.atualizado_em > a ? x.atualizado_em : a), '') || null, negativos: neg };
+  },
+  async estoqueNegativos(loja) {
+    eu(); const e = carregar().estoque || [];
+    return e.filter((x) => x.loja === loja && x.quantidade < 0).sort((a, b) => a.quantidade - b.quantidade)
+      .map((x) => ({ ...x, outras: e.filter((o) => o.item === x.item && o.loja !== loja && o.quantidade > 0).sort((a, b) => b.quantidade - a.quantidade).map((o) => ({ loja: o.loja, quantidade: o.quantidade })) }));
+  },
+  async estoqueProduto(busca) {
+    eu(); const e = carregar().estoque || []; const t = String(busca).trim().toUpperCase(); const c = t.replace(/\D/g, '').replace(/^0+/, '');
+    const re = new RegExp(t.split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*'));
+    const itens = [...new Set(e.filter((x) => (/^[0-9 ]+$/.test(t) ? x.item === c || x.ean === c : re.test(x.descricao || ''))).map((x) => x.item))].slice(0, 40);
+    return itens.map((i) => { const ls = e.filter((x) => x.item === i).sort((a, b) => a.loja - b.loja); return { item: i, descricao: ls[0].descricao, ean: ls[0].ean, unidade: ls[0].unidade, lojas: ls.map((x) => ({ loja: x.loja, quantidade: x.quantidade, ult_compra: x.ult_compra })) }; });
   },
   async transferenciasDoMes(mes) {
     const [a, m] = mes.split('-').map(Number);

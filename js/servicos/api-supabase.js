@@ -7,8 +7,8 @@
 // Usuários → função "usuarios" no servidor          (supabase/functions/usuarios)
 // =====================================================================
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { CONFIG } from '../config.js?v=1135df9';
-import { normalizarLogin } from '../util/formato.js?v=1135df9';
+import { CONFIG } from '../config.js?v=456ded7';
+import { normalizarLogin } from '../util/formato.js?v=456ded7';
 
 // login guardado só nesta aba (sessionStorage): fechou a aba ou o navegador, pede usuário e senha de novo
 let guarda;
@@ -418,6 +418,25 @@ export const apiSupabase = {
     return buscarTodas(() => sb.from('transferencias').select('*, itens:transferencia_itens(*)')
       .or(`situacao.in.(separando,enviada),criado_em.gte.${corte.toISOString()}`)
       .order('criado_em', { ascending: false }));
+  },
+  async importarEstoque(linhas, aoProgresso) {
+    let n = 0;
+    for (let k = 0; k < linhas.length; k += 4000) {
+      const { data, error } = await sb.rpc('importar_estoque', { lote: linhas.slice(k, k + 4000) });
+      falha(error);
+      n += data || 0;
+      aoProgresso?.(Math.min(1, (k + 4000) / linhas.length));
+    }
+    return n;
+  },
+  async estoqueResumo() {
+    const { data, error } = await sb.rpc('estoque_resumo'); falha(error); return data || { linhas: 0 };
+  },
+  async estoqueNegativos(loja) {
+    const { data, error } = await sb.rpc('estoque_negativos', { p_loja: loja }).range(0, 19999); falha(error); return data || [];
+  },
+  async estoqueProduto(busca) {
+    const { data, error } = await sb.rpc('estoque_produto', { p_busca: busca }); falha(error); return data || [];
   },
   async transferenciasDoMes(mes) {
     const [a, m] = mes.split('-').map(Number);
