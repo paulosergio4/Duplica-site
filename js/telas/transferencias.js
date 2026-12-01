@@ -2,20 +2,21 @@
 // DUPLICA · telas/transferencias.js
 // Transferências do CD (Matriz, loja 3) para as lojas, sem caderno.
 //   O CD faz tudo: "Nova transferência" → escolhe a loja → bipa (câmera,
-//   leitor de mão ou digitando) e digita a quantidade → "Terminar e gerar o
-//   arquivo" (Lista exata: Loja;Item;Descricao;Quantidade, para o Transfera
+//   leitor de mão ou digitando) e digita a quantidade → "Terminar e salvar"
+//   (fica salva no app; o arquivo Lista exata Loja;Item;Descricao;Quantidade,
+//   para o Transfera, é baixado só quando a pessoa toca em "Baixar arquivo",
 //   lançar no ERP) → depois de fazer a nota, "Nota feita" com o número.
 //   Aba "Mês": todas as transferências do mês, resumo por loja e planilha.
 //   O Transfera precisa do código interno do Avanço: ele vem do cadastro de
 //   produtos (CSV do Avanço, subido aqui pelo Fiscal toda semana).
 // Quem vê: Recebimento, Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=2cda726';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=2cda726';
-import { desenhar } from '../nucleo/desenhar.js?v=2cda726';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=2cda726';
-import { esc, plural, dataHoraBR } from '../util/formato.js?v=2cda726';
-import { abrirCamera, bip } from '../util/camera.js?v=2cda726';
+import { estado, filialDe } from '../nucleo/estado.js?v=b6d9420';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=b6d9420';
+import { desenhar } from '../nucleo/desenhar.js?v=b6d9420';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=b6d9420';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=b6d9420';
+import { abrirCamera, bip } from '../util/camera.js?v=b6d9420';
 
 const ORIGEM_LOJA = 3;   // o CD fica na Matriz
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
@@ -72,6 +73,7 @@ function cartao(t, comSelecao) {
       <small>${plural(itens.length, 'produto', 'produtos')} · separado por ${esc(t.criado_por || '')} · ${dataHoraBR(t.enviado_em || t.criado_em)}${t.nota_numero ? ` · NF ${esc(t.nota_numero)}` : ''}</small>
     </button>
     <span class="pill ${cls}">${rot}</span>
+    ${t.situacao === 'enviada' ? `<button class="bg" type="button" data-acao="tr-baixar-id" data-id="${t.id}">Baixar arquivo</button>` : ''}
     ${semCod && t.situacao !== 'gerada' && t.situacao !== 'cancelada' ? `<span class="pill p-vencido" title="Produtos sem código interno no cadastro">${semCod} sem código</span>` : ''}
   </div>`;
 }
@@ -91,14 +93,14 @@ function lista() {
 
   const cad = estado.trCadastro;
   const acoes = `<div class="tr-acoes">
-      <button class="bp" type="button" data-acao="tr-baixar"${selecionadas.length ? '' : ' disabled'}>Gerar arquivo (${selecionadas.length})</button>
+      <button class="bp" type="button" data-acao="tr-baixar"${selecionadas.length ? '' : ' disabled'}>Baixar arquivo (${selecionadas.length})</button>
       <button class="bg" type="button" data-acao="tr-gerada"${selecionadas.length ? '' : ' disabled'}>Nota feita</button>
       <button class="bg" type="button" data-acao="tr-todas">Escolher todas</button>
     </div>`;
   return `<div class="tr-col">${novo}
     ${secAbertas}
     <section class="secao"><div class="secao-h"><div><h2>${plural(enviadas.length, 'transferência falta a nota', 'transferências faltam a nota')}</h2>
-      <small style="color:var(--terra)">Gere o arquivo, abra no Transfera em "Lista exata" e, depois da nota, toque em "Nota feita".</small></div></div>
+      <small style="color:var(--terra)">Ficam salvas aqui. No PC do Transfera, toque em "Baixar arquivo", abra em "Lista exata" e, depois da nota, toque em "Nota feita".</small></div></div>
       ${enviadas.length ? acoes + enviadas.map((t) => cartao(t, true)).join('') : vazio('Nenhuma transferência esperando nota.')}</section>
     <section class="secao"><div class="secao-h"><h2>Notas feitas (30 dias)</h2></div>
       ${geradas.length ? geradas.map((t) => cartao(t, true)).join('') : vazio('As transferências com a nota feita ficam aqui. O mês inteiro fica na aba "Mês".')}</section>
@@ -244,10 +246,10 @@ function editor(t) {
     </div>`).join('');
 
   const rodape = t.situacao === 'separando'
-    ? `<div class="tr-rodape"><button class="bp" type="button" data-acao="tr-enviar"${itens.length ? '' : ' disabled'}>Terminar e gerar o arquivo</button>
+    ? `<div class="tr-rodape"><button class="bp" type="button" data-acao="tr-enviar"${itens.length ? '' : ' disabled'}>Terminar e salvar</button>
         <button class="bg" type="button" data-acao="tr-cancelar">Cancelar transferência</button></div>`
     : t.situacao === 'enviada'
-      ? `<div class="tr-rodape"><button class="bp" type="button" data-acao="tr-gerada-uma">Nota feita</button><button class="bg" type="button" data-acao="tr-baixar-uma">Gerar o arquivo de novo</button>
+      ? `<div class="tr-rodape"><button class="bp" type="button" data-acao="tr-gerada-uma">Nota feita</button><button class="bg" type="button" data-acao="tr-baixar-uma">Baixar arquivo</button>
           <button class="bg" type="button" data-acao="tr-cancelar">Cancelar</button></div>`
       : t.situacao === 'gerada'
         ? `<div class="tr-rodape"><button class="bg" type="button" data-acao="tr-baixar-uma">Baixar o arquivo</button></div>` : '';
@@ -330,6 +332,7 @@ registrarAcoes({
   'tr-todas': () => { estado.trSel = estado.transf.filter((t) => t.situacao === 'enviada').map((t) => t.id); desenhar(); },
   'tr-baixar': () => baixar(estado.trSel || []),
   'tr-baixar-uma': () => baixar([estado.trAberta]),
+  'tr-baixar-id': (el) => baixar([Number(el.dataset.id)]),
   'tr-gerada': () => executar(() => marcarGeradas(estado.trSel || [])),
   'tr-gerada-uma': () => { estado.modal = { tipo: 'tr-nota' }; desenhar(); },
   'tr-camera': () => executar(async () => {
@@ -358,9 +361,10 @@ registrarAcoes({
   'tr-enviar': () => executar(async () => {
     const id = estado.trAberta;
     await estado.api.enviarTransferencia(id);
-    await recarregarAberta();          // fica aberta: agora "Falta a nota"
+    const t = tr(); estado.trAberta = null;   // volta para a lista: fica salva em "Faltam a nota"
+    await recarregarAberta();
     estado.trHist = null;
-    baixar([id]);
+    avisar(`Transferência para ${filialDe(t?.destino_id)?.nome || 'a loja'} salva. O arquivo fica em "Faltam a nota" para baixar quando for lançar no Transfera.`, false, 7000);
   }),
   'tr-aba': (el) => { estado.trAba = el.dataset.id; estado.trSel = []; desenhar(); },
   'tr-mes': (el) => { estado.trMes = somarMes(estado.trMes || mesAtual(), Number(el.dataset.n)); desenhar(); },
