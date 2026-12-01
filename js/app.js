@@ -5,21 +5,21 @@
 //   2. carrega os dados
 //   3. desenha o menu + a tela aberta + os detalhes do boleto e a janela (se houver)
 // =====================================================================
-import { estado } from './nucleo/estado.js?v=b6d9420';
-import { ligarEventos, registrarAcoes, avisar } from './nucleo/eventos.js?v=b6d9420';
-import { definirDesenho, recarregar } from './nucleo/desenhar.js?v=b6d9420';
-import { obterApi } from './servicos/api.js?v=b6d9420';
-import { TELAS, telasDe, telaInicial } from './telas/index.js?v=b6d9420';
-import { ligarVoltar, notarTela } from './nucleo/voltar.js?v=b6d9420';
-import { menuHtml } from './componentes/menu.js?v=b6d9420';
-import { modalHtml } from './componentes/modal-pessoa.js?v=b6d9420';
-import { painelHtml } from './componentes/painel-boleto.js?v=b6d9420';
-import { esc, dataBR, hojeISO } from './util/formato.js?v=b6d9420';
-import { CONFIG } from './config.js?v=b6d9420';
-import { prepararInstalacao } from './util/instalar.js?v=b6d9420';
-import { bip } from './util/camera.js?v=b6d9420';
-import { numeroDaChave } from './util/chave.js?v=b6d9420';
-import { limparFotosProduto } from './telas/conferencia.js?v=b6d9420';
+import { estado } from './nucleo/estado.js?v=d4d7b89';
+import { ligarEventos, registrarAcoes, avisar } from './nucleo/eventos.js?v=d4d7b89';
+import { definirDesenho, recarregar } from './nucleo/desenhar.js?v=d4d7b89';
+import { obterApi } from './servicos/api.js?v=d4d7b89';
+import { TELAS, telasDe, telaInicial } from './telas/index.js?v=d4d7b89';
+import { ligarVoltar, notarTela } from './nucleo/voltar.js?v=d4d7b89';
+import { menuHtml } from './componentes/menu.js?v=d4d7b89';
+import { modalHtml } from './componentes/modal-pessoa.js?v=d4d7b89';
+import { painelHtml } from './componentes/painel-boleto.js?v=d4d7b89';
+import { esc, dataBR, hojeISO } from './util/formato.js?v=d4d7b89';
+import { CONFIG } from './config.js?v=d4d7b89';
+import { prepararInstalacao } from './util/instalar.js?v=d4d7b89';
+import { bip } from './util/camera.js?v=d4d7b89';
+import { numeroDaChave } from './util/chave.js?v=d4d7b89';
+import { limparFotosProduto } from './telas/conferencia.js?v=d4d7b89';
 
 const raiz = document.getElementById('app');
 const inicioCarga = performance.now();

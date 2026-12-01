@@ -418,3 +418,6 @@
 .es-grade b{font-size:18px;font-weight:800}
 .es-grade .neg{background:var(--alerta-bg)}.es-grade .neg b{color:var(--alerta-txt)}
 .es-grade .pos{background:var(--musgo-bg)}.es-grade .pos b{color:var(--musgo-txt)}
+.tr-atalhos{flex-wrap:wrap}
+.tr-atalhos button.tr-cx{flex:1 1 30%;background:rgba(255,255,255,.26)}
+.tr-atalhos button small{font-weight:600;opacity:.8}

@@ -11,12 +11,12 @@
 //   produtos (CSV do Avanço, subido aqui pelo Fiscal toda semana).
 // Quem vê: Recebimento, Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=b6d9420';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=b6d9420';
-import { desenhar } from '../nucleo/desenhar.js?v=b6d9420';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=b6d9420';
-import { esc, plural, dataHoraBR } from '../util/formato.js?v=b6d9420';
-import { abrirCamera, bip } from '../util/camera.js?v=b6d9420';
+import { estado, filialDe } from '../nucleo/estado.js?v=d4d7b89';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=d4d7b89';
+import { desenhar } from '../nucleo/desenhar.js?v=d4d7b89';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=d4d7b89';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=d4d7b89';
+import { abrirCamera, bip } from '../util/camera.js?v=d4d7b89';
 
 const ORIGEM_LOJA = 3;   // o CD fica na Matriz
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
@@ -37,7 +37,7 @@ const SITUACAO = {
 async function carregar() {
   estado.trCarregando = true;
   try {
-    const [lista, cad] = await Promise.all([estado.api.transferencias(), ehFiscal(estado.perfil) ? estado.api.contarProdutos() : null]);
+    const [lista, cad] = await Promise.all([estado.api.transferencias(), estado.api.contarProdutos().catch(() => null)]);
     estado.transf = lista;
     if (cad) estado.trCadastro = cad;
   } catch (e) { avisar(e.message, true); estado.transf = estado.transf || []; }
@@ -104,10 +104,10 @@ function lista() {
       ${enviadas.length ? acoes + enviadas.map((t) => cartao(t, true)).join('') : vazio('Nenhuma transferência esperando nota.')}</section>
     <section class="secao"><div class="secao-h"><h2>Notas feitas (30 dias)</h2></div>
       ${geradas.length ? geradas.map((t) => cartao(t, true)).join('') : vazio('As transferências com a nota feita ficam aqui. O mês inteiro fica na aba "Mês".')}</section>
-    ${fiscal ? `<section class="secao"><div class="secao-h"><div><h2>Cadastro de produtos</h2>
+    ${true ? `<section class="secao"><div class="secao-h"><div><h2>Cadastro de produtos</h2>
       <small style="color:var(--terra)">${cad ? `${cad.total.toLocaleString('pt-BR')} produtos${cad.atualizado ? ` · atualizado em ${dataHoraBR(cad.atualizado)}` : ''}` : '…'}</small></div>
       <label class="bg tr-arquivo">Atualizar (CSV do Avanço)<input type="file" id="tr-cadastro" accept=".csv,.txt,text/csv,text/plain" hidden multiple></label></div>
-      <p style="margin:0;padding:14px 20px;font-size:13px;line-height:1.5;color:var(--terra)">É o cadastro que diz o código interno de cada código de barras, e o Transfera precisa dele. Suba toda semana o CSV do Avanço com as colunas Item, Descrição e Ean (pode ser em vários arquivos de uma vez). Produto novo que ainda não está no cadastro aparece como "sem código" na transferência.</p>
+      <p style="margin:0;padding:14px 20px;font-size:13px;line-height:1.5;color:var(--terra)">É o cadastro que diz o código interno de cada código de barras, e o Transfera precisa dele. Suba toda semana o cadastro de produtos do Avanço (o CSV com Código, Descrição, Ean, Un.Compra e Ft.Conversao). Com a embalagem, a transferência ganha os botões +1 CX, +1 FD. Produto novo que ainda não está no cadastro aparece como "sem código" na transferência.</p>
       ${estado.trImportando ? `<p style="margin:0;padding:0 20px 16px;font-weight:700">${esc(estado.trImportando)}</p>` : ''}</section>` : ''}
   </div>`;
 }
@@ -219,12 +219,12 @@ function editor(t) {
 
   const passo = !pode ? '' : b ? `<form class="tr-passo bipado" id="form-tr-qtd" novalidate>
         <div class="tr-prod"><b>${esc(b.produto?.descricao || 'Produto sem cadastro')}</b>
-          <small class="num">${esc(b.codigo)}${b.produto?.item ? ` · cód. ${esc(b.produto.item)}` : ' · sem código interno'}${b.produto?.unidade ? ` · ${esc(b.produto.unidade)}` : ''}</small></div>
+          <small class="num">${esc(b.codigo)}${b.produto?.item ? ` · cód. ${esc(b.produto.item)}` : ' · sem código interno'}${b.produto?.unidade ? ` · ${esc(b.produto.unidade)}` : ''}${Number(b.produto?.fator) > 1 ? ` · 1 ${esc(b.produto.un_compra || 'CX')} = ${qtdBR(Number(b.produto.fator))} ${esc(b.produto.unidade || 'UN')}` : ''}</small></div>
         <div class="field"><label for="tr-qtd">Quantidade que vai</label>
           <div class="tr-stepper"><button type="button" data-acao="tr-somar" data-n="-1" aria-label="Menos um">−</button>
             <input class="inp num tr-qtd" id="tr-qtd" inputmode="decimal" autocomplete="off" placeholder="0">
             <button type="button" data-acao="tr-somar" data-n="1" aria-label="Mais um">+</button></div></div>
-        <div class="tr-atalhos"><button type="button" data-acao="tr-somar" data-n="6">+6</button><button type="button" data-acao="tr-somar" data-n="12">+12</button><button type="button" data-acao="tr-somar" data-n="24">+24</button></div>
+        <div class="tr-atalhos">${Number(b.produto?.fator) > 1 ? [1, 2, 3].map((k) => `<button type="button" class="tr-cx" data-acao="tr-somar" data-n="${k * Number(b.produto.fator)}">+${k} ${esc(b.produto.un_compra || 'CX')} <small>(${qtdBR(k * Number(b.produto.fator))})</small></button>`).join('') : ''}<button type="button" data-acao="tr-somar" data-n="6">+6</button><button type="button" data-acao="tr-somar" data-n="12">+12</button><button type="button" data-acao="tr-somar" data-n="24">+24</button></div>
         ${estado.erroForm.trQtd ? `<p class="erro" role="alert">${esc(estado.erroForm.trQtd)}</p>` : ''}
         <div class="tr-linha-botoes"><button class="bp" type="submit">Adicionar</button><button class="bg" type="button" data-acao="tr-desistir" style="height:46px">Outro produto</button></div>
       </form>`
@@ -427,13 +427,18 @@ export function lerCadastroCsv(texto) {
   const iDesc = achar('descricao', 'descr', 'nome');
   const iEan = achar('ean', 'codbarras', 'codigodebarras', 'gtin', 'barras');
   const iUn = achar('un', 'unidade', 'und');
+  const iUc = achar('uncompra', 'unidadecompra', 'embalagem');
+  const iFt = achar('ftconversao', 'fator', 'fatorconversao', 'qtdembalagem');
+  const iMv = achar('minvalidade', 'validademinima');
+  const num = (t) => { const v = Number(String(t || '').trim().replace(/\./g, '').replace(',', '.')); return Number.isFinite(v) && v > 0 ? v : ''; };
   if (iItem < 0 || iDesc < 0) throw new Error(`Não achei as colunas Item e Descricao no arquivo. Cabeçalho lido: ${linhas[0].slice(0, 120)}`);
   const out = [];
   for (const l of linhas.slice(1)) {
     const c = l.split(sep);
     const item = (c[iItem] || '').trim(), descricao = (c[iDesc] || '').trim();
     if (!/\d/.test(item) || !descricao) continue;
-    out.push({ item, descricao, unidade: iUn >= 0 ? (c[iUn] || '').trim() : '', ean: iEan >= 0 ? (c[iEan] || '').trim() : '' });
+    out.push({ item, descricao, unidade: iUn >= 0 ? (c[iUn] || '').trim() : '', ean: iEan >= 0 ? (c[iEan] || '').trim() : '',
+      un_compra: iUc >= 0 ? (c[iUc] || '').trim() : '', fator: iFt >= 0 ? num(c[iFt]) : '', min_validade: iMv >= 0 ? num(c[iMv]) : '' });
   }
   return out;
 }

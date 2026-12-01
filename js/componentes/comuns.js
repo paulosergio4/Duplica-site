@@ -3,12 +3,12 @@
 // Pedaços de tela usados em várias telas: aviso (toast), cabeçalho,
 // faixa de filiais e etiquetas de etapa/prazo.
 // =====================================================================
-import { estado, notaDe } from '../nucleo/estado.js?v=b6d9420';
-import { NOME_ETAPA } from '../nucleo/regras.js?v=b6d9420';
-import { registrarAcoes, registrarCampo } from '../nucleo/eventos.js?v=b6d9420';
-import { desenhar } from '../nucleo/desenhar.js?v=b6d9420';
-import { esc, diasAte, hojeExtenso } from '../util/formato.js?v=b6d9420';
-import { CONFIG } from '../config.js?v=b6d9420';
+import { estado, notaDe } from '../nucleo/estado.js?v=d4d7b89';
+import { NOME_ETAPA } from '../nucleo/regras.js?v=d4d7b89';
+import { registrarAcoes, registrarCampo } from '../nucleo/eventos.js?v=d4d7b89';
+import { desenhar } from '../nucleo/desenhar.js?v=d4d7b89';
+import { esc, diasAte, hojeExtenso } from '../util/formato.js?v=d4d7b89';
+import { CONFIG } from '../config.js?v=d4d7b89';
 
 /** Aviso no topo (sucesso em azul, erro em terracota) */
 export function toastHtml() {

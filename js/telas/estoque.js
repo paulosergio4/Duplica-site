@@ -9,11 +9,11 @@
 // depois de cada balanço ou uma vez por semana.
 // Quem vê: CD (Recebimento), Fiscal e gerente.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=b6d9420';
-import { registrarAcoes, registrarCampo, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=b6d9420';
-import { desenhar } from '../nucleo/desenhar.js?v=b6d9420';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=b6d9420';
-import { esc, brl, plural, dataHoraBR } from '../util/formato.js?v=b6d9420';
+import { estado } from '../nucleo/estado.js?v=d4d7b89';
+import { registrarAcoes, registrarCampo, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=d4d7b89';
+import { desenhar } from '../nucleo/desenhar.js?v=d4d7b89';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=d4d7b89';
+import { esc, brl, plural, dataHoraBR } from '../util/formato.js?v=d4d7b89';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const numeroLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;

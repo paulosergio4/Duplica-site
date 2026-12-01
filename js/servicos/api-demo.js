@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=b6d9420';
-import { dvChave } from '../util/chave.js?v=b6d9420';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=d4d7b89';
+import { dvChave } from '../util/chave.js?v=d4d7b89';
 
 const CHAVE = 'duplica-demo-v1';
 const SESSAO = 'duplica-demo-sessao';
@@ -744,7 +744,7 @@ export const apiDemo = {
     let codigos = 0;
     for (const l of linhas) {
       const item = limpa(l.item); if (!item || !l.descricao) continue;
-      d.produtos[item] = { descricao: l.descricao, unidade: l.unidade || null };
+      d.produtos[item] = { descricao: l.descricao, unidade: l.unidade || null, un_compra: l.un_compra || null, fator: Number(l.fator) || null, min_validade: Number(l.min_validade) || null };
       const e = limpa(l.ean); if (e.length >= 7) { d.produtoEans[e] = item; codigos++; }
     }
     let completados = 0;
