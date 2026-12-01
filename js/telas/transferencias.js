@@ -9,12 +9,12 @@
 //   produtos (CSV do Avanço, subido aqui pelo Fiscal toda semana).
 // Quem vê: Recebimento, Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=826d6b5';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=826d6b5';
-import { desenhar } from '../nucleo/desenhar.js?v=826d6b5';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=826d6b5';
-import { esc, plural, dataHoraBR } from '../util/formato.js?v=826d6b5';
-import { abrirCamera, bip } from '../util/camera.js?v=826d6b5';
+import { estado, filialDe } from '../nucleo/estado.js?v=3508d57';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=3508d57';
+import { desenhar } from '../nucleo/desenhar.js?v=3508d57';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=3508d57';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=3508d57';
+import { abrirCamera, bip } from '../util/camera.js?v=3508d57';
 
 const ORIGEM_LOJA = 3;   // o CD fica na Matriz
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
@@ -134,11 +134,14 @@ function editor(t) {
   const b = estado.trBipado;
   const [rot, cls] = SITUACAO[t.situacao];
 
-  const passo = !pode ? '' : b ? `<form class="tr-passo" id="form-tr-qtd" novalidate>
+  const passo = !pode ? '' : b ? `<form class="tr-passo bipado" id="form-tr-qtd" novalidate>
         <div class="tr-prod"><b>${esc(b.produto?.descricao || 'Produto sem cadastro')}</b>
           <small class="num">${esc(b.codigo)}${b.produto?.item ? ` · cód. ${esc(b.produto.item)}` : ' · sem código interno'}${b.produto?.unidade ? ` · ${esc(b.produto.unidade)}` : ''}</small></div>
         <div class="field"><label for="tr-qtd">Quantidade que vai</label>
-          <input class="inp num tr-qtd" id="tr-qtd" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+          <div class="tr-stepper"><button type="button" data-acao="tr-somar" data-n="-1" aria-label="Menos um">−</button>
+            <input class="inp num tr-qtd" id="tr-qtd" inputmode="decimal" autocomplete="off" placeholder="0">
+            <button type="button" data-acao="tr-somar" data-n="1" aria-label="Mais um">+</button></div></div>
+        <div class="tr-atalhos"><button type="button" data-acao="tr-somar" data-n="6">+6</button><button type="button" data-acao="tr-somar" data-n="12">+12</button><button type="button" data-acao="tr-somar" data-n="24">+24</button></div>
         ${estado.erroForm.trQtd ? `<p class="erro" role="alert">${esc(estado.erroForm.trQtd)}</p>` : ''}
         <div class="tr-linha-botoes"><button class="bp" type="submit">Adicionar</button><button class="bg" type="button" data-acao="tr-desistir" style="height:46px">Outro produto</button></div>
       </form>`
@@ -262,6 +265,11 @@ registrarAcoes({
       },
     });
   }),
+  'tr-somar': (el) => {
+    const i = document.getElementById('tr-qtd'); if (!i) return;
+    const atual = numero(i.value) || 0, n = Math.max(0, atual + Number(el.dataset.n));
+    i.value = n ? String(n).replace('.', ',') : ''; i.focus();
+  },
   'tr-desistir': () => { estado.trBipado = null; estado.trCameraSeguida = false; estado.erroForm.trQtd = ''; desenhar(); focar('tr-cod'); },
   'tr-mudar': (el) => { estado.modal = { tipo: 'tr-mudar', id: Number(el.dataset.id) }; desenhar(); focar('tr-nova-qtd'); },
   'tr-tirar': (el) => executar(async () => { await estado.api.quantidadeItemTransferencia(Number(el.dataset.id), 0); await recarregarAberta(); }),

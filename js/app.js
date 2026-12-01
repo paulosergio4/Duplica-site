@@ -5,20 +5,20 @@
 //   2. carrega os dados
 //   3. desenha o menu + a tela aberta + os detalhes do boleto e a janela (se houver)
 // =====================================================================
-import { estado } from './nucleo/estado.js?v=826d6b5';
-import { ligarEventos, registrarAcoes, avisar } from './nucleo/eventos.js?v=826d6b5';
-import { definirDesenho, recarregar } from './nucleo/desenhar.js?v=826d6b5';
-import { obterApi } from './servicos/api.js?v=826d6b5';
-import { TELAS, telasDe, telaInicial } from './telas/index.js?v=826d6b5';
-import { menuHtml } from './componentes/menu.js?v=826d6b5';
-import { modalHtml } from './componentes/modal-pessoa.js?v=826d6b5';
-import { painelHtml } from './componentes/painel-boleto.js?v=826d6b5';
-import { esc, dataBR, hojeISO } from './util/formato.js?v=826d6b5';
-import { CONFIG } from './config.js?v=826d6b5';
-import { prepararInstalacao } from './util/instalar.js?v=826d6b5';
-import { bip } from './util/camera.js?v=826d6b5';
-import { numeroDaChave } from './util/chave.js?v=826d6b5';
-import { limparFotosProduto } from './telas/conferencia.js?v=826d6b5';
+import { estado } from './nucleo/estado.js?v=3508d57';
+import { ligarEventos, registrarAcoes, avisar } from './nucleo/eventos.js?v=3508d57';
+import { definirDesenho, recarregar } from './nucleo/desenhar.js?v=3508d57';
+import { obterApi } from './servicos/api.js?v=3508d57';
+import { TELAS, telasDe, telaInicial } from './telas/index.js?v=3508d57';
+import { menuHtml } from './componentes/menu.js?v=3508d57';
+import { modalHtml } from './componentes/modal-pessoa.js?v=3508d57';
+import { painelHtml } from './componentes/painel-boleto.js?v=3508d57';
+import { esc, dataBR, hojeISO } from './util/formato.js?v=3508d57';
+import { CONFIG } from './config.js?v=3508d57';
+import { prepararInstalacao } from './util/instalar.js?v=3508d57';
+import { bip } from './util/camera.js?v=3508d57';
+import { numeroDaChave } from './util/chave.js?v=3508d57';
+import { limparFotosProduto } from './telas/conferencia.js?v=3508d57';
 
 const raiz = document.getElementById('app');
 const inicioCarga = performance.now();

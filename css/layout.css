@@ -144,3 +144,52 @@ main{flex:999 1 560px;min-width:0;padding-block:28px 48px;padding-left:max(16px,
 
 .instalar{height:44px;width:100%}
 .dica-ios{margin:0;font-size:13px;line-height:1.5;color:var(--terra);text-align:center}
+
+/* =====================================================================
+   Visual limpo (nov/2026): cartões sem sombra, menu embaixo no celular,
+   ação principal fixa no rodapé. Mesmas informações, menos coisa na tela.
+   ===================================================================== */
+.secao{box-shadow:none;border-radius:18px}
+:root[data-tema="escuro"] .secao{box-shadow:0 0 0 1px var(--linha)}
+.secao-h{border-bottom-color:var(--creme-2)}
+.pill{font-weight:700;padding:3px 10px}
+
+/* abas fixas embaixo: só no celular */
+.abas-baixo{display:none}
+@media (max-width:900px){
+  .abas-baixo{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:fixed;left:0;right:0;bottom:0;z-index:16;
+    background:var(--creme);border-top:1px solid var(--linha);
+    padding-top:6px;padding-bottom:max(10px,env(safe-area-inset-bottom,0px));
+    padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
+  .abas-baixo button{position:relative;min-height:52px;border:0;background:none;color:var(--apagado);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:11px;font-weight:600;cursor:pointer}
+  .abas-baixo button[aria-current="page"]{color:var(--petroleo);font-weight:800}
+  .abas-baixo i{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--alerta);color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:18px;text-align:center}
+  .app:has(.abas-baixo) .botao-menu{display:none}
+  .app:has(.abas-baixo) main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .app:has(.abas-baixo) .menu{position:fixed;top:auto;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom,0px));max-height:70vh;overflow-y:auto;border-radius:20px 20px 0 0;z-index:15}
+  .topo h1{font-size:24px}
+  main{gap:16px;padding-block:18px 32px}
+}
+
+/* ---------- Início ---------- */
+.inicio{display:flex;flex-direction:column;gap:12px;max-width:620px}
+.ini-topo{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
+.ini-topo span{font-size:13px;font-weight:600;color:var(--terra)}
+.ini-topo h1{margin:0;font-size:clamp(26px,3vw,32px);font-weight:800;color:var(--petroleo);letter-spacing:-.5px}
+.ini-rot{font-size:13px;font-weight:700;color:var(--terra);margin-top:6px}
+.ini-lista{display:flex;flex-direction:column;gap:10px}
+.ini-cartao{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border:0;border-radius:18px;background:var(--creme);color:var(--cafe);text-align:left;cursor:pointer;font:inherit}
+.ini-cartao:hover{background:var(--hover)}
+.ini-ic{width:48px;height:48px;border-radius:14px;background:var(--azul-bg);color:var(--azul-txt);display:flex;align-items:center;justify-content:center;flex:none}
+.ini-cartao.alerta .ini-ic{background:var(--alerta-bg);color:var(--alerta-txt)}
+.ini-cartao.aviso .ini-ic{background:var(--ocre-bg);color:var(--ocre-txt)}
+.ini-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ini-txt b{font-size:16px}
+.ini-txt small{font-size:13px;color:var(--terra);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ini-n{font-size:30px;font-weight:800;color:var(--petroleo)}
+.ini-cartao.alerta .ini-n{color:var(--alerta-txt)}
+.ini-cartao.aviso .ini-n{color:var(--ocre-txt)}
+.ini-ontem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ini-ontem div{background:var(--creme);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:2px}
+.ini-ontem b{font-size:22px;font-weight:800}
+.ini-ontem span{font-size:12px;color:var(--terra)}

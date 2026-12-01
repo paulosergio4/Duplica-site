@@ -348,3 +348,21 @@
 .vp-resumo span{color:var(--terra);font-size:13px}
 .vp-nota{margin:0;font-size:13px;color:var(--terra)}
 @media (max-width:520px){.vp-acoes{flex-basis:100%;justify-content:flex-start}.vp-valor{text-align:left}}
+
+/* visual limpo: bipagem em destaque e ações no rodapé */
+.tr-passo.bipado{margin:14px;border:0;border-radius:20px;background:var(--petroleo);color:var(--sobre)}
+.tr-passo.bipado .tr-prod{background:transparent;padding:0}
+.tr-passo.bipado .tr-prod b{color:var(--sobre);font-size:18px}
+.tr-passo.bipado .tr-prod small,.tr-passo.bipado .field label{color:var(--sobre);opacity:.75}
+.tr-passo.bipado .erro{color:var(--sobre);background:rgba(255,255,255,.12);padding:8px 10px;border-radius:10px}
+.tr-stepper{display:flex;gap:10px;align-items:center}
+.tr-stepper .inp{flex:1;min-width:0;background:transparent;border:0;color:var(--sobre)}
+.tr-stepper button,.tr-atalhos button{border:0;border-radius:14px;background:rgba(255,255,255,.14);color:var(--sobre);font-weight:800;cursor:pointer}
+.tr-stepper button{width:56px;height:56px;font-size:26px;flex:none}
+.tr-atalhos{display:flex;gap:8px}
+.tr-atalhos button{flex:1;height:40px;font-size:13px}
+.tr-passo.bipado .tr-linha-botoes .bp{background:var(--sobre);color:var(--petroleo)}
+.tr-passo.bipado .tr-linha-botoes .bg{color:var(--sobre);border-color:rgba(255,255,255,.4)}
+@media (max-width:900px){
+  .tr-rodape{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom,0px));background:var(--creme);border-top:1px solid var(--linha);z-index:5}
+}
