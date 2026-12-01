@@ -4,15 +4,15 @@
 // comprovante, correção de marcação e histórico.
 // O histórico e o link da foto são buscados só quando o painel abre.
 // =====================================================================
-import { estado, boletoDe, notaDe } from '../nucleo/estado.js?v=641cb6e';
-import { podeCorrigir, podeCancelar, podePagar, podePagarFiscal, podeAlterarVencimento, NOME_ETAPA } from '../nucleo/regras.js?v=641cb6e';
-import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=641cb6e';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=641cb6e';
-import { ICONE } from './icones.js?v=641cb6e';
-import { docNota } from './comuns.js?v=641cb6e';
-import { linhaDigitavelHtml } from './ler-boleto.js?v=641cb6e';
-import { fotosDaNotaHtml } from '../telas/recebimento.js?v=641cb6e';
-import { esc, brl, dataBR, dataHoraBR } from '../util/formato.js?v=641cb6e';
+import { estado, boletoDe, notaDe } from '../nucleo/estado.js?v=6b37772';
+import { podeCorrigir, podeCancelar, podePagar, podePagarFiscal, podeAlterarVencimento, NOME_ETAPA } from '../nucleo/regras.js?v=6b37772';
+import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=6b37772';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=6b37772';
+import { ICONE } from './icones.js?v=6b37772';
+import { docNota } from './comuns.js?v=6b37772';
+import { linhaDigitavelHtml } from './ler-boleto.js?v=6b37772';
+import { fotosDaNotaHtml } from '../telas/recebimento.js?v=6b37772';
+import { esc, brl, dataBR, dataHoraBR } from '../util/formato.js?v=6b37772';
 
 /** Abre o painel e busca histórico + foto */
 async function abrir(id) {

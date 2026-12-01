@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=641cb6e';
-import { dvChave } from '../util/chave.js?v=641cb6e';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=6b37772';
+import { dvChave } from '../util/chave.js?v=6b37772';
 
 const CHAVE = 'duplica-demo-v1';
 const SESSAO = 'duplica-demo-sessao';
@@ -339,11 +339,34 @@ export const apiDemo = {
   async desconferirItem(itemId) {
     const d = carregar(), i = (d.itens || []).find((x) => x.id === itemId);
     if (!i) throw new Error('Produto não encontrado.');
-    Object.assign(i, { conferido_perfil: null, conferido_por: null, conferido_em: null, ean_lido: null, sem_codigo: false, manual: false, foto: null });
+    Object.assign(i, { conferido_perfil: null, conferido_por: null, conferido_em: null, ean_lido: null, sem_codigo: false, manual: false, foto: null, validade: null, lote: null, sem_validade: false });
+    d.validades = (d.validades || []).filter((v) => !(v.nota_item_id === i.id && v.situacao === 'ativo'));
     salvar();
     const da = d.itens.filter((x) => x.nota_id === i.nota_id);
     return { conferidos: da.filter((x) => x.conferido_em).length, total: da.length };
   },
+
+  async conferirValidade(itemId, validade, lote, semValidade = false) {
+    const p = eu(), d = carregar();
+    const i = (d.itens || []).find((x) => x.id === itemId);
+    if (!i) throw new Error('Produto não encontrado.');
+    const c = String(i.ean_lido || i.ean || '').replace(/\D/g, '').replace(/^0+/, '') || (i.codigo ? 'F' + i.codigo : null);
+    d.validades = (d.validades || []).filter((v) => !(v.nota_item_id === i.id && v.situacao === 'ativo'));
+    d.semValidade = d.semValidade || [];
+    if (semValidade) {
+      if (c && !d.semValidade.includes(c)) d.semValidade.push(c);
+      Object.assign(i, { validade: null, lote: null, sem_validade: true }); salvar(); return { validade_id: null };
+    }
+    if (!validade) throw new Error('Digite a data de validade.');
+    if (!String(lote || '').trim()) throw new Error('Digite o lote (ou marque que a embalagem não tem lote).');
+    d.semValidade = d.semValidade.filter((x) => x !== c);
+    const n = (d.notas || []).find((x) => x.id === i.nota_id);
+    d.seqVal = (d.seqVal || 0) + 1;
+    d.validades.push({ id: d.seqVal, filial_id: n?.filial_id, codigo: c || 'NF' + i.id, item: null, descricao: i.descricao, validade, lote: lote.trim(), quantidade: Number(i.quantidade_trib) || Number(i.quantidade), situacao: 'ativo', criado_por: p.nome, criado_perfil: p.id, criado_em: agora(), nota_item_id: i.id, nota_id: i.nota_id, fornecedor: n?.fornecedor || null });
+    Object.assign(i, { validade, lote: lote.trim(), sem_validade: false });
+    salvar(); return { validade_id: d.seqVal };
+  },
+  async produtosSemValidade() { eu(); return [...(carregar().semValidade || [])]; },
 
   async conferirItem(itemId, eanLido, foto, manual = false, divergente = false) {
     const p = eu(), d = carregar();

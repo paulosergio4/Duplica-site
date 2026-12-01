@@ -366,3 +366,13 @@
 @media (max-width:900px){
   .tr-rodape{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom,0px));background:var(--creme);border-top:1px solid var(--linha);z-index:5}
 }
+
+/* Validade e lote na conferência */
+.conf-val{font-size:12px;font-weight:600;color:var(--ok-txt,#1E6B3A)}
+.conf-val.curta{color:#9A3A24}
+.conf-val.falta{color:#B7791F}
+.conf-val .link{border:0;background:transparent;padding:0 2px;min-height:32px;color:inherit;font:inherit;text-decoration:underline}
+.cv-form{display:flex;flex-direction:column;gap:12px}
+.cv-check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px}
+.cv-check input{width:22px;height:22px}
+.cv-aviso{margin:0;padding:12px 14px;border-radius:12px;background:#FBE7E1;color:#9A3A24;font-weight:700;font-size:14px}

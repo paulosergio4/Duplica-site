@@ -5,16 +5,26 @@
 //   - "Bipar produtos": a câmera fica aberta; cada EAN lido é conferido com
 //     o XML e a foto daquele momento fica guardada no produto.
 //   - Produto sem código de barras (ou que não lê): "Foto" confere só pela foto.
+//   - Validade e lote são obrigatórios: ao conferir cada produto abre a janela
+//     "Validade e lote" (pedirValidade). Produto que não tem validade é marcado
+//     uma vez e não pergunta mais. A validade vai para Validade e perdas.
 //   - As fotos ficam 3 meses; depois o Fiscal/Admin apaga sozinho (ver
 //     limparFotosProduto) e fica só quem conferiu e quando.
 // =====================================================================
-import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=641cb6e';
-import { registrarAcoes, registrarCampo, avisar } from '../nucleo/eventos.js?v=641cb6e';
-import { desenhar } from '../nucleo/desenhar.js?v=641cb6e';
-import { esc, plural, dataHoraBR } from '../util/formato.js?v=641cb6e';
-import { abrirCamera, bip } from '../util/camera.js?v=641cb6e';
+import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=6b37772';
+import { registrarAcoes, registrarCampo, registrarFormulario, avisar } from '../nucleo/eventos.js?v=6b37772';
+import { desenhar } from '../nucleo/desenhar.js?v=6b37772';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=6b37772';
+import { abrirCamera, bip } from '../util/camera.js?v=6b37772';
+import { lerData } from './validade.js?v=6b37772';
 
 const semZeros = (t) => String(t || '').replace(/\D/g, '').replace(/^0+/, '');
+const diasAte = (iso) => Math.round((new Date(iso + 'T12:00:00') - new Date(new Date().toLocaleDateString('sv-SE') + 'T12:00:00')) / 864e5);
+const dataCurta = (iso) => iso ? iso.split('-').reverse().map((x, k) => (k === 2 ? x.slice(2) : x)).join('/') : '';
+/** Código do produto (mesma regra do banco): o lido, o EAN do XML ou F + código do fornecedor */
+const codigoDoItem = (i, lido) => semZeros(lido) || semZeros(i.ean_lido) || semZeros(i.ean) || (i.codigo ? 'F' + String(i.codigo).trim() : '');
+/** Dias de validade a partir dos quais o app avisa "validade curta" no recebimento */
+const VALIDADE_CURTA = 15;
 
 /** Quantos produtos da nota já foram conferidos ({ total, conferidos } ou null se o XML não trouxe produtos) */
 export function resumoDaNota(notaId) {
@@ -34,7 +44,9 @@ export async function abrirConferencia(notaId) {
   estado.conferindo = { notaId, itens: null, erro: '' };
   desenhar();
   try {
-    estado.conferindo.itens = await estado.api.itensDaNota(notaId);
+    const [itens, sem] = await Promise.all([estado.api.itensDaNota(notaId), estado.semValidade ? null : estado.api.produtosSemValidade().catch(() => [])]);
+    if (sem) estado.semValidade = new Set(sem);
+    estado.conferindo.itens = itens;
   } catch (e) {
     estado.conferindo.erro = e.message;
   }
@@ -98,10 +110,111 @@ function linhaItem(i) {
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     <div class="conf-meio"><b>${esc(i.descricao)}</b><small>${codigo}</small>
       ${ok ? `<small class="conf-quem">${como} · ${esc(i.conferido_por || '')} · <span class="num">${dataHoraBR(i.conferido_em)}</span></small>` : ''}
+      ${ok ? validadeDoItemHtml(i) : ''}
       ${ok && i.ean_divergente && i.ean_lido ? `<small class="conf-divergente">${i.ean ? 'Código do produto diferente da nota' : 'Código lido'}: <span class="num">${esc(i.ean_lido)}</span></small>` : ''}
       ${acoes ? `<div class="acoes">${acoes}</div>` : ''}</div>
     ${quantidadeHtml(i)}
   </div>`;
+}
+
+function validadeDoItemHtml(i) {
+  if (i.sem_validade) return '<small class="conf-val">Sem validade</small>';
+  if (!i.validade) return `<small class="conf-val falta">Falta a validade · <button class="link" type="button" data-acao="conf-validade" data-id="${i.id}">colocar agora</button></small>`;
+  const d = diasAte(i.validade);
+  return `<small class="conf-val${d <= VALIDADE_CURTA ? ' curta' : ''}">Validade <span class="num">${dataCurta(i.validade)}</span> · lote <span class="num">${esc(i.lote || '')}</span>${d < 0 ? ' · VENCIDO' : d <= VALIDADE_CURTA ? ` · vence em ${d} ${d === 1 ? 'dia' : 'dias'}` : ''}</small>`;
+}
+
+/**
+ * Antes de conferir: pede a validade e o lote (obrigatórios).
+ * pendente = o que conferir() vai receber; depois = 'camera' volta a bipar.
+ * Produto já marcado como "sem validade": confere direto.
+ */
+async function pedirValidade(item, pendente, depois = null) {
+  const cod = codigoDoItem(item, pendente.eanLido);
+  if (cod && estado.semValidade?.has(cod)) {
+    const r = item.conferido_em ? null : await conferir(item, pendente.eanLido, pendente.blob, pendente.manual, pendente.divergente);
+    await estado.api.conferirValidade(item.id, null, null, true);
+    item.sem_validade = true;
+    return { r, direto: true };
+  }
+  ['cv-data', 'cv-lote'].forEach((k) => delete estado.rascunho[k]);
+  estado.modal = { tipo: 'conf-validade', itemId: item.id, pendente, depois, erro: '', aviso: '' };
+  desenhar();
+  setTimeout(() => document.getElementById('cv-data')?.focus(), 60);
+  return { direto: false };
+}
+
+/** Janela: validade e lote do produto */
+export function modalValidadeHtml() {
+  const m = estado.modal, item = estado.conferindo?.itens?.find((x) => x.id === m.itemId);
+  if (!item) return '';
+  const semLote = Boolean(m.semLote);
+  return `<div class="modal-fundo"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t">
+    <h2 id="m-t">Validade e lote</h2>
+    <p style="margin:0"><b>${esc(item.descricao)}</b><br><small>${quantidadeTexto(item)}</small></p>
+    <form id="form-conf-validade" class="cv-form" novalidate>
+      <div class="field"><label for="cv-data">Validade (dia/mês/ano)</label>
+        <input class="inp num tr-qtd" id="cv-data" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aa" maxlength="10" data-rascunho="1" value="${esc(estado.rascunho['cv-data'] ?? '')}"></div>
+      <div class="field"><label for="cv-lote">Lote</label>
+        <input class="inp" id="cv-lote" autocomplete="off" autocapitalize="characters" data-rascunho="1" ${semLote ? 'disabled placeholder="Embalagem sem lote"' : 'placeholder="Como está na embalagem"'} value="${semLote ? '' : esc(estado.rascunho['cv-lote'] ?? '')}"></div>
+      <label class="cv-check"><input type="checkbox" data-acao="cv-sem-lote" ${semLote ? 'checked' : ''}> A embalagem não tem lote</label>
+      ${m.erro ? `<p class="erro" role="alert" style="margin:0">${esc(m.erro)}</p>` : ''}
+      ${m.aviso ? `<p class="cv-aviso" role="alert">${esc(m.aviso)}</p>` : ''}
+      <button class="bp" type="submit" style="height:52px">${m.aviso ? 'Receber mesmo assim' : 'Confirmar e conferir'}</button>
+    </form>
+    <div class="botoes">
+      <button class="bg" type="button" data-acao="cv-sem-validade" style="flex:1;height:46px">Este produto não tem validade</button>
+      <button class="bg" type="button" data-acao="cv-cancelar" style="flex:1;height:46px">Cancelar</button>
+    </div>
+  </div></div>`;
+}
+
+function quantidadeTexto(i) {
+  const q = Number(i.quantidade), qt = Number(i.quantidade_trib);
+  const u = (i.unidade || '').toUpperCase(), ut = (i.unidade_trib || '').toUpperCase();
+  return `${numBR(q)} ${esc(u)}${qt > 0 && (ut !== u || qt !== q) ? ` · ${numBR(qt)} ${esc(ut)}` : ''}`;
+}
+
+/** Depois de conferir pela janela: avisa e volta para a câmera, se veio dela */
+function depoisDeConferir(item, r, depois) {
+  bip(true);
+  desenhar();
+  if (r && r.conferidos >= r.total) { avisar('Todos os produtos da nota foram conferidos.'); return; }
+  if (depois === 'camera') bipar();
+  else if (r) avisar(`Conferido: ${item.descricao} (${r.conferidos} de ${r.total})`);
+}
+
+async function salvarValidade(semValidade) {
+  const m = estado.modal, item = estado.conferindo?.itens?.find((x) => x.id === m?.itemId);
+  if (!item || m.salvando) return;
+  let data = null, lote = null;
+  if (!semValidade) {
+    data = lerData(document.getElementById('cv-data')?.value);
+    lote = m.semLote ? 'SEM LOTE' : (document.getElementById('cv-lote')?.value || '').trim().toUpperCase();
+    m.erro = !data ? 'Data inválida. Digite assim: 28/02/27 ou 280227.' : !lote ? 'Digite o lote ou marque que a embalagem não tem lote.' : '';
+    if (m.erro) { m.aviso = ''; desenhar(); document.getElementById(!data ? 'cv-data' : 'cv-lote')?.focus(); return; }
+    const d = diasAte(data);
+    if (!m.aviso && d <= VALIDADE_CURTA) {
+      m.aviso = d < 0 ? `Produto VENCIDO (${dataCurta(data)}). Não deveria ser recebido: separe e avise o comprador.`
+        : `Validade curta: vence em ${d} ${d === 1 ? 'dia' : 'dias'}. Confira com o comprador se pode receber.`;
+      bip(false); desenhar(); return;
+    }
+  }
+  m.salvando = true;
+  try {
+    const p = m.pendente;
+    let r = null;
+    if (!item.conferido_em) r = await conferir(item, p.eanLido, p.blob, p.manual, p.divergente);
+    await estado.api.conferirValidade(item.id, data, lote, semValidade);
+    Object.assign(item, { validade: data, lote, sem_validade: semValidade });
+    if (semValidade) { const c = codigoDoItem(item); if (c) (estado.semValidade = estado.semValidade || new Set()).add(c); }
+    else estado.semValidade?.delete(codigoDoItem(item));
+    ['cv-data', 'cv-lote'].forEach((k) => delete estado.rascunho[k]);
+    estado.modal = null;
+    depoisDeConferir(item, r, m.depois);
+  } catch (e) {
+    m.salvando = false; m.erro = e.message; bip(false); desenhar();
+  }
 }
 
 /** Guarda a foto e confere o produto (manual = marcou a caixinha); atualiza a lista e o resumo */
@@ -159,10 +272,8 @@ async function lerCodigoDoItem(item) {
       aoLer: async (texto, { foto }) => {
         if (!eanValido(texto)) return 'Esse não é um código de barras de produto. Aponte para o código da embalagem.';
         try {
-          const r = await conferir(item, texto, await foto(), false, true);
-          bip(true);
-          desenhar();
-          avisar(r.conferidos >= r.total ? 'Todos os produtos da nota foram conferidos.' : `Conferido: ${item.descricao} (${r.conferidos} de ${r.total})`);
+          const { r, direto } = await pedirValidade(item, { eanLido: texto, blob: await foto(), manual: false, divergente: true });
+          if (direto) depoisDeConferir(item, r, null);
           return true;
         } catch (e) { bip(false); return e.message; }
       },
@@ -193,11 +304,17 @@ async function bipar() {
         const item = iguais.find((i) => !i.conferido_em);
         if (!item) return `Já conferido: ${iguais[0].descricao}`;
         try {
-          const r = await conferir(item, texto, await foto());
+          const cod = codigoDoItem(item, texto);
+          if (cod && estado.semValidade?.has(cod)) {          // sem validade: confere e segue bipando
+            const { r } = await pedirValidade(item, { eanLido: texto, blob: await foto() });
+            bip(true); desenhar();
+            if (r.conferidos >= r.total) { avisar('Todos os produtos da nota foram conferidos.'); return true; }
+            return `✓ ${item.descricao} · ${r.conferidos} de ${r.total}`;
+          }
           bip(true);
-          desenhar();
-          if (r.conferidos >= r.total) { avisar('Todos os produtos da nota foram conferidos.'); return true; }
-          return `✓ ${item.descricao} · ${r.conferidos} de ${r.total}`;
+          const blob = await foto();
+          setTimeout(() => pedirValidade(item, { eanLido: texto, blob }, 'camera'), 0);   // fecha a câmera e pede a validade
+          return true;
         } catch (e) { bip(false); return e.message; }
       },
     });
@@ -228,11 +345,8 @@ registrarAcoes({
     if (!item || !m?.foto) return;
     estado.modal = null;
     try {
-      const r = await conferir(item, m.codigo, m.foto, false, true);
-      bip(true);
-      desenhar();
-      if (r.conferidos >= r.total) { avisar('Todos os produtos da nota foram conferidos.'); return; }
-      bipar();          // volta para a câmera
+      const { r, direto } = await pedirValidade(item, { eanLido: m.codigo, blob: m.foto, manual: false, divergente: true }, 'camera');
+      if (direto) depoisDeConferir(item, r, 'camera');
     } catch (e) { avisar(`Não conferiu: ${e.message}`, true); desenhar(); }
   },
   'conf-qual-nenhum': () => { estado.modal = null; desenhar(); bipar(); },
@@ -247,21 +361,33 @@ registrarAcoes({
     try {
       if (item.conferido_em) {
         const r = await estado.api.desconferirItem(item.id);
-        Object.assign(item, { conferido_em: null, conferido_por: null, ean_lido: null, sem_codigo: false, manual: false, foto: null });
+        Object.assign(item, { conferido_em: null, conferido_por: null, ean_lido: null, sem_codigo: false, manual: false, foto: null, validade: null, lote: null, sem_validade: false });
         atualizarResumo(r);
       } else if (!item.ean) {
         delete el.dataset.ocupado;
         await lerCodigoDoItem(item);       // sem código na nota: pede o código (e a foto) do produto
         return;
       } else {
-        const r = await conferir(item, null, null, true);
-        if (r.conferidos >= r.total) avisar('Todos os produtos da nota foram conferidos.');
+        delete el.dataset.ocupado;
+        const { r, direto } = await pedirValidade(item, { eanLido: null, blob: null, manual: true });
+        if (direto) depoisDeConferir(item, r, null);
+        return;
       }
       desenhar();
     } catch (e) { avisar(e.message, true); delete el.dataset.ocupado; }
   },
 
   'conf-camera': () => bipar(),
+
+  // janela Validade e lote
+  'cv-sem-lote': (el) => { if (estado.modal) { estado.modal.semLote = el.checked; estado.modal.erro = ''; desenhar(); } },
+  'cv-sem-validade': () => salvarValidade(true),
+  'cv-cancelar': () => { const volta = estado.modal?.depois === 'camera'; estado.modal = null; desenhar(); if (volta) bipar(); },
+  // produto conferido antes da regra, sem validade: coloca agora
+  'conf-validade': (el) => {
+    const item = estado.conferindo?.itens?.find((x) => String(x.id) === el.dataset.id);
+    if (item) pedirValidade(item, {});
+  },
 
   // foto de um produto (sem código, ou que a câmera não lê)
   'conf-foto-item': (el) => {
@@ -281,16 +407,16 @@ registrarAcoes({
   },
 });
 
+registrarFormulario('form-conf-validade', () => salvarValidade(false));
+
 registrarCampo('conf-foto', async (el) => {
   const arquivo = el.files?.[0], c = estado.conferindo;
   const item = c?.itens?.find((x) => String(x.id) === String(estado.confItemFoto));
   el.value = '';
   if (!arquivo || !item) return;
   try {
-    avisar('Enviando a foto…');
-    const r = await conferir(item, null, await reduzir(arquivo));
-    bip(true);
-    avisar(r.conferidos >= r.total ? 'Todos os produtos da nota foram conferidos.' : `Conferido: ${item.descricao} (${r.conferidos} de ${r.total})`);
+    const { r, direto } = await pedirValidade(item, { eanLido: null, blob: await reduzir(arquivo), manual: false });
+    if (direto) depoisDeConferir(item, r, null);
   } catch (e) {
     bip(false);
     avisar(`Não conferiu: ${e.message}`, true);

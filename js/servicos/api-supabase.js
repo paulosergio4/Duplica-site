@@ -7,8 +7,8 @@
 // Usuários → função "usuarios" no servidor          (supabase/functions/usuarios)
 // =====================================================================
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { CONFIG } from '../config.js?v=641cb6e';
-import { normalizarLogin } from '../util/formato.js?v=641cb6e';
+import { CONFIG } from '../config.js?v=6b37772';
+import { normalizarLogin } from '../util/formato.js?v=6b37772';
 
 // login guardado só nesta aba (sessionStorage): fechou a aba ou o navegador, pede usuário e senha de novo
 let guarda;
@@ -228,6 +228,18 @@ export const apiSupabase = {
     const { data, error } = await sb.rpc('conferir_item', { p_item: itemId, p_ean_lido: eanLido || null, p_foto: foto || null, p_manual: manual, p_divergente: divergente });
     falha(error);
     return data;
+  },
+
+  async conferirValidade(itemId, validade, lote, semValidade = false) {
+    const { data, error } = await sb.rpc('conferir_validade', { p_item: itemId, p_validade: validade || null, p_lote: lote || null, p_sem_validade: semValidade });
+    falha(error);
+    return data;
+  },
+
+  async produtosSemValidade() {
+    const { data, error } = await sb.from('produtos_sem_validade').select('codigo');
+    falha(error);
+    return (data || []).map((r) => r.codigo);
   },
 
   async desconferirItem(itemId) {
