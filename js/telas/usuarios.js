@@ -6,12 +6,12 @@
 // Ninguém é apagado: quem sai é DESATIVADO (o nome fica no histórico).
 // "Editar" abre uma janela para mudar nome, usuário, setor ou dar senha nova.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=afe4c64';
-import { ehGerente, podeAlterarPessoa, NOME_PAPEL } from '../nucleo/regras.js?v=afe4c64';
-import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=afe4c64';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=afe4c64';
-import { cabecalho, toastHtml } from '../componentes/comuns.js?v=afe4c64';
-import { esc, normalizarLogin } from '../util/formato.js?v=afe4c64';
+import { estado } from '../nucleo/estado.js?v=04982d9';
+import { ehGerente, podeAlterarPessoa, NOME_PAPEL } from '../nucleo/regras.js?v=04982d9';
+import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=04982d9';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=04982d9';
+import { cabecalho, toastHtml } from '../componentes/comuns.js?v=04982d9';
+import { esc, normalizarLogin } from '../util/formato.js?v=04982d9';
 
 const SETORES = [['Fiscal', 'marca chegou e envia'], ['Financeiro', 'dá o visto'], ['Contabilidade', 'etapa própria'], ['Recebimento', 'CD: recebe, confere, transfere e cuida do estoque']];
 
@@ -22,15 +22,17 @@ function linhaPessoa(u) {
     : '<span class="pill p-visto">Ativo</span>';
   const papel = `<span class="pill ${u.papel === 'gerente' ? 'admin' : u.papel === 'admin_setor' ? 'p-enviado' : 'p-esperado'}">${NOME_PAPEL[u.papel]}${u.papel === 'admin_setor' ? ' ' + u.setor : ''}</span>`;
   const promover = ehGerente() && u.ativo && u.id !== eu.id
-    ? (u.papel !== 'gerente' ? `<button class="bg" type="button" data-acao="mudar-papel" data-id="${u.id}" style="width:160px">${u.papel === 'admin_setor' ? 'Tirar admin do setor' : 'Tornar admin do setor'}</button>` : '')
-      + `<button class="bg" type="button" data-acao="acesso-total" data-id="${u.id}" style="width:150px">${u.papel === 'gerente' ? 'Tirar acesso total' : 'Dar acesso total'}</button>` : '';
-  const ativar = u.id === eu.id ? '<span style="width:104px;font-size:12px;color:var(--terra);text-align:center">você</span>'
-    : podeAlterarPessoa(u) ? `<button class="bg" type="button" data-acao="ativar-pessoa" data-id="${u.id}" style="width:104px">${u.ativo ? 'Desativar' : 'Reativar'}</button>`
-    : '<span style="width:104px"></span>';
+    ? (u.papel !== 'gerente' ? `<button class="bg" type="button" data-acao="mudar-papel" data-id="${u.id}">${u.papel === 'admin_setor' ? 'Tirar admin do setor' : 'Tornar admin do setor'}</button>` : '')
+      + `<button class="bg" type="button" data-acao="acesso-total" data-id="${u.id}">${u.papel === 'gerente' ? 'Tirar acesso total' : 'Dar acesso total'}</button>` : '';
+  const ativar = u.id === eu.id ? '<span class="u-voce">você</span>'
+    : podeAlterarPessoa(u) ? `<button class="bg" type="button" data-acao="ativar-pessoa" data-id="${u.id}">${u.ativo ? 'Desativar' : 'Reativar'}</button>`
+    : '<span></span>';
   const editar = podeAlterarPessoa(u)
-    ? `<button class="bg" type="button" data-acao="editar-pessoa" data-id="${u.id}" style="width:84px">Editar</button>` : '<span style="width:84px"></span>';
+    ? `<button class="bg" type="button" data-acao="editar-pessoa" data-id="${u.id}">Editar</button>` : '<span></span>';
   return `<div class="u-linha${u.ativo ? '' : ' off'}"><span class="av" aria-hidden="true">${esc(u.nome.charAt(0))}</span>
-    <div><b>${esc(u.nome)}</b><small>usuário: ${esc(u.usuario)} · ${u.setor}</small></div>${papel}${status}${promover}${editar}${ativar}</div>`;
+    <div class="u-info"><b>${esc(u.nome)}</b><small>usuário: ${esc(u.usuario)} · ${u.setor}</small>
+      <span class="u-tags">${papel}${status}</span></div>
+    <span class="u-acoes">${promover}${editar}${ativar}</span></div>`;
 }
 
 export const telaUsuarios = {

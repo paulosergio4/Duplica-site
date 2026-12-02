@@ -7,12 +7,12 @@
 // A planilha tem duas abas: "Boletos" (uma linha por parcela) e "Resumo".
 // Gerada no navegador com a biblioteca SheetJS (carregada só na hora).
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=afe4c64';
-import { registrarAcoes, avisar } from '../nucleo/eventos.js?v=afe4c64';
-import { desenhar } from '../nucleo/desenhar.js?v=afe4c64';
-import { NOME_ETAPA } from '../nucleo/regras.js?v=afe4c64';
-import { TIPOS_NOTA } from './comuns.js?v=afe4c64';
-import { esc, hojeISO, dataHoraBR, cnpjFormatado } from '../util/formato.js?v=afe4c64';
+import { estado, filialDe } from '../nucleo/estado.js?v=04982d9';
+import { registrarAcoes, avisar } from '../nucleo/eventos.js?v=04982d9';
+import { desenhar } from '../nucleo/desenhar.js?v=04982d9';
+import { NOME_ETAPA } from '../nucleo/regras.js?v=04982d9';
+import { TIPOS_NOTA } from './comuns.js?v=04982d9';
+import { esc, hojeISO, dataHoraBR, cnpjFormatado } from '../util/formato.js?v=04982d9';
 
 const URL_XLSX = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 
