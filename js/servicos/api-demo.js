@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=3c496e2';
-import { dvChave } from '../util/chave.js?v=3c496e2';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=eeb434e';
+import { dvChave } from '../util/chave.js?v=eeb434e';
 
 const CHAVE = 'duplica-demo-v1';
 const SESSAO = 'duplica-demo-sessao';
@@ -806,6 +806,13 @@ export const apiDemo = {
     Object.assign(v, { situacao, baixa_em: situacao === 'ativo' ? null : agora(), baixa_por: situacao === 'ativo' ? null : p.nome }); salvar();
   },
   async perdas() { eu(); return [...(carregar().perdas || [])].sort((a, b) => (a.criado_em < b.criado_em ? 1 : -1)); },
+  async notasParaConferir() {
+    eu(); const d = carregar();
+    return (d.recebimentos || []).filter((r) => r.situacao === 'casada' && r.nota_id).map((r) => {
+      const n = (d.notas || []).find((x) => x.id === r.nota_id) || {}, it = (d.itens || []).filter((i) => i.nota_id === r.nota_id);
+      return { recebimento_id: r.id, nota_id: r.nota_id, filial_id: n.filial_id, numero: n.numero, fornecedor: n.fornecedor, emissao: n.emissao, recebido_em: r.feito_em, total: it.length, conferidos: it.filter((i) => i.conferido_em).length };
+    }).filter((x) => x.total && x.conferidos < x.total);
+  },
   async perdasDoMes(mes) {
     const [a, m] = mes.split('-').map(Number);
     const ini = new Date(a, m - 1, 1).toISOString(), fim = new Date(a, m, 1).toISOString();

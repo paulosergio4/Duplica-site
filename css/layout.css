@@ -271,3 +271,5 @@ main{flex:999 1 560px;min-width:0;padding-block:28px 48px;padding-left:max(16px,
   .area-sel select:hover{border-color:var(--linha)}
 }
 .filiais.filiais-sel{background:transparent;padding:0}
+.ini-vazio{margin:0;padding:22px 20px;border-radius:16px;background:var(--creme);font-weight:700;color:var(--cafe)}
+.ini-emdia{margin:10px 2px 0;font-size:13px;color:var(--terra)}

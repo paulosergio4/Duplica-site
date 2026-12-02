@@ -4,11 +4,11 @@
 // e um resumo de ontem. É a primeira tela no celular.
 // Quem vê: quem vê o Recebimento, as Transferências ou Validade e perdas.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=3c496e2';
-import { registrarAcoes, avisar } from '../nucleo/eventos.js?v=3c496e2';
-import { desenhar } from '../nucleo/desenhar.js?v=3c496e2';
-import { toastHtml } from '../componentes/comuns.js?v=3c496e2';
-import { esc, brl, hojeExtenso, hojeISO } from '../util/formato.js?v=3c496e2';
+import { estado } from '../nucleo/estado.js?v=eeb434e';
+import { registrarAcoes, avisar } from '../nucleo/eventos.js?v=eeb434e';
+import { desenhar } from '../nucleo/desenhar.js?v=eeb434e';
+import { toastHtml } from '../componentes/comuns.js?v=eeb434e';
+import { esc, brl, hojeExtenso, hojeISO } from '../util/formato.js?v=eeb434e';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const podeCD = (p) => ehFiscal(p) || p.setor === 'Recebimento';
@@ -36,15 +36,20 @@ async function carregarExtras() {
     if (transf) estado.transf = transf;
     if (val) estado.vpValidades = val;
     if (perdas) estado.vpPerdas = perdas;
-    if (ehFiscal(p) && !estado.entNotas) estado.entNotas = await estado.api.notasParaEntrada().catch(() => []);
+    const [ent, conf] = await Promise.all([
+      estado.entNotas ? null : estado.api.notasParaEntrada().catch(() => []),
+      estado.api.notasParaConferir().catch(() => []),
+    ]);
+    if (ent) estado.entNotas = ent;
+    estado.iniConferir = conf;
   } catch (e) { avisar(e.message, true); }
   estado.inicioCarregado = true;
   carregando = false;
   desenhar();
 }
 
-function cartao({ tela, icone: ic, titulo, sub, n, tom = '' }) {
-  return `<button type="button" class="ini-cartao${tom ? ' ' + tom : ''}" data-acao="abrir-tela" data-id="${tela}">
+function cartao({ tela, aba = '', icone: ic, titulo, sub, n, tom = '' }) {
+  return `<button type="button" class="ini-cartao${tom ? ' ' + tom : ''}" data-acao="ini-abrir" data-id="${tela}" data-aba="${aba}">
     <span class="ini-ic" aria-hidden="true">${icone(ic)}</span>
     <span class="ini-txt"><b>${esc(titulo)}</b><small>${esc(sub)}</small></span>
     <b class="ini-n num">${n}</b></button>`;
@@ -61,31 +66,37 @@ export const telaInicio = {
     const hora = new Date().getHours();
     const ola = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
 
-    // notas que ainda não chegaram (desde o início do recebimento)
-    const desde = estado.empresa?.recebimento_desde || hojeISO();
-    const recebidas = new Set((estado.recebimentos || []).map((r) => r.nota_id).filter(Boolean));
-    const faltam = estado.notas.filter((n) => n.chave && n.emissao >= desde && !recebidas.has(n.id))
-      .sort((a, b) => (a.emissao < b.emissao ? 1 : -1));
     const nomes = (lista, campo) => [...new Set(lista.map((x) => String(x[campo] || '').split(' ').slice(0, 2).join(' ')))].slice(0, 3).join(', ');
+    const nomeLoja = (id) => (estado.filiais.find((f) => f.id === id)?.nome || '').replace(/^loja\s*(\d+).*/i, 'Loja $1');
+    const lojasDe = (lista, campo) => [...new Set(lista.map((x) => nomeLoja(x[campo])))].join(', ');
 
     const transf = estado.transf || [];
     const paraNota = transf.filter((t) => t.situacao === 'enviada');
     const separando = transf.filter((t) => t.situacao === 'separando' && (fiscal || t.criado_perfil === p.id));
-    const vencendo = (estado.vpValidades || []).filter((v) => v.situacao === 'ativo' && diasPara(v.validade) <= 7);
+    const ativos = (estado.vpValidades || []).filter((v) => v.situacao === 'ativo');
+    const vencidos = ativos.filter((v) => diasPara(v.validade) < 0);
+    const vencendo = ativos.filter((v) => { const d = diasPara(v.validade); return d >= 0 && d <= 7; });
     const perdasPend = (estado.vpPerdas || []).filter((r) => !r.baixa_em);
     const valorPerdas = perdasPend.reduce((s, r) => s + (r.custo_unit ? Number(r.custo_unit) * Number(r.quantidade) : 0), 0);
-    const entrada = (estado.entNotas || []).filter((n) => !n.entrada_em);
-    const nomeLoja = (id) => (estado.filiais.find((f) => f.id === id)?.nome || '').replace(/^loja\s*(\d+).*/i, 'Loja $1');
+    const notas = estado.entNotas || [];
+    const conferir = estado.iniConferir || [];
+    const entrada = notas.filter((n) => !n.entrada_em && Number(n.conferidos) >= Number(n.total));
 
-    const cartoes = [
-      cartao({ tela: 'receber', icone: 'caminhao', titulo: 'Notas para receber', sub: faltam.length ? nomes(faltam, 'fornecedor') : 'Nenhuma nota esperando', n: faltam.length }),
-      paraNota.length
-        ? cartao({ tela: 'transferir', icone: 'setas', titulo: 'Transferências sem nota', sub: [...new Set(paraNota.map((t) => nomeLoja(t.destino_id)))].join(', '), n: paraNota.length, tom: 'aviso' })
-        : cartao({ tela: 'transferir', icone: 'setas', titulo: 'Transferências em separação', sub: separando.length ? [...new Set(separando.map((t) => nomeLoja(t.destino_id)))].join(', ') : 'Toque para começar uma', n: separando.length }),
-      cartao({ tela: 'validade', icone: 'relogio', titulo: 'Vencem em até 7 dias', sub: vencendo.length ? nomes(vencendo, 'descricao') || 'Produtos sem cadastro' : 'Nada vencendo', n: vencendo.length, tom: vencendo.length ? 'alerta' : '' }),
-      fiscal ? cartao({ tela: 'validade', icone: 'lixo', titulo: 'Perdas para dar baixa', sub: perdasPend.length ? (valorPerdas ? `Cerca de ${brl(valorPerdas)}` : 'No Avanço') : 'Nenhuma pendente', n: perdasPend.length, tom: perdasPend.length ? 'aviso' : '' }) : '',
-      fiscal ? cartao({ tela: 'entrada', icone: 'nota', titulo: 'Notas prontas para entrada', sub: entrada.length ? 'O CD já conferiu' : 'Nenhuma esperando', n: entrada.length }) : '',
-    ].join('');
+    // tudo o que tem para fazer (as notas para receber ficam na tela Receber)
+    const tarefas = [
+      { n: paraNota.length, nome: 'transferências', c: () => cartao({ tela: 'transferir', icone: 'setas', titulo: 'Transferências sem nota', sub: `Baixar o arquivo e fazer a nota · ${lojasDe(paraNota, 'destino_id')}`, n: paraNota.length, tom: 'aviso' }) },
+      { n: separando.length, nome: 'separação', c: () => cartao({ tela: 'transferir', icone: 'setas', titulo: 'Transferências em separação', sub: `Terminar e salvar · ${lojasDe(separando, 'destino_id')}`, n: separando.length }) },
+      { n: perdasPend.length, nome: 'perdas', c: () => cartao({ tela: 'validade', aba: 'perdas', icone: 'lixo', titulo: 'Perdas para dar baixa', sub: `${valorPerdas ? `Cerca de ${brl(valorPerdas)} · ` : ''}${lojasDe(perdasPend, 'filial_id')}`, n: perdasPend.length, tom: 'aviso' }) },
+      { n: vencidos.length, nome: 'vencidos', c: () => cartao({ tela: 'validade', icone: 'relogio', titulo: 'Produtos vencidos', sub: `Tirar da venda e registrar a perda · ${nomes(vencidos, 'descricao')}`, n: vencidos.length, tom: 'alerta' }) },
+      { n: vencendo.length, nome: 'vencimentos', c: () => cartao({ tela: 'validade', icone: 'relogio', titulo: 'Vencem em até 7 dias', sub: `Rebaixar, transferir ou promover · ${nomes(vencendo, 'descricao')}`, n: vencendo.length, tom: 'alerta' }) },
+      { n: conferir.length, nome: 'conferência', c: () => cartao({ tela: 'receber', icone: 'caminhao', titulo: 'Notas para conferir', sub: `Já chegaram, falta conferir os produtos · ${nomes(conferir, 'fornecedor')}`, n: conferir.length }) },
+      { n: fiscal ? entrada.length : 0, nome: 'entrada no ERP', c: () => cartao({ tela: 'entrada', icone: 'nota', titulo: 'Notas prontas para entrada', sub: `Conferidas pelo CD · ${nomes(entrada, 'fornecedor')}`, n: entrada.length }) },
+    ];
+    const pendentes = tarefas.filter((t) => t.n > 0);
+    const emDia = tarefas.filter((t) => t.n === 0 && (t.nome !== 'entrada no ERP' || fiscal)).map((t) => t.nome);
+    const cartoes = !estado.inicioCarregado ? '<p class="ini-vazio">Carregando o que tem para fazer…</p>'
+      : pendentes.length ? pendentes.map((t) => t.c()).join('') : '<p class="ini-vazio">Tudo em dia. Nada pendente agora.</p>';
+    const emDiaHtml = estado.inicioCarregado && pendentes.length && emDia.length ? `<p class="ini-emdia">Em dia: ${esc(emDia.join(', '))}.</p>` : '';
 
     // ontem
     const ontem = new Date(); ontem.setDate(ontem.getDate() - 1); const iOntem = ontem.toISOString().slice(0, 10);
@@ -97,7 +108,7 @@ export const telaInicio = {
     return toastHtml() + `<div class="inicio">
       <div class="ini-topo"><span>${esc(hojeExtenso())}</span><h1>${ola}, ${esc(p.nome.split(' ')[0])}</h1></div>
       <span class="ini-rot">Para fazer hoje</span>
-      <div class="ini-lista">${cartoes}</div>
+      <div class="ini-lista">${cartoes}</div>${emDiaHtml}
       <span class="ini-rot">Ontem</span>
       <div class="ini-ontem">
         <div><b class="num">${recOntem}</b><span>notas recebidas</span></div>
@@ -108,4 +119,12 @@ export const telaInicio = {
   },
 };
 
-registrarAcoes({ 'ini-recarregar': () => { estado.inicioCarregado = false; desenhar(); } });
+registrarAcoes({
+  'ini-recarregar': () => { estado.inicioCarregado = false; desenhar(); },
+  // abre a tela (e a aba certa) do cartão
+  'ini-abrir': (el) => {
+    if (el.dataset.id === 'validade' && el.dataset.aba) estado.vpAba = el.dataset.aba;
+    Object.assign(estado, { tela: el.dataset.id, sel: null, modal: null, menuAberto: false });
+    desenhar();
+  },
+});

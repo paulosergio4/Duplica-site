@@ -4,19 +4,19 @@
 // Para criar uma tela nova: copie um arquivo desta pasta, mude o "id",
 // "rotulo", "visivel" e "render", e acrescente aqui.
 // =====================================================================
-import { telaFiscal } from './fiscal.js?v=3c496e2';
-import { telaFinanceiro } from './financeiro.js?v=3c496e2';
-import { telaCalendario } from './calendario.js?v=3c496e2';
-import { telaContasFixas } from './contas-fixas.js?v=3c496e2';
-import { telaContabilidade } from './contabilidade.js?v=3c496e2';
-import { telaUsuarios } from './usuarios.js?v=3c496e2';
-import { telaFiliais } from './filiais.js?v=3c496e2';
-import { telaRecebimento } from './recebimento.js?v=3c496e2';
-import { telaTransferencias } from './transferencias.js?v=3c496e2';
-import { telaEntrada } from './entrada.js?v=3c496e2';
-import { telaValidade } from './validade.js?v=3c496e2';
-import { telaInicio } from './inicio.js?v=3c496e2';
-import { telaEstoque } from './estoque.js?v=3c496e2';
+import { telaFiscal } from './fiscal.js?v=eeb434e';
+import { telaFinanceiro } from './financeiro.js?v=eeb434e';
+import { telaCalendario } from './calendario.js?v=eeb434e';
+import { telaContasFixas } from './contas-fixas.js?v=eeb434e';
+import { telaContabilidade } from './contabilidade.js?v=eeb434e';
+import { telaUsuarios } from './usuarios.js?v=eeb434e';
+import { telaFiliais } from './filiais.js?v=eeb434e';
+import { telaRecebimento } from './recebimento.js?v=eeb434e';
+import { telaTransferencias } from './transferencias.js?v=eeb434e';
+import { telaEntrada } from './entrada.js?v=eeb434e';
+import { telaValidade } from './validade.js?v=eeb434e';
+import { telaInicio } from './inicio.js?v=eeb434e';
+import { telaEstoque } from './estoque.js?v=eeb434e';
 
 export const TELAS = [telaInicio, telaFiscal, telaRecebimento, telaEntrada, telaTransferencias, telaValidade, telaEstoque, telaFinanceiro, telaCalendario, telaContasFixas, telaContabilidade, telaUsuarios, telaFiliais];
 

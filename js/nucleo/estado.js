@@ -3,8 +3,8 @@
 // Tudo que está na tela vem deste objeto "estado". As telas LEEM daqui;
 // as ações MUDAM aqui e depois chamam render() para redesenhar.
 // =====================================================================
-import { hojeISO, diasAte } from '../util/formato.js?v=3c496e2';
-import { CONFIG } from '../config.js?v=3c496e2';
+import { hojeISO, diasAte } from '../util/formato.js?v=eeb434e';
+import { CONFIG } from '../config.js?v=eeb434e';
 
 export const estado = {
   api: null,          // funções de dados (demo ou Supabase) – ver servicos/api.js

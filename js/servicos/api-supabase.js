@@ -7,8 +7,8 @@
 // Usuários → função "usuarios" no servidor          (supabase/functions/usuarios)
 // =====================================================================
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { CONFIG } from '../config.js?v=3c496e2';
-import { normalizarLogin } from '../util/formato.js?v=3c496e2';
+import { CONFIG } from '../config.js?v=eeb434e';
+import { normalizarLogin } from '../util/formato.js?v=eeb434e';
 
 // login guardado só nesta aba (sessionStorage): fechou a aba ou o navegador, pede usuário e senha de novo
 let guarda;
@@ -533,6 +533,9 @@ export const apiSupabase = {
   async perdas() {
     const corte = new Date(); corte.setDate(corte.getDate() - 30);
     return buscarTodas(() => sb.from('perdas').select('*').gte('criado_em', corte.toISOString()).order('criado_em', { ascending: false }));
+  },
+  async notasParaConferir() {
+    const { data, error } = await sb.rpc('notas_para_conferir'); falha(error); return data || [];
   },
   async perdasDoMes(mes) {
     const [a, m] = mes.split('-').map(Number);
