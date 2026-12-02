@@ -3,11 +3,11 @@
 // Empresa e filiais (só o Admin).
 // O CNPJ de cada filial é o que liga o XML à loja certa.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=0f7681b';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=0f7681b';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=0f7681b';
-import { cabecalho, toastHtml } from '../componentes/comuns.js?v=0f7681b';
-import { esc, cnpjFormatado, cnpjValido, mascaraCnpj, plural, dataBR } from '../util/formato.js?v=0f7681b';
+import { estado } from '../nucleo/estado.js?v=e8cab80';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=e8cab80';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=e8cab80';
+import { cabecalho, toastHtml } from '../componentes/comuns.js?v=e8cab80';
+import { esc, cnpjFormatado, cnpjValido, mascaraCnpj, plural, dataBR } from '../util/formato.js?v=e8cab80';
 
 export const telaFiliais = {
   id: 'filiais',

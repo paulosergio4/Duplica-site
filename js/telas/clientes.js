@@ -4,14 +4,14 @@
 // assinatura (teste, ativo, bloqueado), plano, lojas, valor e "pago até".
 // Só aparece para quem está na tabela "donos" (quem vende o Duplica).
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=0f7681b';
-import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=0f7681b';
-import { desenhar } from '../nucleo/desenhar.js?v=0f7681b';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=0f7681b';
-import { esc, brl, dataBR, hojeISO } from '../util/formato.js?v=0f7681b';
+import { estado } from '../nucleo/estado.js?v=e8cab80';
+import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=e8cab80';
+import { desenhar } from '../nucleo/desenhar.js?v=e8cab80';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=e8cab80';
+import { esc, brl, dataBR, hojeISO } from '../util/formato.js?v=e8cab80';
 
 const PLANOS = { boletos: 'Boletos', cd: 'CD', completo: 'Completo' };
-const PRECO = { boletos: 129, cd: 249, completo: 449 };      // por loja, por mês (sugestão; dá para mudar em cada cliente)
+const PRECO = { boletos: 99, cd: 199, completo: 279 };       // por loja, por mês (os mesmos da página de vendas; dá para mudar em cada cliente)
 const dias = (iso) => (iso ? Math.round((new Date(iso + 'T12:00:00') - new Date(hojeISO() + 'T12:00:00')) / 864e5) : null);
 
 async function carregar() {

@@ -5,21 +5,21 @@
 //   2. carrega os dados
 //   3. desenha o menu + a tela aberta + os detalhes do boleto e a janela (se houver)
 // =====================================================================
-import { estado } from './nucleo/estado.js?v=0f7681b';
-import { ligarEventos, registrarAcoes, avisar } from './nucleo/eventos.js?v=0f7681b';
-import { definirDesenho, recarregar } from './nucleo/desenhar.js?v=0f7681b';
-import { obterApi } from './servicos/api.js?v=0f7681b';
-import { TELAS, telasDe, telaInicial } from './telas/index.js?v=0f7681b';
-import { ligarVoltar, notarTela } from './nucleo/voltar.js?v=0f7681b';
-import { menuHtml } from './componentes/menu.js?v=0f7681b';
-import { modalHtml } from './componentes/modal-pessoa.js?v=0f7681b';
-import { painelHtml } from './componentes/painel-boleto.js?v=0f7681b';
-import { esc, dataBR, hojeISO } from './util/formato.js?v=0f7681b';
-import { CONFIG, DEMO_NO_SITE } from './config.js?v=0f7681b';
-import { prepararInstalacao } from './util/instalar.js?v=0f7681b';
-import { bip } from './util/camera.js?v=0f7681b';
-import { numeroDaChave } from './util/chave.js?v=0f7681b';
-import { limparFotosProduto } from './telas/conferencia.js?v=0f7681b';
+import { estado } from './nucleo/estado.js?v=e8cab80';
+import { ligarEventos, registrarAcoes, avisar } from './nucleo/eventos.js?v=e8cab80';
+import { definirDesenho, recarregar } from './nucleo/desenhar.js?v=e8cab80';
+import { obterApi } from './servicos/api.js?v=e8cab80';
+import { TELAS, telasDe, telaInicial } from './telas/index.js?v=e8cab80';
+import { ligarVoltar, notarTela } from './nucleo/voltar.js?v=e8cab80';
+import { menuHtml } from './componentes/menu.js?v=e8cab80';
+import { modalHtml } from './componentes/modal-pessoa.js?v=e8cab80';
+import { painelHtml } from './componentes/painel-boleto.js?v=e8cab80';
+import { esc, dataBR, hojeISO } from './util/formato.js?v=e8cab80';
+import { CONFIG, DEMO_NO_SITE } from './config.js?v=e8cab80';
+import { prepararInstalacao } from './util/instalar.js?v=e8cab80';
+import { bip } from './util/camera.js?v=e8cab80';
+import { numeroDaChave } from './util/chave.js?v=e8cab80';
+import { limparFotosProduto } from './telas/conferencia.js?v=e8cab80';
 
 const raiz = document.getElementById('app');
 const inicioCarga = performance.now();
