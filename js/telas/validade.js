@@ -8,12 +8,12 @@
 //     O Fiscal baixa a planilha para lançar a baixa no Avanço e marca "Baixa lançada".
 // Quem vê: Recebimento, Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=04982d9';
-import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=04982d9';
-import { desenhar } from '../nucleo/desenhar.js?v=04982d9';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=04982d9';
-import { esc, brl, plural, dataBR, dataHoraBR, hojeISO } from '../util/formato.js?v=04982d9';
-import { abrirCamera, bip } from '../util/camera.js?v=04982d9';
+import { estado, filialDe } from '../nucleo/estado.js?v=f3b244e';
+import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=f3b244e';
+import { desenhar } from '../nucleo/desenhar.js?v=f3b244e';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=f3b244e';
+import { esc, brl, plural, dataBR, dataHoraBR, hojeISO } from '../util/formato.js?v=f3b244e';
+import { abrirCamera, bip } from '../util/camera.js?v=f3b244e';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const numeroLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;
@@ -94,6 +94,9 @@ function registrar(tipo) {
     return `<section class="secao"><div class="secao-h"><div><h2>${tipo === 'validade' ? 'Registrar validade' : 'Registrar perda'}</h2><small style="color:var(--terra)">${esc(loja)}</small></div></div>
       <div class="tr-passo">
         <button class="bp tr-camera" type="button" data-acao="vp-camera">Bipar com a câmera</button>
+        ${tipo === 'perda' ? `<button class="bg tr-camera" type="button" data-acao="vp-etiquetas">Bipar várias etiquetas da balança</button>
+        <p class="vp-nota">Verduras e frutas: bipe uma etiqueta atrás da outra. O app acha o produto e o peso pela etiqueta e registra como <b>${MOTIVOS[estado.vpMotivoEtq || 'deterioracao']}</b>${''}.
+          <span class="vp-motivos-mini">${['deterioracao', 'vencido', 'avaria'].map((m) => `<button type="button" class="vp-motivo" data-acao="vp-motivo-etq" data-id="${m}" aria-pressed="${(estado.vpMotivoEtq || 'deterioracao') === m}">${MOTIVOS[m]}</button>`).join('')}</span></p>` : ''}
         <form id="form-vp-codigo" novalidate class="tr-codigo">
           <label for="vp-cod" class="sr">Código de barras ou código interno</label>
           <input class="inp num" id="vp-cod" inputmode="numeric" autocomplete="off" placeholder="ou digite / use o leitor e Enter">
@@ -102,10 +105,13 @@ function registrar(tipo) {
         ${estado.erroForm.vpCod ? `<p class="erro" role="alert">${esc(estado.erroForm.vpCod)}</p>` : ''}
       </div></section>`;
   }
-  const prod = `<div class="tr-prod"><b>${esc(b.produto?.descricao || 'Produto sem cadastro')}</b>
-      <small class="num">${esc(b.codigo)}${b.produto?.item ? ` · cód. ${esc(b.produto.item)}` : ''} · ${esc(loja)}</small></div>`;
+  const e = b.etiqueta;
+  const prod = `<div class="tr-prod"><b>${esc(b.produto?.descricao || (e ? `Balança ${e.plu} (sem cadastro)` : 'Produto sem cadastro'))}</b>
+      <small class="num">${esc(b.codigo)}${b.produto?.item ? ` · cód. ${esc(String(b.produto.item).padStart(6, '0'))}` : ''} · ${esc(loja)}</small>
+      ${e ? `<small class="num">Etiqueta da balança: ${brl(e.valor)}${e.pr_venda ? ` · ${brl(Number(e.pr_venda))}/kg` : ' · preço/kg não encontrado: digite o peso da etiqueta'}</small>` : ''}
+      ${e?.ja ? `<p class="erro" role="alert" style="margin:6px 0 0">Uma etiqueta igual (mesmo produto e mesmo valor) já foi registrada por ${esc(e.ja.por)} em ${dataHoraBR(e.ja.quando)}. Se for outra etiqueta, toque em "Registrar mesmo assim".</p>` : ''}</div>`;
   const erro = estado.erroForm.vp ? `<p class="erro" role="alert">${esc(estado.erroForm.vp)}</p>` : '';
-  const botoes = `<div class="tr-linha-botoes"><button class="bp" type="submit">${tipo === 'validade' ? 'Salvar validade' : 'Registrar perda'}</button><button class="bg" type="button" data-acao="vp-desistir" style="height:46px">Outro produto</button></div>`;
+  const botoes = `<div class="tr-linha-botoes"><button class="bp" type="submit">${tipo === 'validade' ? 'Salvar validade' : b.etiqueta?.ja ? 'Registrar mesmo assim' : 'Registrar perda'}</button><button class="bg" type="button" data-acao="vp-desistir" style="height:46px">Outro produto</button></div>`;
   if (tipo === 'validade') {
     return `<section class="secao"><form class="tr-passo" id="form-vp-validade" novalidate>${prod}
       <div class="field"><label for="vp-data">Validade (dia/mês/ano)</label><input class="inp num tr-qtd" id="vp-data" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aa" maxlength="10" data-rascunho="1" value="${esc(estado.rascunho["vp-data"] ?? '')}"></div>
@@ -115,10 +121,11 @@ function registrar(tipo) {
       </div>${erro}${botoes}</form></section>`;
   }
   const v = b.validadeId ? estado.vpValidades.find((x) => x.id === b.validadeId) : null;
-  const motivo = estado.vpMotivo || (v ? 'vencido' : '');
+  const motivo = estado.vpMotivo || (v ? 'vencido' : e ? (estado.vpMotivoEtq || 'deterioracao') : '');
+  if (e && !estado.vpMotivo) estado.vpMotivo = motivo;
   return `<section class="secao"><form class="tr-passo" id="form-vp-perda" novalidate>${prod}
       ${v ? `<p class="vp-nota">Da validade de ${dataBR(v.validade)}${v.lote ? `, lote ${esc(v.lote)}` : ''}.</p>` : ''}
-      <div class="field"><label for="vp-qtd">Quantidade perdida</label><input class="inp num tr-qtd" id="vp-qtd" inputmode="decimal" autocomplete="off" data-rascunho="1" value="${esc(estado.rascunho['vp-qtd'] ?? (v?.quantidade ? qtdBR(v.quantidade) : ''))}"></div>
+      <div class="field"><label for="vp-qtd">${e ? 'Peso perdido (kg)' : 'Quantidade perdida'}</label><input class="inp num tr-qtd" id="vp-qtd" inputmode="decimal" autocomplete="off" data-rascunho="1" value="${esc(estado.rascunho['vp-qtd'] ?? (v?.quantidade ? qtdBR(v.quantidade) : ''))}"></div>
       <fieldset class="vp-motivos"><legend>Motivo</legend>${Object.entries(MOTIVOS).map(([id, t]) =>
         `<button type="button" class="vp-motivo" data-acao="vp-motivo" data-id="${id}" aria-pressed="${motivo === id}">${t}</button>`).join('')}</fieldset>
       <div class="field"><label for="vp-obs">Observação (opcional)</label><input class="inp" id="vp-obs" autocomplete="off" placeholder="ex.: caiu da pilha na descarga" data-rascunho="1" value="${esc(estado.rascunho["vp-obs"] ?? '')}"></div>
@@ -160,15 +167,23 @@ const limparRascunho = () => ['vp-data', 'vp-lote', 'vp-qtd', 'vp-obs'].forEach(
 
 function focar(id) { setTimeout(() => document.getElementById(id)?.focus(), 30); }
 
+/** Etiqueta de balança: 13 dígitos começando com 2 (2 PPPPPP VVVVV D) */
+const ehEtiqueta = (c) => /^2\d{12}$/.test(c);
+
 async function escolherCodigo(codigo, extra = {}) {
   const c = String(codigo || '').replace(/\D/g, '');
   if (!c) { estado.erroForm.vpCod = 'Bipe ou digite o código do produto.'; desenhar(); return; }
   if (c.length === 44) { estado.erroForm.vpCod = 'Esse é o código de uma nota. Bipe o código do produto.'; desenhar(); return; }
   estado.erroForm.vpCod = ''; estado.erroForm.vp = '';
-  let produto = null;
-  try { produto = await estado.api.buscarProduto(c); } catch { /* sem cadastro */ }
+  let produto = null, etiqueta = null;
+  if (ehEtiqueta(c) && (estado.vpAba || 'vencendo') === 'perdas') {
+    etiqueta = await estado.api.etiquetaBalanca(c, lojaAtual());
+    if (etiqueta) produto = etiqueta.item ? { item: etiqueta.item, descricao: etiqueta.descricao, unidade: etiqueta.unidade } : null;
+  }
+  if (!etiqueta) { try { produto = await estado.api.buscarProduto(c); } catch { /* sem cadastro */ } }
   limparRascunho();
-  estado.vpBipado = { codigo: c, produto, ...extra };
+  if (etiqueta?.kg) estado.rascunho['vp-qtd'] = String(etiqueta.kg).replace('.', ',');
+  estado.vpBipado = { codigo: c, produto, etiqueta, ...extra };
   desenhar();
   focar((estado.vpAba || 'vencendo') === 'validade' ? 'vp-data' : 'vp-qtd');
 }
@@ -219,6 +234,31 @@ registrarAcoes({
   }),
   'vp-desistir': () => { limparRascunho(); estado.vpBipado = null; estado.vpCameraSeguida = false; estado.erroForm.vp = ''; estado.vpMotivo = ''; desenhar(); focar('vp-cod'); },
   'vp-motivo': (el) => { estado.vpMotivo = el.dataset.id; desenhar(); },
+  'vp-motivo-etq': (el) => { estado.vpMotivoEtq = el.dataset.id; desenhar(); },
+  'vp-etiquetas': () => executar(async () => {
+    let n = 0, total = 0, iguais = 0;
+    await abrirCamera({
+      titulo: 'Bipe as etiquetas da balança',
+      dica: `Uma atrás da outra. Cada etiqueta vira uma perda (${MOTIVOS[estado.vpMotivoEtq || 'deterioracao']}).`,
+      aoLer: async (texto) => {
+        const c = String(texto).replace(/\D/g, '');
+        if (!ehEtiqueta(c)) return 'Isso não é etiqueta de balança. Para outro produto, feche e use "Bipar com a câmera".';
+        const e = await estado.api.etiquetaBalanca(c, lojaAtual()).catch((x) => ({ erro: x.message }));
+        if (!e || e.erro) { bip(false); return e?.erro || 'Não consegui ler essa etiqueta.'; }
+        if (e.ja) { bip(false); iguais++; return `Igual a uma já registrada (${e.descricao || 'balança ' + e.plu}, ${brl(e.valor)}). Pulei. Se for outra etiqueta, registre depois em "Bipar com a câmera".`; }
+        if (!e.kg) {                          // sem preço/kg: abre o formulário para digitar o peso
+          bip(true); setTimeout(() => escolherCodigo(c), 0); return true;
+        }
+        try {
+          await estado.api.registrarPerdaEtiqueta(lojaAtual(), c, e.kg, estado.vpMotivoEtq || 'deterioracao', '');
+        } catch (x) { bip(false); return x.message; }
+        bip(true); n++; total += Number(e.valor) || 0;
+        carregar();
+        return `✓ ${e.descricao || 'Balança ' + e.plu} · ${qtdBR(e.kg)} kg · ${brl(e.valor)}  —  ${n} ${n === 1 ? 'etiqueta' : 'etiquetas'}, ${brl(total)}`;
+      },
+    });
+    if (n || iguais) avisar(`${n} ${n === 1 ? 'perda registrada' : 'perdas registradas'} pelas etiquetas (${brl(total)} no preço de venda).${iguais ? ` ${iguais} ${iguais === 1 ? 'etiqueta igual a outra foi pulada' : 'etiquetas iguais a outras foram puladas'}: se eram etiquetas diferentes com o mesmo valor, registre uma a uma em "Bipar com a câmera".` : ''}`, Boolean(iguais), 12000);
+  }),
   'vp-baixa': (el) => executar(async () => {
     await estado.api.baixarValidade(Number(el.dataset.id), el.dataset.sit);
     await carregar();
@@ -280,7 +320,9 @@ registrarFormulario('form-vp-perda', () => executar(async () => {
   if (!(q > 0)) { estado.erroForm.vp = 'Digite a quantidade perdida.'; desenhar(); focar('vp-qtd'); return; }
   if (!estado.vpMotivo) { estado.erroForm.vp = 'Escolha o motivo da perda.'; desenhar(); return; }
   const b = estado.vpBipado;
-  const r = await estado.api.registrarPerda(lojaAtual(), b.codigo, q, estado.vpMotivo, document.getElementById('vp-obs').value.trim(), b.validadeId || null);
+  const r = b.etiqueta
+    ? await estado.api.registrarPerdaEtiqueta(lojaAtual(), b.codigo, q, estado.vpMotivo, document.getElementById('vp-obs').value.trim(), Boolean(b.etiqueta.ja))
+    : await estado.api.registrarPerda(lojaAtual(), b.codigo, q, estado.vpMotivo, document.getElementById('vp-obs').value.trim(), b.validadeId || null);
   avisar(`Perda registrada: ${qtdBR(q)} · ${b.produto?.descricao || b.codigo}${r?.custo_unit ? ` · cerca de ${brl(Number(r.custo_unit) * q)}` : ''}`);
   depoisDeSalvar();
   await carregar();

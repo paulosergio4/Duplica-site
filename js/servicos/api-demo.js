@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=04982d9';
-import { dvChave } from '../util/chave.js?v=04982d9';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=f3b244e';
+import { dvChave } from '../util/chave.js?v=f3b244e';
 
 const CHAVE = 'duplica-demo-v1';
 const SESSAO = 'duplica-demo-sessao';
@@ -672,9 +672,25 @@ export const apiDemo = {
     const limpa = (t) => String(t || '').replace(/\D/g, '').replace(/^0+/, '');
     for (const x of linhas) {
       const item = limpa(x.i); if (!item) continue;
-      m.set(`${x.l}|${item}`, { loja: x.l, item, descricao: x.d, ean: limpa(x.e) || null, unidade: x.u || null, quantidade: x.q, custo: x.c, ult_venda: x.v || null, ult_compra: x.p || null, atualizado_em: agora() });
+      m.set(`${x.l}|${item}`, { loja: x.l, item, descricao: x.d, ean: limpa(x.e) || null, unidade: x.u || null, quantidade: x.q, custo: x.c, pr_venda: x.pv || null, ult_venda: x.v || null, ult_compra: x.p || null, atualizado_em: agora() });
     }
     d.estoque = [...m.values()]; salvar(); aoProgresso?.(1); return linhas.length;
+  },
+  async etiquetaBalanca(codigo) {
+    eu(); const c = String(codigo).replace(/\D/g, ''); if (c.length !== 13 || c[0] !== '2') return null;
+    const plu = c.slice(1, 7).replace(/^0+/, ''), valor = Number(c.slice(7, 12)) / 100;
+    const d = carregar(); const e = (d.estoque || []).find((x) => x.item.slice(0, -1) === plu && x.item.length === plu.length + 1);
+    const ja = (d.perdas || []).find((x) => x.etiqueta === c);
+    return { etiqueta: c, plu, item: e?.item || null, descricao: e?.descricao || null, unidade: e?.unidade || null, valor, pr_venda: e?.pr_venda || null, custo: e?.custo || null,
+      kg: e?.pr_venda ? Math.round((valor / e.pr_venda) * 1000) / 1000 : null, ja: ja ? { quando: ja.criado_em, por: ja.criado_por } : null };
+  },
+  async registrarPerdaEtiqueta(filialId, etiqueta, qtd, motivo, obs, forcar = false) {
+    const e = await this.etiquetaBalanca(etiqueta); if (!e) throw new Error('Isso não é uma etiqueta de balança.');
+    if (e.ja && !forcar) throw new Error(`Essa etiqueta já foi registrada por ${e.ja.por}.`);
+    const r = await this.registrarPerda(filialId, e.item || etiqueta, qtd, motivo, obs);
+    const d = carregar(); const x = (d.perdas || []).find((y) => y.id === r.id);
+    if (x) { Object.assign(x, { etiqueta, valor_etiqueta: e.valor, descricao: e.descricao || x.descricao, custo_unit: e.custo || x.custo_unit }); salvar(); }
+    return x || r;
   },
   async estoqueResumo() {
     eu(); const e = carregar().estoque || []; const neg = {};

@@ -4,7 +4,7 @@
 // recarregar() → busca de novo os dados no banco e redesenha
 // Qualquer arquivo pode importar e chamar essas duas funções.
 // =====================================================================
-import { estado } from './estado.js?v=04982d9';
+import { estado } from './estado.js?v=f3b244e';
 
 let _desenhar = () => {};
 

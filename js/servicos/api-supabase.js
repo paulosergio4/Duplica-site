@@ -7,8 +7,8 @@
 // Usuários → função "usuarios" no servidor          (supabase/functions/usuarios)
 // =====================================================================
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { CONFIG } from '../config.js?v=04982d9';
-import { normalizarLogin } from '../util/formato.js?v=04982d9';
+import { CONFIG } from '../config.js?v=f3b244e';
+import { normalizarLogin } from '../util/formato.js?v=f3b244e';
 
 // login guardado só nesta aba (sessionStorage): fechou a aba ou o navegador, pede usuário e senha de novo
 let guarda;
@@ -428,6 +428,13 @@ export const apiSupabase = {
       aoProgresso?.(Math.min(1, (k + 4000) / linhas.length));
     }
     return n;
+  },
+  async etiquetaBalanca(codigo, filialId) {
+    const { data, error } = await sb.rpc('etiqueta_balanca', { p_codigo: codigo, p_filial: filialId }); falha(error); return data;
+  },
+  async registrarPerdaEtiqueta(filialId, etiqueta, qtd, motivo, obs, forcar = false) {
+    const { data, error } = await sb.rpc('registrar_perda_etiqueta', { p_filial: filialId, p_etiqueta: etiqueta, p_qtd: qtd, p_motivo: motivo, p_obs: obs || null, p_forcar: forcar });
+    falha(error); return data;
   },
   async estoqueResumo() {
     const { data, error } = await sb.rpc('estoque_resumo'); falha(error); return data || { linhas: 0 };

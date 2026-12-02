@@ -9,11 +9,11 @@
 // depois de cada balanço ou uma vez por semana.
 // Quem vê: CD (Recebimento), Fiscal e gerente.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=04982d9';
-import { registrarAcoes, registrarCampo, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=04982d9';
-import { desenhar } from '../nucleo/desenhar.js?v=04982d9';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=04982d9';
-import { esc, brl, plural, dataHoraBR } from '../util/formato.js?v=04982d9';
+import { estado } from '../nucleo/estado.js?v=f3b244e';
+import { registrarAcoes, registrarCampo, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=f3b244e';
+import { desenhar } from '../nucleo/desenhar.js?v=f3b244e';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=f3b244e';
+import { esc, brl, plural, dataHoraBR } from '../util/formato.js?v=f3b244e';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const numeroLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;
@@ -162,7 +162,7 @@ export function lerEstoque(texto) {
   }
   const col = (...nomes) => { for (const n of nomes) { const i = cab.indexOf(n); if (i >= 0) return i; } return -1; };
   const c = { l: col('lj', 'loja'), i: col('item'), d: col('descricao'), e: col('ean'), u: col('un', 'unidade'), q: col('quant', 'quantidade', 'estoque'),
-    p: col('preco', 'custo'), v: col('ultven'), ub: col('ultcomp') };
+    p: col('preco', 'custo'), pv: col('prven', 'precovenda'), v: col('ultven'), ub: col('ultcomp') };
   const out = [];
   for (let k = topo + 1; k < linhas.length; k++) {
     const x = linhas[k].split(sep).map((v) => v.replace(/^"|"$/g, ''));
@@ -170,7 +170,7 @@ export function lerEstoque(texto) {
     const loja = Number(x[c.l]);
     if (!loja || loja === 10) continue;                        // loja 10 = base de preço
     out.push({ l: loja, i: x[c.i].trim(), d: (x[c.d] || '').trim(), e: (x[c.e] || '').trim(), u: (x[c.u] || '').trim(),
-      q: numero(x[c.q]), c: c.p >= 0 ? numero(x[c.p]) : null, v: dataIso(x[c.v]), p: dataIso(x[c.ub]) });
+      q: numero(x[c.q]), c: c.p >= 0 ? numero(x[c.p]) : null, pv: c.pv >= 0 ? numero(x[c.pv]) : null, v: dataIso(x[c.v]), p: dataIso(x[c.ub]) });
   }
   return out;
 }
