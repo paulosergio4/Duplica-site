@@ -432,3 +432,7 @@
 .vp-porloja tbody tr:hover{background:var(--hover)}
 .vp-porloja tbody tr.on td{font-weight:800;color:var(--petroleo)}
 .vp-porloja td:first-child{text-align:left}
+.cfg-linha{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;padding:14px 20px;border-top:1px solid var(--linha)}
+.cfg-linha label,.cfg-linha>span{display:flex;flex-direction:column;gap:2px;flex:1 1 220px}
+.cfg-linha small{font-size:12px;color:var(--terra)}
+.cfg-linha select{height:42px;min-width:220px;font-weight:600}

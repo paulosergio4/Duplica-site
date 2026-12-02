@@ -4,25 +4,26 @@
 // Para criar uma tela nova: copie um arquivo desta pasta, mude o "id",
 // "rotulo", "visivel" e "render", e acrescente aqui.
 // =====================================================================
-import { telaFiscal } from './fiscal.js?v=eeb434e';
-import { telaFinanceiro } from './financeiro.js?v=eeb434e';
-import { telaCalendario } from './calendario.js?v=eeb434e';
-import { telaContasFixas } from './contas-fixas.js?v=eeb434e';
-import { telaContabilidade } from './contabilidade.js?v=eeb434e';
-import { telaUsuarios } from './usuarios.js?v=eeb434e';
-import { telaFiliais } from './filiais.js?v=eeb434e';
-import { telaRecebimento } from './recebimento.js?v=eeb434e';
-import { telaTransferencias } from './transferencias.js?v=eeb434e';
-import { telaEntrada } from './entrada.js?v=eeb434e';
-import { telaValidade } from './validade.js?v=eeb434e';
-import { telaInicio } from './inicio.js?v=eeb434e';
-import { telaEstoque } from './estoque.js?v=eeb434e';
+import { telaFiscal } from './fiscal.js?v=0f7681b';
+import { telaFinanceiro } from './financeiro.js?v=0f7681b';
+import { telaCalendario } from './calendario.js?v=0f7681b';
+import { telaContasFixas } from './contas-fixas.js?v=0f7681b';
+import { telaContabilidade } from './contabilidade.js?v=0f7681b';
+import { telaUsuarios } from './usuarios.js?v=0f7681b';
+import { telaFiliais } from './filiais.js?v=0f7681b';
+import { telaRecebimento } from './recebimento.js?v=0f7681b';
+import { telaTransferencias } from './transferencias.js?v=0f7681b';
+import { telaEntrada } from './entrada.js?v=0f7681b';
+import { telaValidade } from './validade.js?v=0f7681b';
+import { telaInicio } from './inicio.js?v=0f7681b';
+import { telaEstoque } from './estoque.js?v=0f7681b';
+import { telaClientes } from './clientes.js?v=0f7681b';
 
-export const TELAS = [telaInicio, telaFiscal, telaRecebimento, telaEntrada, telaTransferencias, telaValidade, telaEstoque, telaFinanceiro, telaCalendario, telaContasFixas, telaContabilidade, telaUsuarios, telaFiliais];
+export const TELAS = [telaInicio, telaFiscal, telaRecebimento, telaEntrada, telaTransferencias, telaValidade, telaEstoque, telaClientes, telaFinanceiro, telaCalendario, telaContasFixas, telaContabilidade, telaUsuarios, telaFiliais];
 
 /** Telas que a pessoa logada pode ver */
 // Cada setor vê só as telas da área dele. Todas as telas: só o gerente
-// (papel "gerente": o Paulo e o gerente geral). Usuários: também o admin do setor.
+// (papel "gerente": acesso total). Usuários: também o admin do setor.
 export const TELAS_DO_SETOR = {
   Recebimento: ['inicio', 'receber', 'transferir', 'validade', 'estoque'],
   Fiscal: ['fiscal', 'entrada', 'contas-fixas'],
@@ -31,7 +32,8 @@ export const TELAS_DO_SETOR = {
 };
 const setorPermite = (p, id) => p?.papel === 'gerente'
   || (TELAS_DO_SETOR[p?.setor] || []).includes(id)
-  || (id === 'usuarios' && p?.papel === 'admin_setor');
+  || (id === 'usuarios' && p?.papel === 'admin_setor')
+  || id === 'clientes';             // o painel do dono tem regra própria (estado.souDono)
 for (const t of TELAS) {
   const regra = t.visivel;
   t.visivel = (p) => setorPermite(p, t.id) && regra(p);
@@ -46,7 +48,7 @@ export const AREAS = [
   ['fiscal', 'Fiscal', ['fiscal', 'entrada', 'contas-fixas']],
   ['financeiro', 'Financeiro', ['financeiro', 'calendario', 'contas-fixas']],
   ['contabilidade', 'Contabilidade', ['contabilidade']],
-  ['admin', 'Administração', ['usuarios', 'filiais']],
+  ['admin', 'Administração', ['usuarios', 'filiais', 'clientes']],
 ];
 export const AREA_DO_SETOR = { Recebimento: 'cd', Fiscal: 'fiscal', Financeiro: 'financeiro', Contabilidade: 'contabilidade' };
 

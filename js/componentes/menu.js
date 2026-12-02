@@ -2,14 +2,14 @@
 // DUPLICA · componentes/menu.js
 // Menu lateral: marca, empresa, telas que a pessoa pode ver e botão Sair.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=eeb434e';
-import { NOME_PAPEL } from '../nucleo/regras.js?v=eeb434e';
-import { registrarAcoes, registrarCampo } from '../nucleo/eventos.js?v=eeb434e';
-import { desenhar } from '../nucleo/desenhar.js?v=eeb434e';
-import { telasDe, AREAS, AREA_DO_SETOR } from '../telas/index.js?v=eeb434e';
-import { ICONE } from './icones.js?v=eeb434e';
-import { esc } from '../util/formato.js?v=eeb434e';
-import { temaAtual, alternarTema, LUA, SOL } from '../util/tema.js?v=eeb434e';
+import { estado } from '../nucleo/estado.js?v=0f7681b';
+import { NOME_PAPEL } from '../nucleo/regras.js?v=0f7681b';
+import { registrarAcoes, registrarCampo } from '../nucleo/eventos.js?v=0f7681b';
+import { desenhar } from '../nucleo/desenhar.js?v=0f7681b';
+import { telasDe, AREAS, AREA_DO_SETOR } from '../telas/index.js?v=0f7681b';
+import { ICONE } from './icones.js?v=0f7681b';
+import { esc } from '../util/formato.js?v=0f7681b';
+import { temaAtual, alternarTema, LUA, SOL } from '../util/tema.js?v=0f7681b';
 
 // Ícone e grupo de cada tela no menu lateral (PC)
 const IC_MENU = {
@@ -25,6 +25,7 @@ const IC_MENU = {
   'contas-fixas': '<path d="M4 4v16h16"/><path d="M8 14l3-3 3 3 5-6"/>',
   contabilidade: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h1M14 11h1M9 15h1M14 15h1"/>',
   usuarios: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3.5 3.5 0 010 7M21 20c0-2.6-1.6-4.8-4-5.6"/>',
+  clientes: '<path d="M3 12h18"/><path d="M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/><circle cx="12" cy="12" r="9"/>',
   filiais: '<path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/>',
 };
 const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento: tudo bem */ } };

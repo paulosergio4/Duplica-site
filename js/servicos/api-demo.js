@@ -14,10 +14,10 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=eeb434e';
-import { dvChave } from '../util/chave.js?v=eeb434e';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=0f7681b';
+import { dvChave } from '../util/chave.js?v=0f7681b';
 
-const CHAVE = 'duplica-demo-v1';
+const CHAVE = 'duplica-demo-v2';
 const SESSAO = 'duplica-demo-sessao';
 const id = () => (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
 
@@ -31,19 +31,19 @@ const fotosDemo = new Map();   // fotos de boleto (só na memória)
 
 // ------------------------- dados de exemplo -------------------------
 function dadosIniciais() {
-  const emp = { id: 'emp1', nome: 'Supermercado São Luiz', codigo: 'saoluiz', cidade: 'Pompéu – MG', recebimento_desde: emDias(-12) };
+  const emp = { id: 'emp1', nome: 'Mercado Bom Preço (exemplo)', codigo: 'demo', cidade: 'Sua cidade', recebimento_desde: emDias(-12), situacao: 'ativo', loja_cd: 3 };
   const filiais = [
-    ['Loja 1 · CD', '25123899000160'], ['Loja 2 · MV', '25123899000241'], ['Loja 3 · Matriz', '25123899000322'],
-    ['Loja 4 · MD', '25123899000403'], ['Loja 5 · Populares', '25123899000594'], ['Loja 6', null],
+    ['Loja 1 · Centro', '11222333000181'], ['Loja 2 · Bairro Novo', '11222333000262'], ['Loja 3 · Matriz', '11222333000343'],
+    ['Loja 4 · Jardim', '11222333000424'], ['Loja 5 · Popular', '11222333000505'], ['Loja 6 · Avenida', null],
   ].map(([nome, cnpj], i) => ({ id: 'f' + (i + 1), nome, cnpj, ordem: i + 1 }));
 
   const perfis = [
-    ['paulo', 'Paulo Sérgio', 'Fiscal', 'gerente', false],
-    ['rafaela', 'Rafaela', 'Financeiro', 'admin_setor', false],
+    ['gerente', 'Ana (gerente)', 'Fiscal', 'gerente', false],
+    ['financeiro', 'Rafaela (financeiro)', 'Financeiro', 'admin_setor', false],
     ['lucia', 'Lúcia (exemplo)', 'Financeiro', 'usuario', false],
-    ['maria', 'Maria (exemplo)', 'Fiscal', 'usuario', false],
+    ['fiscal', 'Maria (fiscal)', 'Fiscal', 'usuario', false],
     ['joao', 'João (exemplo)', 'Fiscal', 'usuario', true],
-    ['carlos', 'Carlos (exemplo)', 'Recebimento', 'usuario', false],
+    ['cd', 'Carlos (CD)', 'Recebimento', 'usuario', false],
   ].map(([usuario, nome, setor, papel, pendente]) =>
     ({ id: 'u-' + usuario, usuario, nome, setor, papel, pendente, ativo: true, senha: '123456' }));
 
@@ -66,16 +66,49 @@ function dadosIniciais() {
     parcelas.forEach(([dias, valor, etapa], i) => {
       const b = { id: `b${k}-${i}`, nota_id: nota.id, parcela: i + 1, total_parcelas: parcelas.length,
         vencimento: emDias(dias), valor, etapa, anotacao: null, foto_path: null };
-      if (etapa !== 'esperado') Object.assign(b, { recebido_por: 'Maria (exemplo)', chegou_marcado_por: 'Paulo Sérgio', chegou_em: agora() });
-      if (etapa === 'enviado' || etapa === 'visto') Object.assign(b, { enviado_por: 'Paulo Sérgio', enviado_em: agora() });
-      if (etapa === 'visto') Object.assign(b, { entregue_por: 'Paulo Sérgio', visto_por: 'Rafaela', visto_em: agora() });
+      if (etapa !== 'esperado') Object.assign(b, { recebido_por: 'Maria (exemplo)', chegou_marcado_por: 'Ana (gerente)', chegou_em: agora() });
+      if (etapa === 'enviado' || etapa === 'visto') Object.assign(b, { enviado_por: 'Ana (gerente)', enviado_em: agora() });
+      if (etapa === 'visto') Object.assign(b, { entregue_por: 'Ana (gerente)', visto_por: 'Rafaela (financeiro)', visto_em: agora() });
       boletos.push(b);
-      if (b.chegou_em) historico.push({ boleto_id: b.id, acao: 'Chegou', detalhe: 'recebido por Maria (exemplo)', feito_por_nome: 'Paulo Sérgio', feito_em: agora() });
-      if (b.enviado_em) historico.push({ boleto_id: b.id, acao: 'Enviado ao financeiro', detalhe: null, feito_por_nome: 'Paulo Sérgio', feito_em: agora() });
-      if (b.visto_em) historico.push({ boleto_id: b.id, acao: 'Visto do financeiro', detalhe: 'entregue por Paulo Sérgio', feito_por_nome: 'Rafaela', feito_em: agora() });
+      if (b.chegou_em) historico.push({ boleto_id: b.id, acao: 'Chegou', detalhe: 'recebido por Maria (exemplo)', feito_por_nome: 'Ana (gerente)', feito_em: agora() });
+      if (b.enviado_em) historico.push({ boleto_id: b.id, acao: 'Enviado ao financeiro', detalhe: null, feito_por_nome: 'Ana (gerente)', feito_em: agora() });
+      if (b.visto_em) historico.push({ boleto_id: b.id, acao: 'Visto do financeiro', detalhe: 'entregue por Ana (gerente)', feito_por_nome: 'Rafaela (financeiro)', feito_em: agora() });
     });
   });
-  return { empresa: emp, filiais, perfis, notas, boletos, historico, recorrencias: [], geradas: {} };
+  // ---- CD: cadastro, estoque das lojas, validades, perdas e uma transferência ----
+  const prods = [
+    ['26604', 'DETERG YPE NEUTRO 500ML', 'UN', '7896098900208', 'CX', 24, 4.39, 2.61],
+    ['76791', 'AGUA SANIT Q BOA 1LT', 'LT', '7896094900011', 'CX', 12, 4.99, 2.95],
+    ['43656', 'ARROZ CODIL PLUS T1 5KG', 'UN', '7896259410133', 'FD', 6, 27.9, 21.4],
+    ['17770', 'DESINF STA CLARA HERBAL 2L', 'UN', '7898054260127', 'CX', 6, 9.98, 6.1],
+    ['239', 'SC JILO', 'KG', null, null, null, 9.99, 6.43],
+    ['581', 'SC BANANA PRATA', 'KG', null, null, null, 2.98, 2.1],
+    ['154', 'SC CENOURA', 'KG', null, null, null, 4.98, 3.73],
+    ['31877', 'IOGURTE NATURAL 170G', 'UN', '7891000100103', 'CX', 24, 3.49, 2.05],
+  ];
+  const produtos = {}, produtoEans = {};
+  prods.forEach(([item, descricao, unidade, ean, un_compra, fator]) => { produtos[item] = { descricao, unidade, un_compra, fator, min_validade: null }; if (ean) produtoEans[ean] = item; });
+  const estq = { 26604: [30, 63, 162, 496, 24, 137], 76791: [31, 82, 1049, 474, 6, 63], 43656: [2, 9, 178, 135, 2, 64], 17770: [6, 0, -3, 79, 0, 0],
+    239: [12, 8, 21, 15, 4, -2], 581: [40, 33, 120, 88, 25, 17], 154: [9, 6, -4, 11, 3, 5], 31877: [0, 12, -6, 48, 10, -1] };
+  const estoque = [];
+  prods.forEach(([item, descricao, unidade, ean, , , pv, custo]) => estq[item].forEach((q, k) => estoque.push({ loja: k + 1, item, descricao, ean: ean || null, unidade, quantidade: q, custo, pr_venda: pv, ult_venda: emDias(-1), ult_compra: emDias(-9), atualizado_em: agora() })));
+  const validades = [
+    { id: 1, filial_id: 'f3', codigo: '7891000100103', item: '31877', descricao: 'IOGURTE NATURAL 170G', validade: emDias(4), lote: 'L2311', quantidade: 48, situacao: 'ativo', criado_por: 'Carlos (CD)', criado_em: agora(), fornecedor: 'Laticínios Serra Azul' },
+    { id: 2, filial_id: 'f3', codigo: '7896098900208', item: '26604', descricao: 'DETERG YPE NEUTRO 500ML', validade: emDias(160), lote: 'A45', quantidade: 96, situacao: 'ativo', criado_por: 'Carlos (CD)', criado_em: agora() },
+    { id: 3, filial_id: 'f4', codigo: '7891000100103', item: '31877', descricao: 'IOGURTE NATURAL 170G', validade: emDias(-1), lote: 'L2290', quantidade: 6, situacao: 'ativo', criado_por: 'Carlos (CD)', criado_em: agora() },
+  ];
+  const perdas = [
+    { id: 1, filial_id: 'f4', codigo: '239', item: '239', descricao: 'SC JILO', quantidade: 3.182, motivo: 'deterioracao', custo_unit: 6.43, criado_por: 'Carlos (CD)', criado_em: agora(), etiqueta: '2000023031799', valor_etiqueta: 31.79 },
+    { id: 2, filial_id: 'f4', codigo: '581', item: '581', descricao: 'SC BANANA PRATA', quantidade: 9.435, motivo: 'deterioracao', custo_unit: 2.1, criado_por: 'Carlos (CD)', criado_em: agora(), etiqueta: '2000058028122', valor_etiqueta: 28.12 },
+    { id: 3, filial_id: 'f3', codigo: '7891000100103', item: '31877', descricao: 'IOGURTE NATURAL 170G', quantidade: 6, motivo: 'vencido', custo_unit: 2.05, criado_por: 'Carlos (CD)', criado_em: agora() },
+  ];
+  const transferencias = [{ id: 1, destino_id: 'f5', situacao: 'enviada', criado_perfil: 'u-cd', criado_por: 'Carlos (CD)', criado_em: agora(), enviado_em: agora() }];
+  const transfItens = [
+    { id: 1, transferencia_id: 1, codigo: '7896098900208', item: '26604', descricao: 'DETERG YPE NEUTRO 500ML', quantidade: 24 },
+    { id: 2, transferencia_id: 1, codigo: '7896094900011', item: '76791', descricao: 'AGUA SANIT Q BOA 1LT', quantidade: 24 },
+  ];
+  return { empresa: emp, filiais, perfis, notas, boletos, historico, recorrencias: [], geradas: {},
+    produtos, produtoEans, estoque, validades, perdas, transferencias, transfItens, seqVal: 3, seqTransf: 1, seqPerda: 3, seqTI: 2 };
 }
 
 // ------------------------- guardar / ler ----------------------------
@@ -105,7 +138,7 @@ export const apiDemo = {
 
   async entrar(empresa, usuario, senha) {
     const d = carregar();
-    if (normalizarLogin(empresa).replace(/[._-]/g, '') !== d.empresa.codigo) throw new Error('Empresa não encontrada. No exemplo, use "saoluiz".');
+    if (normalizarLogin(empresa).replace(/[._-]/g, '') !== d.empresa.codigo) throw new Error('Empresa não encontrada. Na demonstração, use "demo".');
     const p = d.perfis.find((x) => x.usuario === normalizarLogin(usuario));
     if (!p || (!p.pendente && p.senha !== senha && senha !== '123456')) throw new Error('Usuário ou senha incorretos.');
     if (!p.ativo) throw new Error('Este acesso foi desativado. Fale com o gerente.');
@@ -806,6 +839,10 @@ export const apiDemo = {
     Object.assign(v, { situacao, baixa_em: situacao === 'ativo' ? null : agora(), baixa_por: situacao === 'ativo' ? null : p.nome }); salvar();
   },
   async perdas() { eu(); return [...(carregar().perdas || [])].sort((a, b) => (a.criado_em < b.criado_em ? 1 : -1)); },
+  async souDono() { return false; },
+  async donoEmpresas() { return []; },
+  async donoAtualizarEmpresa() { throw new Error('Não disponível na demonstração.'); },
+  async definirLojaCd(loja) { eu(); const d = carregar(); d.empresa.loja_cd = loja; salvar(); },
   async notasParaConferir() {
     eu(); const d = carregar();
     return (d.recebimentos || []).filter((r) => r.situacao === 'casada' && r.nota_id).map((r) => {

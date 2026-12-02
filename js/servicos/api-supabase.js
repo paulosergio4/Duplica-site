@@ -7,8 +7,8 @@
 // Usuários → função "usuarios" no servidor          (supabase/functions/usuarios)
 // =====================================================================
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { CONFIG } from '../config.js?v=eeb434e';
-import { normalizarLogin } from '../util/formato.js?v=eeb434e';
+import { CONFIG } from '../config.js?v=0f7681b';
+import { normalizarLogin } from '../util/formato.js?v=0f7681b';
 
 // login guardado só nesta aba (sessionStorage): fechou a aba ou o navegador, pede usuário e senha de novo
 let guarda;
@@ -533,6 +533,19 @@ export const apiSupabase = {
   async perdas() {
     const corte = new Date(); corte.setDate(corte.getDate() - 30);
     return buscarTodas(() => sb.from('perdas').select('*').gte('criado_em', corte.toISOString()).order('criado_em', { ascending: false }));
+  },
+  async souDono() {
+    const { data, error } = await sb.rpc('sou_dono'); if (error) return false; return Boolean(data);
+  },
+  async donoEmpresas() {
+    const { data, error } = await sb.rpc('dono_empresas'); falha(error); return data || [];
+  },
+  async donoAtualizarEmpresa(id, v) {
+    const { error } = await sb.rpc('dono_atualizar_empresa', { p_id: id, p_situacao: v.situacao, p_plano: v.plano, p_lojas: v.lojas, p_valor: v.valor, p_pago_ate: v.pago_ate, p_teste_ate: v.teste_ate });
+    falha(error);
+  },
+  async definirLojaCd(loja) {
+    const { error } = await sb.rpc('definir_loja_cd', { p_loja: loja }); falha(error);
   },
   async notasParaConferir() {
     const { data, error } = await sb.rpc('notas_para_conferir'); falha(error); return data || [];

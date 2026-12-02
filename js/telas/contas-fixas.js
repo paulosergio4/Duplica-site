@@ -5,11 +5,11 @@
 // "Não chegou" no começo do mês do vencimento (só o mês corrente), para ninguém esquecer.
 // Quem vê: Fiscal, Financeiro e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=eeb434e';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=eeb434e';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=eeb434e';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=eeb434e';
-import { esc, brl, cnpjFormatado, mascaraCnpj, plural } from '../util/formato.js?v=eeb434e';
+import { estado, filialDe } from '../nucleo/estado.js?v=0f7681b';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=0f7681b';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=0f7681b';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=0f7681b';
+import { esc, brl, cnpjFormatado, mascaraCnpj, plural } from '../util/formato.js?v=0f7681b';
 
 const numero = (t) => Number(String(t).replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
 const valorBR = (v) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
@@ -44,7 +44,7 @@ export const telaContasFixas = {
           ${linhas ? `<div class="rolagem">${linhas}</div>` : vazio('Nenhuma conta fixa ainda. Cadastre ao lado a primeira (ex.: internet, aluguel).')}</section>
         <form class="form-u" id="form-conta" novalidate><h2>${ed ? 'Editar conta fixa' : 'Nova conta fixa'}</h2>
           <div class="field"><label for="cf-desc">Descrição</label><input class="inp" id="cf-desc" placeholder="ex.: Internet da Matriz" value="${esc(ed?.descricao || '')}"></div>
-          <div class="field"><label for="cf-forn">Fornecedor</label><input class="inp" id="cf-forn" placeholder="ex.: Net Pompéu Telecom" value="${esc(ed?.fornecedor || '')}"></div>
+          <div class="field"><label for="cf-forn">Fornecedor</label><input class="inp" id="cf-forn" placeholder="ex.: Net Telecom" value="${esc(ed?.fornecedor || '')}"></div>
           <div class="field"><label for="cf-cnpj">CNPJ do fornecedor (opcional)</label><input class="inp num" id="cf-cnpj" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00" value="${esc(ed?.fornecedor_cnpj ? cnpjFormatado(ed.fornecedor_cnpj) : '')}"></div>
           <div class="field"><label for="cf-filial">Filial</label><select class="inp" id="cf-filial"><option value="">Escolha…</option>${filiais}</select></div>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">

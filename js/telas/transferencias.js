@@ -11,17 +11,18 @@
 //   produtos (CSV do Avanço, subido aqui pelo Fiscal toda semana).
 // Quem vê: Recebimento, Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=eeb434e';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=eeb434e';
-import { desenhar } from '../nucleo/desenhar.js?v=eeb434e';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=eeb434e';
-import { esc, plural, dataHoraBR } from '../util/formato.js?v=eeb434e';
-import { abrirCamera, bip } from '../util/camera.js?v=eeb434e';
+import { estado, filialDe } from '../nucleo/estado.js?v=0f7681b';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=0f7681b';
+import { desenhar } from '../nucleo/desenhar.js?v=0f7681b';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=0f7681b';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=0f7681b';
+import { abrirCamera, bip } from '../util/camera.js?v=0f7681b';
 
-const ORIGEM_LOJA = 3;   // o CD fica na Matriz
+/** Loja de onde saem as transferências (o CD): escolhida em Empresa e filiais; sem escolha, a de menor número */
+const origemLoja = () => Number(estado.empresa?.loja_cd) || Math.min(...estado.filiais.map(numeroLoja).filter(Boolean), 99);
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const numeroLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;
-const lojasDestino = () => estado.filiais.filter((f) => numeroLoja(f) && numeroLoja(f) !== ORIGEM_LOJA)
+const lojasDestino = () => estado.filiais.filter((f) => numeroLoja(f) && numeroLoja(f) !== origemLoja())
   .sort((a, b) => numeroLoja(a) - numeroLoja(b));
 const qtdBR = (q) => Number(q).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 const numero = (t) => Number(String(t || '').trim().replace(/\./g, '').replace(',', '.'));
@@ -317,7 +318,7 @@ async function marcarGeradas(ids) {
 // ------------------------- mensagem de WhatsApp -------------------------
 const nomeCurto = (f) => (f?.nome || 'Loja').replace(/\s*[-·]\s*/, ' · ');
 function mensagemWpp(lista) {
-  const origem = nomeCurto(estado.filiais.find((f) => numeroLoja(f) === ORIGEM_LOJA) || { nome: `Loja ${ORIGEM_LOJA}` });
+  const origem = nomeCurto(estado.filiais.find((f) => numeroLoja(f) === origemLoja()) || { nome: `Loja ${origemLoja()}` });
   const quando = (t) => new Date(t.gerado_em || t.enviado_em || t.criado_em);
   const dia = (d) => d.toLocaleDateString('pt-BR');
   const hora = (d) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });

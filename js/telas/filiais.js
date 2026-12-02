@@ -3,11 +3,11 @@
 // Empresa e filiais (só o Admin).
 // O CNPJ de cada filial é o que liga o XML à loja certa.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=eeb434e';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=eeb434e';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=eeb434e';
-import { cabecalho, toastHtml } from '../componentes/comuns.js?v=eeb434e';
-import { esc, cnpjFormatado, cnpjValido, mascaraCnpj, plural } from '../util/formato.js?v=eeb434e';
+import { estado } from '../nucleo/estado.js?v=0f7681b';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=0f7681b';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=0f7681b';
+import { cabecalho, toastHtml } from '../componentes/comuns.js?v=0f7681b';
+import { esc, cnpjFormatado, cnpjValido, mascaraCnpj, plural, dataBR } from '../util/formato.js?v=0f7681b';
 
 export const telaFiliais = {
   id: 'filiais',
@@ -27,11 +27,11 @@ export const telaFiliais = {
              <button class="bg" type="button" data-acao="cancelar-nome">Cancelar</button></form>`
         : `<div><b>${esc(f.nome)}</b><small>${plural(qtd, 'nota', 'notas')} carregadas agora</small></div>`;
       const editar = estado.editandoFilial === f.id ? ''
-        : `<button class="bg" type="button" data-acao="editar-nome" data-id="${f.id}" style="width:110px">Editar nome</button>`;
-      return `<div class="u-linha" style="min-width:680px"><span class="av" aria-hidden="true">${i + 1}</span>
+        : `<button class="bg" type="button" data-acao="editar-nome" data-id="${f.id}" >Editar nome</button>`;
+      return `<div class="u-linha"><span class="av" aria-hidden="true">${i + 1}</span>
         ${nome}
-        ${f.cnpj ? `<span class="num" style="font-weight:700;width:170px">${cnpjFormatado(f.cnpj)}</span><span class="pill p-visto">Ligada ao XML</span>`
-          : '<span style="width:170px;font-size:13px;color:var(--alerta-txt);font-weight:700">CNPJ não informado</span><span class="pill p-breve">Notas não entram</span>'}
+        ${f.cnpj ? `<span class="num" style="font-weight:700">${cnpjFormatado(f.cnpj)}</span><span class="pill p-visto">Ligada ao XML</span>`
+          : '<span style="font-size:13px;color:var(--alerta-txt);font-weight:700">CNPJ não informado</span><span class="pill p-breve">Notas não entram</span>'}
         ${editar}</div>`;
     }).join('');
 
@@ -39,7 +39,8 @@ export const telaFiliais = {
       + `<div class="users"><section class="secao"><div class="secao-h"><h2>${esc(estado.empresa?.nome || '')} · ${plural(estado.filiais.length, 'filial', 'filiais')}</h2>
           <span style="font-size:13px;color:var(--terra);font-weight:600">código de login: <b>${esc(estado.empresa?.codigo || '')}</b></span></div>
           <p style="margin:0;padding:14px 20px;font-size:13px;line-height:1.5;color:var(--terra);border-bottom:1px solid var(--linha)">Cada XML é lido pelo CNPJ do destinatário: se bater com uma filial daqui, a nota entra nela. XML de CNPJ que não está na lista não entra.</p>
-          <div class="rolagem">${linhas}</div></section>
+          <div class="rolagem">${linhas}</div>
+          ${cdHtml()}${assinaturaHtml()}</section>
         <form class="form-u" id="form-filial" novalidate><h2>Cadastrar filial</h2>
           <div class="field"><label for="fn">Nome da filial</label><input class="inp" id="fn" data-rascunho="1" placeholder="ex.: Loja 7 · Centro" value="${esc(r.fn || '')}"></div>
           <div class="field"><label for="fc">CNPJ</label><input class="inp num" id="fc" data-rascunho="1" inputmode="numeric" placeholder="00.000.000/0000-00" maxlength="18" value="${esc(r.fc || '')}"></div>
@@ -48,6 +49,30 @@ export const telaFiliais = {
           <button class="bp" type="submit">Salvar filial</button></form></div>`;
   },
 };
+
+const numLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;
+/** Loja do CD: de onde saem as transferências */
+function cdHtml() {
+  const lojas = estado.filiais.filter(numLoja);
+  if (!lojas.length) return '';
+  const atual = Number(estado.empresa?.loja_cd) || Math.min(...lojas.map(numLoja));
+  return `<div class="cfg-linha"><label for="sel-loja-cd"><b>Loja do CD</b><small>De onde saem as transferências para as outras lojas.</small></label>
+    <select class="inp" id="sel-loja-cd">${lojas.map((f) => `<option value="${numLoja(f)}"${numLoja(f) === atual ? ' selected' : ''}>${esc(f.nome)}</option>`).join('')}</select></div>`;
+}
+/** Situação da assinatura (só leitura: quem muda é o suporte do Duplica) */
+function assinaturaHtml() {
+  const e = estado.empresa || {};
+  const PLANOS = { boletos: 'Boletos', cd: 'CD', completo: 'Completo' };
+  const partes = e.situacao === 'teste' ? [`Teste grátis até ${dataBR(e.teste_ate)}`]
+    : [e.plano ? `Plano ${PLANOS[e.plano] || e.plano}` : 'Assinatura ativa', e.lojas_contratadas ? plural(e.lojas_contratadas, 'loja', 'lojas') : '', e.pago_ate ? `paga até ${dataBR(e.pago_ate)}` : ''].filter(Boolean);
+  return `<div class="cfg-linha"><span><b>Assinatura</b><small>${esc(partes.join(' · '))}</small></span></div>`;
+}
+
+registrarCampo('sel-loja-cd', (el) => executar(async () => {
+  await estado.api.definirLojaCd(Number(el.value));
+  estado.empresa = { ...estado.empresa, loja_cd: Number(el.value) };
+  avisar('Loja do CD salva. As transferências saem dela.');
+}));
 
 // máscara do CNPJ enquanto digita
 registrarCampo('fc', (el) => { el.value = mascaraCnpj(el.value); estado.rascunho.fc = el.value; });

@@ -5,21 +5,21 @@
 //   2. carrega os dados
 //   3. desenha o menu + a tela aberta + os detalhes do boleto e a janela (se houver)
 // =====================================================================
-import { estado } from './nucleo/estado.js?v=eeb434e';
-import { ligarEventos, registrarAcoes, avisar } from './nucleo/eventos.js?v=eeb434e';
-import { definirDesenho, recarregar } from './nucleo/desenhar.js?v=eeb434e';
-import { obterApi } from './servicos/api.js?v=eeb434e';
-import { TELAS, telasDe, telaInicial } from './telas/index.js?v=eeb434e';
-import { ligarVoltar, notarTela } from './nucleo/voltar.js?v=eeb434e';
-import { menuHtml } from './componentes/menu.js?v=eeb434e';
-import { modalHtml } from './componentes/modal-pessoa.js?v=eeb434e';
-import { painelHtml } from './componentes/painel-boleto.js?v=eeb434e';
-import { esc, dataBR, hojeISO } from './util/formato.js?v=eeb434e';
-import { CONFIG } from './config.js?v=eeb434e';
-import { prepararInstalacao } from './util/instalar.js?v=eeb434e';
-import { bip } from './util/camera.js?v=eeb434e';
-import { numeroDaChave } from './util/chave.js?v=eeb434e';
-import { limparFotosProduto } from './telas/conferencia.js?v=eeb434e';
+import { estado } from './nucleo/estado.js?v=0f7681b';
+import { ligarEventos, registrarAcoes, avisar } from './nucleo/eventos.js?v=0f7681b';
+import { definirDesenho, recarregar } from './nucleo/desenhar.js?v=0f7681b';
+import { obterApi } from './servicos/api.js?v=0f7681b';
+import { TELAS, telasDe, telaInicial } from './telas/index.js?v=0f7681b';
+import { ligarVoltar, notarTela } from './nucleo/voltar.js?v=0f7681b';
+import { menuHtml } from './componentes/menu.js?v=0f7681b';
+import { modalHtml } from './componentes/modal-pessoa.js?v=0f7681b';
+import { painelHtml } from './componentes/painel-boleto.js?v=0f7681b';
+import { esc, dataBR, hojeISO } from './util/formato.js?v=0f7681b';
+import { CONFIG, DEMO_NO_SITE } from './config.js?v=0f7681b';
+import { prepararInstalacao } from './util/instalar.js?v=0f7681b';
+import { bip } from './util/camera.js?v=0f7681b';
+import { numeroDaChave } from './util/chave.js?v=0f7681b';
+import { limparFotosProduto } from './telas/conferencia.js?v=0f7681b';
 
 const raiz = document.getElementById('app');
 const inicioCarga = performance.now();
@@ -49,8 +49,22 @@ const contatoSuporte = () => [
   CONFIG.SUPORTE_EMAIL ? `<a href="mailto:${CONFIG.SUPORTE_EMAIL}">${CONFIG.SUPORTE_EMAIL}</a>` : '',
 ].filter(Boolean).join(' · ');
 
-/** Faixa no topo durante o teste grátis */
+/** Dias até o fim da assinatura paga (null = sem data de pagamento) */
+function diasDaAssinatura() {
+  const e = estado.empresa;
+  if (!e || e.situacao !== 'ativo' || !e.pago_ate) return null;
+  return Math.round((new Date(e.pago_ate + 'T12:00:00') - new Date(hojeISO() + 'T12:00:00')) / 864e5);
+}
+const TOLERANCIA = 7;   // dias depois do vencimento que ainda funciona (igual ao banco)
+
+/** Faixa no topo durante o teste grátis ou com a assinatura perto de vencer */
 function faixaTeste() {
+  const a = diasDaAssinatura();
+  if (a !== null && a <= 5 && a >= -TOLERANCIA) {
+    const c = contatoSuporte();
+    const quando = a > 1 ? `vence em ${a} dias` : a === 1 ? 'vence amanhã' : a === 0 ? 'vence hoje' : `venceu há ${-a} ${-a === 1 ? 'dia' : 'dias'} (o sistema para em ${TOLERANCIA + a} ${TOLERANCIA + a === 1 ? 'dia' : 'dias'})`;
+    return `<div class="faixa-teste">Assinatura do Duplica ${quando}, ${dataBR(estado.empresa.pago_ate)}.${c ? ` Para renovar: ${c}` : ''}</div>`;
+  }
   const d = diasDeTeste();
   if (d === null || d < 0) return '';
   const quando = d === 0 ? 'termina hoje' : d === 1 ? 'termina amanhã' : `faltam ${d} dias`;
@@ -61,9 +75,11 @@ function faixaTeste() {
 /** Teste vencido ou empresa suspensa: mostra o aviso no lugar do sistema */
 function telaBloqueio() {
   const e = estado.empresa;
-  const titulo = e.situacao === 'bloqueado' ? 'Acesso suspenso' : 'O teste grátis terminou';
+  const vencida = e.situacao === 'ativo';
+  const titulo = e.situacao === 'bloqueado' ? 'Acesso suspenso' : vencida ? 'A assinatura venceu' : 'O teste grátis terminou';
   const texto = e.situacao === 'bloqueado'
     ? 'O acesso desta empresa ao Duplica está suspenso.'
+    : vencida ? `A assinatura da ${esc(e.nome)} venceu em ${dataBR(e.pago_ate)}. Os seus dados continuam guardados: renove para voltar a usar.`
     : `O período de teste da ${esc(e.nome)} terminou em ${dataBR(e.teste_ate)}. Os seus dados continuam guardados: assine para voltar a usar.`;
   const c = contatoSuporte();
   return `<div class="bloqueio"><div class="login-card"><h2>${titulo}</h2><p style="margin:0;font-size:15px;line-height:1.6;color:var(--cafe)">${texto}</p>
@@ -96,7 +112,7 @@ function desenhar() {
 
   const tela = TELAS.find((t) => t.id === estado.tela && t.visivel(estado.perfil)) || telasDe(estado.perfil)[0];
   const faixaDemo = estado.api.demo
-    ? '<div class="faixa-demo">Modo demonstração: dados de exemplo, salvos só neste navegador. <button class="bg" type="button" data-acao="reiniciar-demo" style="height:28px;margin-left:8px">Recomeçar exemplo</button></div>' : '';
+    ? `<div class="faixa-demo">Modo demonstração: dados de exemplo, salvos só neste navegador. <button class="bg" type="button" data-acao="reiniciar-demo" style="height:28px;margin-left:8px">Recomeçar exemplo</button>${DEMO_NO_SITE ? ' <a class="bg" href="../index.html?sair-demo" style="height:28px;margin-left:4px;display:inline-flex;align-items:center;text-decoration:none">Sair da demonstração</a>' : ''}</div>` : '';
   raiz.innerHTML = `${faixaDemo}${faixaTeste()}<div class="app">${menuHtml()}<main>${tela.render()}</main></div>${painelHtml()}${modalHtml()}`;
 
   if (focoId) {
@@ -115,11 +131,13 @@ async function iniciar() {
   estado.perfil = sessao.perfil;
   estado.empresa = sessao.empresa;
   const d = diasDeTeste();
-  if (estado.empresa?.situacao === 'bloqueado' || (d !== null && d < 0)) {
+  const a = diasDaAssinatura();
+  if (estado.empresa?.situacao === 'bloqueado' || (d !== null && d < 0) || (a !== null && a < -TOLERANCIA)) {
     document.getElementById('splash')?.remove();
     raiz.innerHTML = telaBloqueio();
     return;
   }
+  estado.souDono = await estado.api.souDono().catch(() => false);
   estado.tela = telaInicial(estado.perfil);
 
   definirDesenho(desenhar);

@@ -7,11 +7,11 @@
 //
 // Botão que abre: data-acao="abrir-avulso"   (Fiscal e Financeiro)
 // =====================================================================
-import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=eeb434e';
-import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=eeb434e';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=eeb434e';
-import { esc, brl, dataBR, hojeISO, mascaraCnpj } from '../util/formato.js?v=eeb434e';
-import { TIPOS_NOTA } from './comuns.js?v=eeb434e';
+import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=0f7681b';
+import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=0f7681b';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=0f7681b';
+import { esc, brl, dataBR, hojeISO, mascaraCnpj } from '../util/formato.js?v=0f7681b';
+import { TIPOS_NOTA } from './comuns.js?v=0f7681b';
 
 /** Copia o que está digitado na janela para o estado (para não perder ao redesenhar) */
 function lerCampos() {
@@ -67,7 +67,7 @@ export function modalAvulsoHtml() {
     <div class="av-grade">
       <div class="field"><label for="av-tipo">Tipo</label><select class="inp" id="av-tipo">${Object.entries(TIPOS_NOTA).filter(([k]) => k !== 'recorrente').map(([k, t]) => sel(k, t[0])).join('')}</select></div>
       <div class="field"><label for="av-filial">Filial</label><select class="inp" id="av-filial"><option value="">Escolha…</option>${filiais}</select></div>
-      <div class="field av-largo"><label for="av-forn">Fornecedor</label><input class="inp" id="av-forn" placeholder="ex.: Net Pompéu Telecom" value="${esc(v.fornecedor || '')}"></div>
+      <div class="field av-largo"><label for="av-forn">Fornecedor</label><input class="inp" id="av-forn" placeholder="ex.: Net Telecom" value="${esc(v.fornecedor || '')}"></div>
       <div class="field"><label for="av-cnpj">CNPJ do fornecedor (opcional)</label><input class="inp num" id="av-cnpj" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00" value="${esc(v.cnpj || '')}"></div>
       <div class="field"><label for="av-num">Número da nota / documento</label><input class="inp" id="av-num" placeholder="ex.: 1234" value="${esc(v.numero || '')}"></div>
       <div class="field"><label for="av-emissao">Data de emissão</label><input class="inp" type="date" id="av-emissao" value="${esc(v.emissao || hojeISO())}"></div>

@@ -5,11 +5,11 @@
 //   - primeiro acesso: troca da senha provisória
 // Depois de entrar, vai para html/app.html
 // =====================================================================
-import { ligarBotaoTema } from './util/tema.js?v=eeb434e';
-import { prepararInstalacao } from './util/instalar.js?v=eeb434e';
-import { obterApi } from './servicos/api.js?v=eeb434e';
-import { MODO_DEMO } from './config.js?v=eeb434e';
-import { normalizarLogin } from './util/formato.js?v=eeb434e';
+import { ligarBotaoTema } from './util/tema.js?v=0f7681b';
+import { prepararInstalacao } from './util/instalar.js?v=0f7681b';
+import { obterApi } from './servicos/api.js?v=0f7681b';
+import { MODO_DEMO } from './config.js?v=0f7681b';
+import { normalizarLogin } from './util/formato.js?v=0f7681b';
 
 const $ = (id) => document.getElementById(id);
 let api;
@@ -33,7 +33,7 @@ function mostrarPrimeiroAcesso(nome) {
 
 async function iniciar() {
   api = await obterApi();
-  $('empresa').value = empresaLembrada() || (MODO_DEMO ? 'saoluiz' : '');
+  $('empresa').value = MODO_DEMO ? 'demo' : (empresaLembrada() || '');
   $('dica-demo').hidden = !MODO_DEMO;
 
   // já logado? vai direto (ou para o primeiro acesso)
