@@ -428,3 +428,7 @@
 .tr-linha-botoes a.bp{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .vp-motivos-mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .vp-motivos-mini .vp-motivo{height:34px;font-size:13px}
+.vp-porloja tbody tr{cursor:pointer}
+.vp-porloja tbody tr:hover{background:var(--hover)}
+.vp-porloja tbody tr.on td{font-weight:800;color:var(--petroleo)}
+.vp-porloja td:first-child{text-align:left}

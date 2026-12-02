@@ -7,8 +7,8 @@
 // Usuários → função "usuarios" no servidor          (supabase/functions/usuarios)
 // =====================================================================
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { CONFIG } from '../config.js?v=f3b244e';
-import { normalizarLogin } from '../util/formato.js?v=f3b244e';
+import { CONFIG } from '../config.js?v=3c496e2';
+import { normalizarLogin } from '../util/formato.js?v=3c496e2';
 
 // login guardado só nesta aba (sessionStorage): fechou a aba ou o navegador, pede usuário e senha de novo
 let guarda;
@@ -533,6 +533,11 @@ export const apiSupabase = {
   async perdas() {
     const corte = new Date(); corte.setDate(corte.getDate() - 30);
     return buscarTodas(() => sb.from('perdas').select('*').gte('criado_em', corte.toISOString()).order('criado_em', { ascending: false }));
+  },
+  async perdasDoMes(mes) {
+    const [a, m] = mes.split('-').map(Number);
+    return buscarTodas(() => sb.from('perdas').select('*').gte('criado_em', new Date(a, m - 1, 1).toISOString())
+      .lt('criado_em', new Date(a, m, 1).toISOString()).order('criado_em', { ascending: false }));
   },
   async registrarPerda(filialId, codigo, qtd, motivo, obs, validadeId) {
     const { data, error } = await sb.rpc('registrar_perda', { p_filial: filialId, p_codigo: codigo, p_qtd: qtd, p_motivo: motivo, p_obs: obs || null, p_validade_id: validadeId || null });

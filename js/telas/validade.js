@@ -8,12 +8,12 @@
 //     O Fiscal baixa a planilha para lançar a baixa no Avanço e marca "Baixa lançada".
 // Quem vê: Recebimento, Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=f3b244e';
-import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=f3b244e';
-import { desenhar } from '../nucleo/desenhar.js?v=f3b244e';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=f3b244e';
-import { esc, brl, plural, dataBR, dataHoraBR, hojeISO } from '../util/formato.js?v=f3b244e';
-import { abrirCamera, bip } from '../util/camera.js?v=f3b244e';
+import { estado, filialDe } from '../nucleo/estado.js?v=3c496e2';
+import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=3c496e2';
+import { desenhar } from '../nucleo/desenhar.js?v=3c496e2';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=3c496e2';
+import { esc, brl, plural, dataBR, dataHoraBR, hojeISO } from '../util/formato.js?v=3c496e2';
+import { abrirCamera, bip } from '../util/camera.js?v=3c496e2';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const numeroLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;
@@ -50,11 +50,11 @@ export const telaValidade = {
     if (!estado.vpValidades && !estado.vpCarregando) setTimeout(carregar, 0);
     const aba = estado.vpAba || 'vencendo';
     const loja = lojaAtual();
-    const abas = [['vencendo', 'Vencendo'], ['validade', 'Registrar validade'], ['perdas', 'Perdas']]
+    const abas = [['vencendo', 'Vencendo'], ['validade', 'Registrar validade'], ['perdas', 'Perdas'], ['relatorio', 'Relatório de perdas']]
       .map(([id, t]) => `<button type="button" class="vp-aba" data-acao="vp-aba" data-id="${id}"${aba === id ? ' aria-current="page"' : ''}>${t}</button>`).join('');
-    const seletor = `<label class="vp-loja"><span>Loja</span><select class="inp" id="vp-loja">${lojas().map((f) => `<option value="${f.id}"${f.id === loja ? ' selected' : ''}>${esc(f.nome)}</option>`).join('')}${aba === 'vencendo' ? `<option value="todas"${estado.vpLojaVer === 'todas' ? ' selected' : ''}>Todas as lojas</option>` : ''}</select></label>`;
+    const seletor = `<label class="vp-loja"><span>Loja</span><select class="inp" id="vp-loja">${lojas().map((f) => `<option value="${f.id}"${f.id === loja ? ' selected' : ''}>${esc(f.nome)}</option>`).join('')}${aba === 'vencendo' || aba === 'relatorio' ? `<option value="todas"${estado.vpLojaVer === 'todas' ? ' selected' : ''}>Todas as lojas</option>` : ''}</select></label>`;
     const corpo = !estado.vpValidades ? '<section class="secao"><p style="padding:20px;margin:0">Carregando…</p></section>'
-      : aba === 'vencendo' ? vencendo() : aba === 'validade' ? registrar('validade') : perdas();
+      : aba === 'vencendo' ? vencendo() : aba === 'validade' ? registrar('validade') : aba === 'relatorio' ? relatorio() : perdas();
     return cabecalho('CD e lojas', 'Validade e perdas') + toastHtml()
       + `<div class="tr-col"><div class="vp-topo"><nav class="vp-abas" aria-label="Partes">${abas}</nav>${seletor}</div>${corpo}</div>`;
   },
@@ -135,12 +135,23 @@ function registrar(tipo) {
 // ------------------------------- perdas -------------------------------
 function perdas() {
   const p = estado.perfil, fiscal = ehFiscal(p), loja = lojaAtual();
-  const todas = estado.vpPerdas || [];
+  const geral = estado.vpPerdas || [];
+  const todas = geral.filter((r) => r.filial_id === loja);       // tudo abaixo é só da loja escolhida
   const valor = (r) => (r.custo_unit ? Number(r.custo_unit) * Number(r.quantidade) : null);
   const semana = new Date(); semana.setDate(semana.getDate() - 7);
   const ult7 = todas.filter((r) => new Date(r.criado_em) >= semana);
   const porMotivo = Object.keys(MOTIVOS).map((m) => { const l = ult7.filter((r) => r.motivo === m); return [m, l.length, l.reduce((s, r) => s + (valor(r) || 0), 0)]; }).filter((x) => x[1]);
   const pendentes = todas.filter((r) => !r.baixa_em);
+  // resumo de todas as lojas (toque numa linha para ver a loja)
+  const porLoja = lojas().map((f) => {
+    const l = geral.filter((r) => r.filial_id === f.id), pend = l.filter((r) => !r.baixa_em), sem7 = l.filter((r) => new Date(r.criado_em) >= semana);
+    return { f, pend: pend.length, vPend: pend.reduce((s, r) => s + (valor(r) || 0), 0), n7: sem7.length, v7: sem7.reduce((s, r) => s + (valor(r) || 0), 0) };
+  }).filter((x) => x.pend || x.n7 || x.f.id === loja);
+  const quadro = `<section class="secao"><div class="secao-h"><h2>Perdas por loja</h2></div>
+    <table class="tr-tabela vp-porloja"><thead><tr><th>Loja</th><th>Para dar baixa</th><th>Últimos 7 dias</th></tr></thead><tbody>
+    ${porLoja.map((x) => `<tr class="${x.f.id === loja ? 'on' : ''}" data-acao="vp-ver-loja" data-id="${x.f.id}" tabindex="0" role="button" aria-label="Ver perdas da ${esc(x.f.nome)}">
+      <td>${esc(x.f.nome)}</td><td class="num">${x.pend}${x.vPend ? ` · ${brl(x.vPend)}` : ''}</td><td class="num">${x.n7}${x.v7 ? ` · ${brl(x.v7)}` : ''}</td></tr>`).join('')}
+    </tbody></table></section>`;
   const sel = (estado.vpSel || []).filter((id) => pendentes.some((r) => r.id === id));
   const linha = (r) => `<div class="tr-item">
       ${fiscal && !r.baixa_em ? `<input type="checkbox" class="tr-check" data-acao="vp-sel" data-id="${r.id}" aria-label="Escolher perda"${sel.includes(r.id) ? ' checked' : ''}>` : ''}
@@ -151,15 +162,88 @@ function perdas() {
       ${!r.baixa_em && (fiscal || r.criado_perfil === p.id) ? `<button class="bg" type="button" data-acao="vp-apagar" data-id="${r.id}">Apagar</button>` : ''}
     </div>`;
   const total7 = porMotivo.reduce((s, x) => s + x[2], 0);
+  const nomeLoja = esc(filialDe(loja)?.nome || '');
   return `${registrar('perda')}
-    <section class="secao"><div class="secao-h"><div><h2>Últimos 7 dias</h2><small style="color:var(--terra)">${plural(ult7.length, 'perda', 'perdas')}${ult7.some((r) => r.custo_unit) ? ` · cerca de ${brl(total7)} pelo último custo das notas` : ''}</small></div></div>
+    ${quadro}
+    <section class="secao"><div class="secao-h"><div><h2>${nomeLoja}: últimos 7 dias</h2><small style="color:var(--terra)">${plural(ult7.length, 'perda', 'perdas')}${ult7.some((r) => r.custo_unit) ? ` · cerca de ${brl(total7)} pelo último custo das notas` : ''}</small></div></div>
       ${porMotivo.length ? `<div class="vp-resumo">${porMotivo.map(([m, n, v]) => `<div><b>${MOTIVOS[m]}</b><span class="num">${plural(n, 'registro', 'registros')}${v ? ` · ${brl(v)}` : ''}</span></div>`).join('')}</div>` : vazio('Nenhuma perda registrada nos últimos 7 dias.')}</section>
-    <section class="secao"><div class="secao-h"><div><h2>${fiscal ? `${plural(pendentes.length, 'perda para lançar baixa', 'perdas para lançar baixa')}` : 'Perdas registradas'}</h2>
+    <section class="secao"><div class="secao-h"><div><h2>${nomeLoja}: ${fiscal ? `${plural(pendentes.length, 'perda para lançar baixa', 'perdas para lançar baixa')}` : 'perdas registradas'}</h2>
       ${fiscal ? '<small style="color:var(--terra)">Baixe a planilha, lance a baixa no Avanço e marque "Baixa lançada".</small>' : ''}</div></div>
       ${fiscal ? `<div class="tr-acoes"><button class="bp" type="button" data-acao="vp-baixar"${sel.length ? '' : ' disabled'}>Baixar planilha (${sel.length})</button>
         <button class="bg" type="button" data-acao="vp-baixadas"${sel.length ? '' : ' disabled'}>Baixa lançada</button>
         <button class="bg" type="button" data-acao="vp-todas">Escolher todas</button></div>` : ''}
-      ${(fiscal ? pendentes : todas.filter((r) => r.filial_id === loja).slice(0, 40)).map(linha).join('') || vazio('Nada por aqui.')}</section>`;
+      ${(fiscal ? pendentes : todas.slice(0, 40)).map(linha).join('') || vazio('Nenhuma perda nesta loja.')}</section>`;
+}
+
+// ------------------------------ relatório ------------------------------
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const mesAtual = () => new Date().toLocaleDateString('sv-SE').slice(0, 7);
+const somarMes = (m, k) => { const [a, n] = m.split('-').map(Number); const d = new Date(a, n - 1 + k, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+const nomeMes = (m) => { const [a, n] = m.split('-').map(Number); return `${MESES[n - 1]} de ${a}`; };
+const custoDe = (r) => (r.custo_unit ? Number(r.custo_unit) * Number(r.quantidade) : 0);
+
+async function carregarRelatorio(mes) {
+  estado.vpRel = { mes, lista: null };
+  desenhar();
+  try { const lista = await estado.api.perdasDoMes(mes); if (estado.vpRel?.mes === mes) { estado.vpRel.lista = lista; desenhar(); } }
+  catch (e) { avisar(e.message, true); }
+}
+
+function relatorioDados() {
+  const todasLojas = estado.vpLojaVer === 'todas';
+  const loja = lojaAtual();
+  return (estado.vpRel?.lista || []).filter((r) => todasLojas || r.filial_id === loja);
+}
+
+function relatorio() {
+  const mes = estado.vpMes || (estado.vpMes = mesAtual());
+  if (estado.vpRel?.mes !== mes) setTimeout(() => carregarRelatorio(mes), 0);
+  const nav = `<div class="tr-mes-nav">
+      <button class="bg" type="button" data-acao="vp-mes" data-n="-1" aria-label="Mês anterior">‹</button>
+      <b>${esc(nomeMes(mes))}</b>
+      <button class="bg" type="button" data-acao="vp-mes" data-n="1" aria-label="Próximo mês"${mes >= mesAtual() ? ' disabled' : ''}>›</button></div>`;
+  if (estado.vpRel?.mes !== mes || !estado.vpRel.lista) return `<section class="secao">${nav}<p style="padding:20px;margin:0">Carregando o mês…</p></section>`;
+  const l = relatorioDados(), todasLojas = estado.vpLojaVer === 'todas';
+  const onde = todasLojas ? 'Todas as lojas' : (filialDe(lojaAtual())?.nome || '');
+  const total = l.reduce((s, r) => s + custoDe(r), 0), venda = l.reduce((s, r) => s + (Number(r.valor_etiqueta) || 0), 0);
+  const grupo = (chave) => { const m = new Map(); for (const r of l) { const k = chave(r); const x = m.get(k) || { n: 0, q: 0, v: 0 }; x.n++; x.q += Number(r.quantidade); x.v += custoDe(r); m.set(k, x); } return [...m.entries()].sort((a, b) => b[1].v - a[1].v); };
+  const tabela = (titulo, col, linhas) => `<section class="secao"><div class="secao-h"><h2>${titulo}</h2></div>
+    <table class="tr-tabela"><thead><tr><th>${col}</th><th>Registros</th><th>Quantidade</th><th>Custo</th><th>%</th></tr></thead><tbody>
+    ${linhas.map(([k, x]) => `<tr><td>${esc(k)}</td><td class="num">${x.n}</td><td class="num">${qtdBR(Math.round(x.q * 1000) / 1000)}</td><td class="num">${brl(x.v)}</td><td class="num">${total ? Math.round((x.v / total) * 100) : 0}%</td></tr>`).join('')}
+    </tbody></table></section>`;
+  const porLoja = grupo((r) => filialDe(r.filial_id)?.nome || 'Loja');
+  const porMotivo = grupo((r) => MOTIVOS[r.motivo] || r.motivo);
+  const porProduto = grupo((r) => `${r.descricao || 'Sem cadastro'}${r.item ? ` (${String(r.item).padStart(6, '0')})` : ''}`).slice(0, 10);
+  const pend = l.filter((r) => !r.baixa_em).length;
+  return `<section class="secao">${nav}
+      <p class="es-resumo" style="padding:12px 20px 0">${esc(onde)}</p>
+      ${l.length ? `<div class="tr-resumo">
+        <div><b class="num">${brl(total)}</b><span>perdido a custo</span></div>
+        <div><b class="num">${l.length}</b><span>registros${pend ? ` · ${pend} sem baixa` : ''}</span></div>
+        <div><b class="num">${venda ? brl(venda) : '—'}</b><span>no preço de venda (etiquetas)</span></div>
+      </div>
+      <div class="tr-acoes"><button class="bp" type="button" data-acao="vp-rel-baixar">Baixar relatório (planilha)</button></div>` : vazio('Nenhuma perda neste mês.')}
+    </section>
+    ${l.length && todasLojas ? tabela('Por loja', 'Loja', porLoja) : ''}
+    ${l.length ? tabela('Por motivo', 'Motivo', porMotivo) : ''}
+    ${l.length ? tabela('Os 10 produtos com mais perda', 'Produto', porProduto) : ''}`;
+}
+
+function baixarRelatorio() {
+  const l = relatorioDados();
+  if (!l.length) { avisar('Nada para baixar neste mês.', true); return; }
+  const cel = (v) => String(v ?? '').replace(/[;\r\n]/g, ' ');
+  const n = (v) => (v == null || v === '' ? '' : String(Math.round(Number(v) * 100) / 100).replace('.', ','));
+  const linhas = l.slice().reverse().map((r) => [dataHoraBR(r.criado_em), numeroLoja(filialDe(r.filial_id)) || '', cel(filialDe(r.filial_id)?.nome), r.item ? String(r.item).padStart(6, '0') : cel(r.codigo),
+    cel(r.descricao), String(r.quantidade).replace('.', ','), MOTIVOS[r.motivo] || r.motivo, n(r.custo_unit), n(custoDe(r)), n(r.valor_etiqueta),
+    cel(r.criado_por), r.baixa_em ? 'sim' : 'não', cel(r.obs)].join(';'));
+  const csv = '\ufeff' + ['Data;Loja;Nome da loja;Item;Descricao;Quantidade;Motivo;Custo unitario;Custo total;Valor etiqueta;Registrado por;Baixa lancada;Observacao', ...linhas].join('\r\n') + '\r\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `relatorio-perdas-${estado.vpLojaVer === 'todas' ? 'todas-lojas' : 'loja' + (numeroLoja(filialDe(lojaAtual())) || '')}-${estado.vpMes}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  avisar(`Relatório baixado: ${plural(l.length, 'perda', 'perdas')}.`);
 }
 
 // ------------------------------- ações -------------------------------
@@ -209,7 +293,8 @@ function baixarPlanilha(ids) {
   const csv = '﻿' + ['Loja;Item;Descricao;Quantidade;Motivo;Registrado por;Quando', ...linhas].join('\r\n') + '\r\n';
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  a.download = `perdas-${hojeISO()}.csv`;
+  const nums = [...new Set(sel.map((r) => numeroLoja(filialDe(r.filial_id))))].filter(Boolean).join('-');
+  a.download = `perdas-loja${nums}-${hojeISO()}.csv`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   const sem = sel.filter((r) => !r.item).length;
@@ -274,7 +359,10 @@ registrarAcoes({
     if (s.has(id)) s.delete(id); else s.add(id);
     estado.vpSel = [...s]; desenhar();
   },
-  'vp-todas': () => { estado.vpSel = estado.vpPerdas.filter((r) => !r.baixa_em).map((r) => r.id); desenhar(); },
+  'vp-todas': () => { estado.vpSel = estado.vpPerdas.filter((r) => !r.baixa_em && r.filial_id === lojaAtual()).map((r) => r.id); desenhar(); },
+  'vp-mes': (el) => { estado.vpMes = somarMes(estado.vpMes || mesAtual(), Number(el.dataset.n)); desenhar(); },
+  'vp-rel-baixar': () => baixarRelatorio(),
+  'vp-ver-loja': (el) => { estado.vpLoja = el.dataset.id; estado.vpLojaVer = null; estado.vpSel = []; desenhar(); },
   'vp-baixar': () => baixarPlanilha(estado.vpSel || []),
   'vp-baixadas': () => executar(async () => {
     const n = await estado.api.marcarPerdasBaixadas(estado.vpSel || [], true);
@@ -288,7 +376,7 @@ registrarAcoes({
 document.addEventListener('change', (ev) => {
   if (ev.target.id !== 'vp-loja') return;
   if (ev.target.value === 'todas') estado.vpLojaVer = 'todas';
-  else { estado.vpLojaVer = null; estado.vpLoja = ev.target.value; }
+  else { estado.vpLojaVer = null; estado.vpLoja = ev.target.value; estado.vpSel = []; }
   desenhar();
 });
 
