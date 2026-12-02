@@ -2,14 +2,14 @@
 // DUPLICA · componentes/menu.js
 // Menu lateral: marca, empresa, telas que a pessoa pode ver e botão Sair.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=51d003b';
-import { NOME_PAPEL } from '../nucleo/regras.js?v=51d003b';
-import { registrarAcoes, registrarCampo } from '../nucleo/eventos.js?v=51d003b';
-import { desenhar } from '../nucleo/desenhar.js?v=51d003b';
-import { telasDe, AREAS, AREA_DO_SETOR } from '../telas/index.js?v=51d003b';
-import { ICONE } from './icones.js?v=51d003b';
-import { esc } from '../util/formato.js?v=51d003b';
-import { temaAtual, alternarTema, LUA, SOL } from '../util/tema.js?v=51d003b';
+import { estado } from '../nucleo/estado.js?v=afe4c64';
+import { NOME_PAPEL } from '../nucleo/regras.js?v=afe4c64';
+import { registrarAcoes, registrarCampo } from '../nucleo/eventos.js?v=afe4c64';
+import { desenhar } from '../nucleo/desenhar.js?v=afe4c64';
+import { telasDe, AREAS, AREA_DO_SETOR } from '../telas/index.js?v=afe4c64';
+import { ICONE } from './icones.js?v=afe4c64';
+import { esc } from '../util/formato.js?v=afe4c64';
+import { temaAtual, alternarTema, LUA, SOL } from '../util/tema.js?v=afe4c64';
 
 // Ícone e grupo de cada tela no menu lateral (PC)
 const IC_MENU = {
@@ -55,7 +55,8 @@ export function menuHtml() {
     return `<button type="button" data-acao="abrir-tela" data-id="${t.id}"${estado.tela === t.id ? ' aria-current="page"' : ''}>
       ${icMenu(t.id)}<span class="nav-rot">${t.rotulo(p)}</span>${n ? `<span class="badge num">${n}</span>` : ''}</button>`;
   };
-  const areas = areasDe(p), area = areaAtual(p);
+  const total = p.papel === 'gerente';            // só quem tem acesso total troca de área
+  const areas = total ? areasDe(p) : [], area = total ? areaAtual(p) : null;
   const avisosArea = (a) => a[2].reduce((s, t) => s + (t.contador ? t.contador() : 0), 0);
   const seletor = areas.length > 1 ? `<div class="area-sel"><label for="sel-area">Área</label>
       <select id="sel-area" class="inp">${areas.map((a) => { const n = avisosArea(a); return `<option value="${a[0]}"${a[0] === area?.[0] ? ' selected' : ''}>${esc(a[1])}${n && a[0] !== area?.[0] ? ` (${n})` : ''}</option>`; }).join('')}</select></div>` : '';

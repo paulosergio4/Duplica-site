@@ -4,7 +4,7 @@
 // A regra que vale de verdade está no banco (sql/02_funcoes.sql);
 // se mudar uma regra lá, mude aqui também.
 // =====================================================================
-import { estado } from './estado.js?v=51d003b';
+import { estado } from './estado.js?v=afe4c64';
 
 const eu = () => estado.perfil || {};
 
@@ -48,11 +48,12 @@ export function podeCorrigir(b) {
 
 /** Pode ativar/desativar esta pessoa? */
 export function podeAlterarPessoa(alvo) {
-  if (alvo.id === eu().id || alvo.papel === 'gerente') return false;
+  if (alvo.id === eu().id) return false;
+  if (alvo.papel === 'gerente') return ehGerente();
   if (ehGerente()) return true;
   return ehAdminSetor() && alvo.setor === eu().setor && alvo.papel === 'usuario';
 }
 
 // "gerente" é o nome interno do papel de quem pode tudo; na tela aparece como "Admin"
-export const NOME_PAPEL = { gerente: 'Admin', admin_setor: 'Admin do setor', usuario: 'Usuário' };
+export const NOME_PAPEL = { gerente: 'Acesso total', admin_setor: 'Admin do setor', usuario: 'Usuário' };
 export const NOME_ETAPA = { esperado: 'Não chegou', chegou: 'Chegou', enviado: 'No financeiro', visto: 'Visto do financeiro', cancelado: 'Cancelado' };

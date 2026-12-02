@@ -6,14 +6,14 @@
 // Ninguém é apagado: quem sai é DESATIVADO (o nome fica no histórico).
 // "Editar" abre uma janela para mudar nome, usuário, setor ou dar senha nova.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=51d003b';
-import { ehGerente, podeAlterarPessoa, NOME_PAPEL } from '../nucleo/regras.js?v=51d003b';
-import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=51d003b';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=51d003b';
-import { cabecalho, toastHtml } from '../componentes/comuns.js?v=51d003b';
-import { esc, normalizarLogin } from '../util/formato.js?v=51d003b';
+import { estado } from '../nucleo/estado.js?v=afe4c64';
+import { ehGerente, podeAlterarPessoa, NOME_PAPEL } from '../nucleo/regras.js?v=afe4c64';
+import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=afe4c64';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=afe4c64';
+import { cabecalho, toastHtml } from '../componentes/comuns.js?v=afe4c64';
+import { esc, normalizarLogin } from '../util/formato.js?v=afe4c64';
 
-const SETORES = [['Fiscal', 'marca chegou e envia'], ['Financeiro', 'dá o visto'], ['Contabilidade', 'etapa própria'], ['Recebimento', 'bipa as notas no celular']];
+const SETORES = [['Fiscal', 'marca chegou e envia'], ['Financeiro', 'dá o visto'], ['Contabilidade', 'etapa própria'], ['Recebimento', 'CD: recebe, confere, transfere e cuida do estoque']];
 
 function linhaPessoa(u) {
   const eu = estado.perfil;
@@ -21,8 +21,9 @@ function linhaPessoa(u) {
     : u.pendente ? '<span class="pill p-breve">Aguardando primeiro acesso</span>'
     : '<span class="pill p-visto">Ativo</span>';
   const papel = `<span class="pill ${u.papel === 'gerente' ? 'admin' : u.papel === 'admin_setor' ? 'p-enviado' : 'p-esperado'}">${NOME_PAPEL[u.papel]}${u.papel === 'admin_setor' ? ' ' + u.setor : ''}</span>`;
-  const promover = ehGerente() && u.papel !== 'gerente' && u.ativo
-    ? `<button class="bg" type="button" data-acao="mudar-papel" data-id="${u.id}" style="width:160px">${u.papel === 'admin_setor' ? 'Tirar admin do setor' : 'Tornar admin do setor'}</button>` : '';
+  const promover = ehGerente() && u.ativo && u.id !== eu.id
+    ? (u.papel !== 'gerente' ? `<button class="bg" type="button" data-acao="mudar-papel" data-id="${u.id}" style="width:160px">${u.papel === 'admin_setor' ? 'Tirar admin do setor' : 'Tornar admin do setor'}</button>` : '')
+      + `<button class="bg" type="button" data-acao="acesso-total" data-id="${u.id}" style="width:150px">${u.papel === 'gerente' ? 'Tirar acesso total' : 'Dar acesso total'}</button>` : '';
   const ativar = u.id === eu.id ? '<span style="width:104px;font-size:12px;color:var(--terra);text-align:center">você</span>'
     : podeAlterarPessoa(u) ? `<button class="bg" type="button" data-acao="ativar-pessoa" data-id="${u.id}" style="width:104px">${u.ativo ? 'Desativar' : 'Reativar'}</button>`
     : '<span style="width:104px"></span>';
@@ -135,6 +136,14 @@ registrarAcoes({
     await estado.api.atualizarPessoa(u.id, { ativo: !u.ativo });
     await recarregar();
     avisar(u.ativo ? `${u.nome} foi desativado. Não entra mais, mas o nome continua no histórico.` : `${u.nome} foi reativado.`);
+  }),
+  'acesso-total': (el) => executar(async () => {
+    const u = estado.perfis.find((p) => p.id === el.dataset.id);
+    const dar = u.papel !== 'gerente';
+    if (!confirm(dar ? `Dar acesso total a ${u.nome}? Ele vai ver e mexer em todas as telas de todos os setores.` : `Tirar o acesso total de ${u.nome}? Ele volta a ver só as telas do ${u.setor}.`)) return;
+    await estado.api.atualizarPessoa(u.id, { papel: dar ? 'gerente' : 'usuario' });
+    await recarregar();
+    avisar(dar ? `${u.nome} agora tem acesso total.` : `${u.nome} agora vê só as telas do ${u.setor}.`);
   }),
   'mudar-papel': (el) => executar(async () => {
     const u = estado.perfis.find((p) => p.id === el.dataset.id);

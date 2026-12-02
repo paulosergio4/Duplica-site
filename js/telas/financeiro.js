@@ -8,16 +8,16 @@
 //                                    (e-mail, DDA, em mãos) e marca com visto
 //   5. Vencem nos próximos 7 dias   → só consulta, qualquer etapa (menos os já pagos)
 // =====================================================================
-import { estado, notaDe, filialDe, naLoja, ordenarPorVencimento } from '../nucleo/estado.js?v=51d003b';
-import { podeFinanceiro, podePagar } from '../nucleo/regras.js?v=51d003b';
-import { registrarCampo, registrarAcoes, avisar, executar } from '../nucleo/eventos.js?v=51d003b';
-import '../componentes/modal-avulso.js?v=51d003b';
-import { leitorHtml } from '../componentes/ler-boleto.js?v=51d003b';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=51d003b';
-import { cabecalho, sobretituloHoje, toastHtml, faixaFiliais, pillEtapa, pillPrazo, vazio, docNota } from '../componentes/comuns.js?v=51d003b';
-import { ICONE } from '../componentes/icones.js?v=51d003b';
-import { esc, brl, dataBR, dataHoraBR, diasAte, plural } from '../util/formato.js?v=51d003b';
-import { botaoRelatorio } from '../componentes/relatorio.js?v=51d003b';
+import { estado, notaDe, filialDe, naLoja, ordenarPorVencimento } from '../nucleo/estado.js?v=afe4c64';
+import { podeFinanceiro, podePagar } from '../nucleo/regras.js?v=afe4c64';
+import { registrarCampo, registrarAcoes, avisar, executar } from '../nucleo/eventos.js?v=afe4c64';
+import '../componentes/modal-avulso.js?v=afe4c64';
+import { leitorHtml } from '../componentes/ler-boleto.js?v=afe4c64';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=afe4c64';
+import { cabecalho, sobretituloHoje, toastHtml, faixaFiliais, pillEtapa, pillPrazo, vazio, docNota } from '../componentes/comuns.js?v=afe4c64';
+import { ICONE } from '../componentes/icones.js?v=afe4c64';
+import { esc, brl, dataBR, dataHoraBR, diasAte, plural } from '../util/formato.js?v=afe4c64';
+import { botaoRelatorio } from '../componentes/relatorio.js?v=afe4c64';
 
 const aviso = (t) => `<span style="margin-left:auto;font-size:12px;color:var(--terra);font-weight:600;white-space:nowrap">${t}</span>`;
 

@@ -7,8 +7,8 @@
 // Usuários → função "usuarios" no servidor          (supabase/functions/usuarios)
 // =====================================================================
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { CONFIG } from '../config.js?v=51d003b';
-import { normalizarLogin } from '../util/formato.js?v=51d003b';
+import { CONFIG } from '../config.js?v=afe4c64';
+import { normalizarLogin } from '../util/formato.js?v=afe4c64';
 
 // login guardado só nesta aba (sessionStorage): fechou a aba ou o navegador, pede usuário e senha de novo
 let guarda;
