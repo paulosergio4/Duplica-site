@@ -11,12 +11,12 @@
 //   produtos (CSV do Avanço, subido aqui pelo Fiscal toda semana).
 // Quem vê: Recebimento, Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=e8cab80';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=e8cab80';
-import { desenhar } from '../nucleo/desenhar.js?v=e8cab80';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=e8cab80';
-import { esc, plural, dataHoraBR } from '../util/formato.js?v=e8cab80';
-import { abrirCamera, bip } from '../util/camera.js?v=e8cab80';
+import { estado, filialDe } from '../nucleo/estado.js?v=62bcc56';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=62bcc56';
+import { desenhar } from '../nucleo/desenhar.js?v=62bcc56';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=62bcc56';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=62bcc56';
+import { abrirCamera, bip } from '../util/camera.js?v=62bcc56';
 
 /** Loja de onde saem as transferências (o CD): escolhida em Empresa e filiais; sem escolha, a de menor número */
 const origemLoja = () => Number(estado.empresa?.loja_cd) || Math.min(...estado.filiais.map(numeroLoja).filter(Boolean), 99);
@@ -253,7 +253,7 @@ function editor(t) {
       ? `<div class="tr-rodape"><button class="bp" type="button" data-acao="tr-gerada-uma">Nota feita</button><button class="bg" type="button" data-acao="tr-baixar-uma">Baixar arquivo</button>
           <button class="bg" type="button" data-acao="tr-cancelar">Cancelar</button></div>`
       : t.situacao === 'gerada'
-        ? `<div class="tr-rodape"><button class="bp" type="button" data-acao="tr-wpp-uma">Mensagem WhatsApp</button><button class="bg" type="button" data-acao="tr-baixar-uma">Baixar o arquivo</button></div>` : '';
+        ? `<div class="tr-rodape"><button class="bp" type="button" data-acao="tr-wpp-uma">Mensagem WhatsApp</button><button class="bg" type="button" data-acao="tr-etq-uma">Imprimir etiquetas</button><button class="bg" type="button" data-acao="tr-baixar-uma">Baixar o arquivo</button></div>` : '';
 
   return `<section class="secao tr-editor"><div class="secao-h"><div><h2>Para ${esc(loja?.nome || 'loja')}</h2>
       <small style="color:var(--terra)">Nº ${t.id} · ${esc(t.criado_por || '')} · ${plural(itens.length, 'produto', 'produtos')} · ${qtdBR(total)} no total</small></div>
@@ -333,8 +333,65 @@ function mensagemWpp(lista) {
 function abrirMensagem(ids) {
   const lista = (estado.transf || []).filter((t) => ids.includes(t.id)).sort((a, b) => (Number(a.nota_numero) || 0) - (Number(b.nota_numero) || 0));
   if (!lista.length) return;
-  estado.modal = { tipo: 'tr-wpp', texto: mensagemWpp(lista) };
+  estado.modal = { tipo: 'tr-wpp', texto: mensagemWpp(lista), ids: lista.map((t) => t.id) };
   desenhar();
+}
+
+// ------------------------- etiquetas (folha A4) -------------------------
+// Uma folha A4 com 8 etiquetas (2 x 4) por transferência: de qual loja para qual loja,
+// NF, setor, conferente (quem separou), data e hora da nota. Imprime pelo navegador.
+const SETORES = ['Açougue', 'Sacolão', 'Mercearia', 'Frios e laticínios', 'Padaria', 'Bebidas', 'Limpeza', 'Higiene', 'Bazar', 'Vários'];
+function setorSugerido(t) {
+  const d = (t.itens || []).map((i) => String(i.descricao || '').trim().toUpperCase());
+  if (!d.length) return 'Vários';
+  const ac = d.filter((x) => x.startsWith('AC ')).length, sc = d.filter((x) => x.startsWith('SC ')).length;
+  if (ac / d.length >= 0.6) return 'Açougue';
+  if (sc / d.length >= 0.6) return 'Sacolão';
+  return 'Vários';
+}
+function abrirEtiquetas(ids) {
+  const lista = (estado.transf || []).filter((t) => ids.includes(t.id));
+  if (!lista.length) return;
+  estado.modal = { tipo: 'tr-etq', ids: lista.map((t) => t.id), setores: Object.fromEntries(lista.map((t) => [t.id, setorSugerido(t)])) };
+  desenhar();
+}
+function htmlEtiquetas(lista, setores, conferente, porFolha) {
+  const origem = nomeCurto(estado.filiais.find((f) => numeroLoja(f) === origemLoja()) || { nome: `Loja ${origemLoja()}` });
+  const folhas = lista.map((t) => {
+    const d = new Date(t.gerado_em || t.enviado_em || t.criado_em);
+    const destino = filialDe(t.destino_id);
+    const um = `<div class="etq">
+        <div class="etq-tit">TRANSFERÊNCIA</div>
+        <div class="etq-de">De: ${esc(origem)}</div>
+        <div class="etq-para">PARA ${esc(numeroLoja(destino) ? `LOJA ${numeroLoja(destino)}` : (destino?.nome || 'LOJA'))}</div>
+        <div class="etq-nome">${esc(destino?.nome || '')}</div>
+        <div class="etq-linha"><span>NF <b>${esc(t.nota_numero || '—')}</b></span><span>Setor: <b>${esc(setores[t.id] || '')}</b></span></div>
+        <div class="etq-linha"><span>Conferente: <b>${esc(conferente || t.criado_por || '')}</b></span></div>
+        <div class="etq-linha"><span>${d.toLocaleDateString('pt-BR')} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span></div>
+      </div>`;
+    return `<div class="etq-folha">${um.repeat(porFolha)}</div>`;
+  }).join('');
+  return `<style>
+    @page{size:A4;margin:8mm}
+    #area-impressao{display:none}
+    @media print{
+      body>*:not(#area-impressao){display:none!important}
+      #area-impressao{display:block!important;color:#000;font-family:Arial,Helvetica,sans-serif}
+      .etq-folha{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:66mm;gap:4mm;page-break-after:always;break-after:page}
+      .etq-folha:last-child{page-break-after:auto;break-after:auto}
+      .etq{background:#fff;border:1.5px dashed #000;border-radius:3mm;padding:4mm 5mm;display:flex;flex-direction:column;gap:1.2mm;overflow:hidden}
+      .etq-tit{font-size:11pt;font-weight:700;letter-spacing:.5px}
+      .etq-de{font-size:11pt}
+      .etq-para{font-size:30pt;font-weight:800;line-height:1.05}
+      .etq-nome{font-size:11pt;margin-bottom:1mm}
+      .etq-linha{font-size:12pt;display:flex;justify-content:space-between;gap:4mm}
+    }</style>${folhas}`;
+}
+function imprimirEtiquetas(lista, setores, conferente, porFolha) {
+  let area = document.getElementById('area-impressao');
+  if (!area) { area = document.createElement('div'); area.id = 'area-impressao'; document.body.appendChild(area); }
+  area.innerHTML = htmlEtiquetas(lista, setores, conferente, porFolha);
+  setTimeout(() => window.print(), 50);
 }
 
 registrarAcoes({
@@ -358,6 +415,8 @@ registrarAcoes({
   'tr-baixar-uma': () => baixar([estado.trAberta]),
   'tr-baixar-id': (el) => baixar([Number(el.dataset.id)]),
   'tr-wpp-uma': () => abrirMensagem([estado.trAberta]),
+  'tr-etq-uma': () => abrirEtiquetas([estado.trAberta]),
+  'tr-etq-da-msg': () => abrirEtiquetas(estado.modal?.ids || []),
   'tr-copiar-wpp': () => {
     const t = estado.modal?.texto || '';
     (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => avisar('Mensagem copiada. É só colar no WhatsApp.'), () => avisar('Não deu para copiar: segure o texto e copie.', true));
@@ -430,6 +489,15 @@ registrarFormulario('form-tr-mudar', () => executar(async () => {
   estado.modal = null;
   await recarregarAberta();
 }));
+
+registrarFormulario('form-tr-etq', () => {
+  const m = estado.modal;
+  const lista = (estado.transf || []).filter((t) => m.ids.includes(t.id));
+  const setores = Object.fromEntries(lista.map((t) => [t.id, document.getElementById(`tr-etq-setor-${t.id}`)?.value || m.setores[t.id]]));
+  const conf = document.getElementById('tr-etq-conf').value.trim();
+  const porFolha = Number(document.getElementById('tr-etq-qtd').value) || 8;
+  imprimirEtiquetas(lista, setores, conf, porFolha);
+});
 
 registrarFormulario('form-tr-nota', () => executar(async () => {
   estado.trNota = document.getElementById('tr-nf').value.trim();
@@ -506,7 +574,20 @@ export function modalTransferencia() {
       <pre class="tr-wpp">${esc(m.texto)}</pre>
       <div class="tr-linha-botoes"><a class="bp" href="https://wa.me/?text=${encodeURIComponent(m.texto)}" target="_blank" rel="noopener">Enviar no WhatsApp</a>
         <button class="bg" type="button" data-acao="tr-copiar-wpp" style="height:46px">Copiar</button>
+        ${m.ids?.length ? '<button class="bg" type="button" data-acao="tr-etq-da-msg" style="height:46px">Imprimir etiquetas</button>' : ''}
         <button class="bg" type="button" data-acao="tr-fechar-modal" style="height:46px">Fechar</button></div>`);
+  if (m.tipo === 'tr-etq') {
+    const lista = (estado.transf || []).filter((t) => m.ids.includes(t.id));
+    const conf = lista[0]?.criado_por || estado.perfil?.nome || '';
+    const linhas = lista.map((t) => `<div class="field"><label for="tr-etq-setor-${t.id}">Setor · ${esc(filialDe(t.destino_id)?.nome || 'Loja')}${t.nota_numero ? ` · NF ${esc(t.nota_numero)}` : ''}</label>
+        <select class="inp" id="tr-etq-setor-${t.id}" data-tr-setor="${t.id}">${SETORES.map((s) => `<option${m.setores[t.id] === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>`).join('');
+    return caixa(`<form id="form-tr-etq" novalidate class="tr-passo" style="padding:0"><h2>Etiquetas da transferência</h2>
+      <p style="margin:0;font-size:14px;color:var(--terra)">Folha A4 com as etiquetas de ${lista.length === 1 ? 'uma transferência' : `${lista.length} transferências (uma folha cada)`}: de qual loja para qual loja, NF, setor, conferente, data e hora.</p>
+      ${linhas}
+      <div class="field"><label for="tr-etq-conf">Conferente</label><input class="inp" id="tr-etq-conf" value="${esc(conf)}"></div>
+      <div class="field"><label for="tr-etq-qtd">Etiquetas por folha</label><select class="inp" id="tr-etq-qtd">${[1, 2, 4, 6, 8].map((n) => `<option${n === 8 ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div class="tr-linha-botoes"><button class="bp" type="submit">Imprimir</button><button class="bg" type="button" data-acao="tr-fechar-modal" style="height:46px">Voltar</button></div></form>`);
+  }
   if (m.tipo === 'tr-nota') return caixa(`<form id="form-tr-nota" novalidate class="tr-passo" style="padding:0"><h2>Nota feita</h2>
       <div class="field"><label for="tr-nf">Número da nota (fica no histórico do mês)</label><input class="inp num" id="tr-nf" inputmode="numeric" placeholder="ex.: 1283"></div>
       <div class="tr-linha-botoes"><button class="bp" type="submit">Salvar</button><button class="bg" type="button" data-acao="tr-fechar-modal" style="height:46px">Voltar</button></div></form>`);

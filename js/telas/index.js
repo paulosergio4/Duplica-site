@@ -4,20 +4,20 @@
 // Para criar uma tela nova: copie um arquivo desta pasta, mude o "id",
 // "rotulo", "visivel" e "render", e acrescente aqui.
 // =====================================================================
-import { telaFiscal } from './fiscal.js?v=e8cab80';
-import { telaFinanceiro } from './financeiro.js?v=e8cab80';
-import { telaCalendario } from './calendario.js?v=e8cab80';
-import { telaContasFixas } from './contas-fixas.js?v=e8cab80';
-import { telaContabilidade } from './contabilidade.js?v=e8cab80';
-import { telaUsuarios } from './usuarios.js?v=e8cab80';
-import { telaFiliais } from './filiais.js?v=e8cab80';
-import { telaRecebimento } from './recebimento.js?v=e8cab80';
-import { telaTransferencias } from './transferencias.js?v=e8cab80';
-import { telaEntrada } from './entrada.js?v=e8cab80';
-import { telaValidade } from './validade.js?v=e8cab80';
-import { telaInicio } from './inicio.js?v=e8cab80';
-import { telaEstoque } from './estoque.js?v=e8cab80';
-import { telaClientes } from './clientes.js?v=e8cab80';
+import { telaFiscal } from './fiscal.js?v=62bcc56';
+import { telaFinanceiro } from './financeiro.js?v=62bcc56';
+import { telaCalendario } from './calendario.js?v=62bcc56';
+import { telaContasFixas } from './contas-fixas.js?v=62bcc56';
+import { telaContabilidade } from './contabilidade.js?v=62bcc56';
+import { telaUsuarios } from './usuarios.js?v=62bcc56';
+import { telaFiliais } from './filiais.js?v=62bcc56';
+import { telaRecebimento } from './recebimento.js?v=62bcc56';
+import { telaTransferencias } from './transferencias.js?v=62bcc56';
+import { telaEntrada } from './entrada.js?v=62bcc56';
+import { telaValidade } from './validade.js?v=62bcc56';
+import { telaInicio } from './inicio.js?v=62bcc56';
+import { telaEstoque } from './estoque.js?v=62bcc56';
+import { telaClientes } from './clientes.js?v=62bcc56';
 
 export const TELAS = [telaInicio, telaFiscal, telaRecebimento, telaEntrada, telaTransferencias, telaValidade, telaEstoque, telaClientes, telaFinanceiro, telaCalendario, telaContasFixas, telaContabilidade, telaUsuarios, telaFiliais];
 
