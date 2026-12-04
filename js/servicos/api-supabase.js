@@ -7,8 +7,8 @@
 // Usuários → função "usuarios" no servidor          (supabase/functions/usuarios)
 // =====================================================================
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { CONFIG } from '../config.js?v=49cf8fe';
-import { normalizarLogin } from '../util/formato.js?v=49cf8fe';
+import { CONFIG } from '../config.js?v=4444f72';
+import { normalizarLogin } from '../util/formato.js?v=4444f72';
 
 // login guardado só nesta aba (sessionStorage): fechou a aba ou o navegador, pede usuário e senha de novo
 let guarda;
@@ -246,6 +246,26 @@ export const apiSupabase = {
     const { data, error } = await sb.rpc('desconferir_item', { p_item: itemId });
     falha(error);
     return data;
+  },
+
+  // ---------- conferência cega ----------
+  async contarItem(itemId, qtd, recontado = false) {
+    const { error } = await sb.rpc('contar_item', { p_item: itemId, p_qtd: qtd, p_recontado: recontado });
+    falha(error);
+  },
+  async extrasDaNota(notaId) {
+    const { data, error } = await sb.from('nota_extras').select('*').eq('nota_id', notaId).order('criado_em');
+    falha(error);
+    return data || [];
+  },
+  async registrarExtra(notaId, codigo, descricao, qtd, unidade, foto) {
+    const { data, error } = await sb.rpc('registrar_extra', { p_nota: notaId, p_codigo: codigo || null, p_descricao: descricao || null, p_qtd: qtd, p_unidade: unidade || null, p_foto: foto || null });
+    falha(error);
+    return data;
+  },
+  async apagarExtra(id) {
+    const { error } = await sb.rpc('apagar_extra', { p_id: id });
+    falha(error);
   },
 
   async urlFotoProduto(caminho) {
@@ -507,7 +527,10 @@ export const apiSupabase = {
   async notasParaEntrada() {
     const { data, error } = await sb.rpc('notas_para_entrada');
     falha(error);
-    return data;
+    // diferenças da conferência cega (quantidade diferente e produto fora da nota)
+    const { data: dif } = await sb.rpc('diferencas_conferencia');
+    const m = new Map((dif || []).map((x) => [x.nota_id, x]));
+    return (data || []).map((n) => ({ ...n, qtd_diferente: m.get(n.nota_id)?.qtd_diferente || 0, fora_da_nota: m.get(n.nota_id)?.fora_da_nota || 0 }));
   },
   async marcarEntrada(ids, feita = true) {
     const { data, error } = await sb.rpc('marcar_entrada', { p_ids: ids, p_feita: feita });

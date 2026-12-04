@@ -9,15 +9,15 @@
 // Fiscal/Admin veem TODAS as notas (XML) desde empresas.recebimento_desde,
 // "Não chegou" / "Chegou", e podem marcar na tela que chegou.
 // =====================================================================
-import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=49cf8fe';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=49cf8fe';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=49cf8fe';
-import { cabecalho, toastHtml, vazio, docNota, pillEtapa } from '../componentes/comuns.js?v=49cf8fe';
-import { esc, plural, brl, dataBR, dataHoraBR } from '../util/formato.js?v=49cf8fe';
-import { chaveValida, chaveFormatada, numeroDaChave } from '../util/chave.js?v=49cf8fe';
-import { abrirCamera, bip } from '../util/camera.js?v=49cf8fe';
-import { lerBoleto } from '../util/boleto.js?v=49cf8fe';
-import { conferenciaHtml, seloConferencia, resumoDaNota } from './conferencia.js?v=49cf8fe';
+import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=4444f72';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=4444f72';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=4444f72';
+import { cabecalho, toastHtml, vazio, docNota, pillEtapa } from '../componentes/comuns.js?v=4444f72';
+import { esc, plural, brl, dataBR, dataHoraBR } from '../util/formato.js?v=4444f72';
+import { chaveValida, chaveFormatada, numeroDaChave } from '../util/chave.js?v=4444f72';
+import { abrirCamera, bip } from '../util/camera.js?v=4444f72';
+import { lerBoleto } from '../util/boleto.js?v=4444f72';
+import { conferenciaHtml, seloConferencia, resumoDaNota, abrirConferencia } from './conferencia.js?v=4444f72';
 
 /** Recebimento (o primeiro, não repetido) de cada nota */
 function recebimentoDaNota(notaId) {
@@ -41,7 +41,7 @@ export const telaRecebimento = {
             <label for="rc-chave">Ou digite a chave (44 números) / use o leitor USB</label>
             <div style="display:flex;gap:8px"><input class="inp num" id="rc-chave" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 ..." style="flex:1;min-width:0"><button class="bg" type="submit" style="height:48px">OK</button></div>
           </form>
-          ${u && !u.noTicket ? resultadoHtml(u) : ''}
+          ${u && !u.noTicket && !estado.conferindo ? resultadoHtml(u) : ''}
         </section>`;
     return topo + (estado.conferindo ? conferenciaHtml() : conferente ? listaConferente() : listaNotas());
   },
@@ -121,7 +121,7 @@ function resultadoHtml(r) {
   if (r.nota_id && r.situacao !== 'erro' && !(estado.conferindo?.notaId === r.nota_id)) {
     const rs = resumoDaNota(r.nota_id);
     produtos = `<div class="tem-boleto"><b>Conferência de produtos${rs ? ` · <span class="num">${rs.conferidos} de ${rs.total}</span>` : ''}</b>
-      <div class="tem-boleto-b"><button class="${rs && rs.conferidos >= rs.total ? 'bg' : 'bp'}" type="button" data-acao="conf-abrir" data-id="${r.nota_id}">${rs && rs.conferidos >= rs.total ? 'Ver conferência' : 'Conferir produtos (EAN)'}</button></div></div>`;
+      <div class="tem-boleto-b"><button class="${rs && rs.conferidos >= rs.total ? 'bg' : 'bp'}" type="button" data-acao="conf-abrir" data-id="${r.nota_id}">${rs && rs.conferidos >= rs.total ? 'Ver conferência' : 'Conferir produtos'}</button></div></div>`;
   }
   const rec = r.recebimento_id ? (estado.recebimentos || []).find((x) => x.id === r.recebimento_id) : null;
   const terminar = r.recebimento_id && r.situacao !== 'erro' && !r.enviando
@@ -160,7 +160,7 @@ function linhaNota(n, r) {
     : `<span class="pill p-breve">${temBoletoNoSistema ? 'Boleto: não informado' : 'Boleto: não informado'}</span>`;
   const acoes = [
     n ? `<button class="bg" type="button" data-acao="rec-ver-nota" data-id="${n.id}">Ver nota</button>` : '',
-    !r && n ? `<button class="bp" type="button" data-acao="rec-marcar" data-id="${n.id}">Marcar que chegou</button>` : '',
+    !r && n ? `<button class="bp" type="button" data-acao="rec-marcar" data-id="${n.id}">Receber nota</button>` : '',
     r?.fotos?.length ? `<button class="bg" type="button" data-acao="rec-ver-fotos" data-id="${r.id}">Ver ${plural(r.fotos.length, 'foto', 'fotos')} do boleto</button>` : '',
     r && (r.tem_boleto !== true || (n && !temBoletoNoSistema)) && estado.perfil.setor !== 'Recebimento' ? `<button class="bg" type="button" data-acao="rec-anexar" data-id="${r.id}">Anexar boleto</button>` : '',
     r && n && resumoDaNota(n.id) ? `<button class="bg" type="button" data-acao="conf-abrir" data-id="${n.id}">Conferência</button>` : '',
@@ -187,14 +187,16 @@ export function modalVerNotaHtml() {
   const boletos = estado.boletos.filter((b) => b.nota_id === n.id).sort((a, b) => (a.parcela || 0) - (b.parcela || 0));
   const campo = (rot, val) => `<div class="kv"><small>${rot}</small><b>${val}</b></div>`;
   const numBR = (v) => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+  // conferência cega: quem confere (Recebimento) não vê a quantidade da nota
+  const cego = estado.perfil.setor === 'Recebimento' && estado.perfil.papel !== 'gerente';
   const itens = m.itens === null ? '<p class="nota-vazio">Carregando os produtos…</p>'
     : !m.itens.length ? '<p class="nota-vazio">Os produtos desta nota ainda não chegaram pelo importador.</p>'
     : `<div class="nota-itens">${m.itens.map((i) => `<div class="nota-item${i.conferido_em ? ' ok' : ''}">
         <div><b>${esc(i.descricao)}</b><small>${i.ean ? `EAN <span class="num">${esc(i.ean)}</span>` : 'Sem código de barras'}${i.conferido_em ? ` · conferido por ${esc(i.conferido_por || '')}` : ''}</small></div>
-        <span class="num">${i.quantidade != null ? `${numBR(i.quantidade)} ${esc(i.unidade || '')}` : ''}</span>
+        <span class="num">${cego ? (i.qtd_contada != null ? `contado ${numBR(i.qtd_contada)} ${esc(i.unidade || '')}` : '') : i.quantidade != null ? `${numBR(i.quantidade)} ${esc(i.unidade || '')}${i.qtd_contada != null ? `<br><small${Math.abs(i.qtd_contada - i.quantidade) > 0.0005 ? ' style="color:var(--perigo,#b42318)"' : ''}>contado ${numBR(i.qtd_contada)}${i.recontado ? ' · recontado' : ''}</small>` : ''}` : ''}</span>
         <span class="num">${i.valor != null ? brl(i.valor) : ''}</span></div>`).join('')}</div>`;
   const botoes = [
-    !r ? `<button class="bp" type="button" data-acao="rec-marcar" data-id="${n.id}">Marcar que chegou</button>` : '',
+    !r ? `<button class="bp" type="button" data-acao="rec-marcar" data-id="${n.id}">Receber nota</button>` : '',
     r?.fotos?.length ? `<button class="bg" type="button" data-acao="rec-ver-fotos" data-id="${r.id}">Ver ${plural(r.fotos.length, 'foto', 'fotos')} do boleto</button>` : '',
     r && (r.tem_boleto !== true || !boletos.length) && estado.perfil.setor !== 'Recebimento' ? `<button class="bg" type="button" data-acao="rec-anexar" data-id="${r.id}">Anexar boleto</button>` : '',
     r && m.itens?.length ? `<button class="bg" type="button" data-acao="conf-abrir" data-id="${n.id}">Conferência</button>` : '',
@@ -277,6 +279,9 @@ export async function receber(texto, manual = false, extra = null) {
     bip(r.situacao === 'casada' || r.situacao === 'pendente');
     estado.ultimoRecebimento = { ...r, chave, ...(extra && r.situacao !== 'erro' ? extra : {}) };
     await recarregar();
+    // nota recebida agora: já abre a conferência cega dos produtos
+    const u = estado.ultimoRecebimento;
+    if (u.situacao === 'casada' && u.nota_id) { await abrirConferencia(u.nota_id); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   } catch (e) {
     bip(false);
     estado.ultimoRecebimento = { situacao: 'erro', erro: e.message };
@@ -383,7 +388,9 @@ registrarAcoes({
     const n = notaDe(el.dataset.id);
     if (!n) return;
     await receber(n.chave, true, { noTicket: true, eraFalta: true, nota_id: n.id });
-    if (estado.ultimoRecebimento?.noTicket) mostrarBanner();
+    const u = estado.ultimoRecebimento;
+    if (estado.conferindo) return;          // abriu a conferência
+    if (u?.noTicket) mostrarBanner();
     else window.scrollTo({ top: 0, behavior: 'smooth' });
   },
   // Fiscal anexa o boleto de uma nota que já chegou

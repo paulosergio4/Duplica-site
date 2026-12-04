@@ -437,3 +437,14 @@
 .cfg-linha label,.cfg-linha>span{display:flex;flex-direction:column;gap:2px;flex:1 1 220px}
 .cfg-linha small{font-size:12px;color:var(--terra)}
 .cfg-linha select{height:42px;min-width:220px;font-weight:600}
+
+/* conferência cega */
+.conf-cega{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--fundo-2,#eef2f6);font-size:14px;line-height:1.4}
+.conf-contado{display:block;margin-top:2px;color:var(--ok,#0b6b36);font-size:13px}
+.conf-extras{margin-top:16px}
+.conf-extras h3{font-size:16px;margin:0 0 8px}
+.conf-extra{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--linha,#d9e1ea);border-radius:10px;margin-bottom:8px}
+.conf-extra small{display:block;color:var(--tinta-2,#4a5765)}
+.conf-res td{vertical-align:top}
+.conf-res td .pill{margin-top:4px}
+@media (max-width:560px){.conf .tr-resumo div:first-child:nth-last-child(4){grid-column:auto}}

@@ -4,17 +4,17 @@
 // marcação "Chegou" / "Enviar ao financeiro" (um a um ou todos da nota)
 // e importação de XML.
 // =====================================================================
-import { leitorHtml } from '../componentes/ler-boleto.js?v=49cf8fe';
-import { estado, naLoja, precisaAtencao } from '../nucleo/estado.js?v=49cf8fe';
-import { podeFiscal, podeCancelar, proximaAcao, podePagarFiscal } from '../nucleo/regras.js?v=49cf8fe';
-import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=49cf8fe';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=49cf8fe';
-import { cabecalho, sobretituloHoje, toastHtml, faixaFiliais, pillEtapa, pillPrazo, docNota, pillTipo } from '../componentes/comuns.js?v=49cf8fe';
-import '../componentes/modal-avulso.js?v=49cf8fe';
-import { ICONE } from '../componentes/icones.js?v=49cf8fe';
-import { esc, brl, dataBR, diasAte, plural, hojeISO } from '../util/formato.js?v=49cf8fe';
-import { lerXmlNfe } from '../util/xml-nfe.js?v=49cf8fe';
-import { botaoRelatorio } from '../componentes/relatorio.js?v=49cf8fe';
+import { leitorHtml } from '../componentes/ler-boleto.js?v=4444f72';
+import { estado, naLoja, precisaAtencao } from '../nucleo/estado.js?v=4444f72';
+import { podeFiscal, podeCancelar, proximaAcao, podePagarFiscal } from '../nucleo/regras.js?v=4444f72';
+import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=4444f72';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=4444f72';
+import { cabecalho, sobretituloHoje, toastHtml, faixaFiliais, pillEtapa, pillPrazo, docNota, pillTipo } from '../componentes/comuns.js?v=4444f72';
+import '../componentes/modal-avulso.js?v=4444f72';
+import { ICONE } from '../componentes/icones.js?v=4444f72';
+import { esc, brl, dataBR, diasAte, plural, hojeISO } from '../util/formato.js?v=4444f72';
+import { lerXmlNfe } from '../util/xml-nfe.js?v=4444f72';
+import { botaoRelatorio } from '../componentes/relatorio.js?v=4444f72';
 
 const FILTROS = [['todos', 'Todos'], ['esperado', 'Não chegou'], ['chegou', 'Chegou'], ['enviado', 'No financeiro'], ['visto', 'Com visto'], ['cancelado', 'Cancelados'], ['alerta', 'Atenção']];
 

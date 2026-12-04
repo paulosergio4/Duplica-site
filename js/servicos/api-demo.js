@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=49cf8fe';
-import { dvChave } from '../util/chave.js?v=49cf8fe';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=4444f72';
+import { dvChave } from '../util/chave.js?v=4444f72';
 
 const CHAVE = 'duplica-demo-v2';
 const SESSAO = 'duplica-demo-sessao';
@@ -372,12 +372,28 @@ export const apiDemo = {
   async desconferirItem(itemId) {
     const d = carregar(), i = (d.itens || []).find((x) => x.id === itemId);
     if (!i) throw new Error('Produto não encontrado.');
-    Object.assign(i, { conferido_perfil: null, conferido_por: null, conferido_em: null, ean_lido: null, sem_codigo: false, manual: false, foto: null, validade: null, lote: null, sem_validade: false });
+    Object.assign(i, { conferido_perfil: null, conferido_por: null, conferido_em: null, ean_lido: null, sem_codigo: false, manual: false, foto: null, validade: null, lote: null, sem_validade: false, qtd_contada: null, recontado: false });
     d.validades = (d.validades || []).filter((v) => !(v.nota_item_id === i.id && v.situacao === 'ativo'));
     salvar();
     const da = d.itens.filter((x) => x.nota_id === i.nota_id);
     return { conferidos: da.filter((x) => x.conferido_em).length, total: da.length };
   },
+
+  // ---------- conferência cega (demo) ----------
+  async contarItem(itemId, qtd, recontado = false) {
+    eu(); const d = carregar(), i = (d.itens || []).find((x) => x.id === itemId);
+    if (!i) throw new Error('Produto não encontrado.');
+    if (!(Number(qtd) >= 0)) throw new Error('Digite a quantidade contada.');
+    Object.assign(i, { qtd_contada: Number(qtd), recontado: Boolean(recontado) }); salvar();
+  },
+  async extrasDaNota(notaId) { eu(); return (carregar().extras || []).filter((x) => x.nota_id === notaId); },
+  async registrarExtra(notaId, codigo, descricao, qtd, unidade, foto) {
+    const p = eu(), d = carregar();
+    if (!(Number(qtd) > 0)) throw new Error('Digite a quantidade que chegou.');
+    const r = { id: id(), nota_id: notaId, codigo: String(codigo || '').replace(/\D/g, '') || null, descricao: descricao || null, quantidade: Number(qtd), unidade: unidade || null, foto: foto || null, criado_por: p.nome, criado_em: agora() };
+    (d.extras = d.extras || []).push(r); salvar(); return r;
+  },
+  async apagarExtra(x) { eu(); const d = carregar(); d.extras = (d.extras || []).filter((e) => e.id !== x); salvar(); },
 
   async conferirValidade(itemId, validade, lote, semValidade = false) {
     const p = eu(), d = carregar();
@@ -814,7 +830,9 @@ export const apiDemo = {
       const itens = (d.itens || []).filter((i) => i.nota_id === r.nota_id);
       return { recebimento_id: r.id, nota_id: n.id, filial_id: n.filial_id, numero: n.numero, serie: n.serie, fornecedor: n.fornecedor, valor: n.valor,
         emissao: n.emissao, finalizado_em: r.finalizado_em, finalizado_por: r.finalizado_por, entrada_em: r.entrada_em || null, entrada_por: r.entrada_por || null,
-        total: itens.length, conferidos: itens.filter((i) => i.conferido_em).length, divergentes: itens.filter((i) => i.ean_divergente).length };
+        total: itens.length, conferidos: itens.filter((i) => i.conferido_em).length, divergentes: itens.filter((i) => i.ean_divergente).length,
+        qtd_diferente: itens.filter((i) => i.qtd_contada != null && Math.abs(Number(i.qtd_contada) - Number(i.quantidade)) > 0.0005).length,
+        fora_da_nota: (d.extras || []).filter((x) => x.nota_id === r.nota_id).length };
     });
   },
   async marcarEntrada(ids, feita = true) {

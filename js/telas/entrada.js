@@ -4,11 +4,11 @@
 // e conferir (Recebimento → Terminar nota), com o resumo da conferência.
 // Quem lança no ERP marca "Entrada feita". Quem vê: Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=49cf8fe';
-import { registrarAcoes, avisar, executar } from '../nucleo/eventos.js?v=49cf8fe';
-import { desenhar } from '../nucleo/desenhar.js?v=49cf8fe';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=49cf8fe';
-import { esc, brl, plural, dataHoraBR, dataBR } from '../util/formato.js?v=49cf8fe';
+import { estado, filialDe } from '../nucleo/estado.js?v=4444f72';
+import { registrarAcoes, avisar, executar } from '../nucleo/eventos.js?v=4444f72';
+import { desenhar } from '../nucleo/desenhar.js?v=4444f72';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=4444f72';
+import { esc, brl, plural, dataHoraBR, dataBR } from '../util/formato.js?v=4444f72';
 
 async function carregar() {
   estado.entCarregando = true;
@@ -23,6 +23,8 @@ function selos(n) {
   if (!n.total) s.push('<span class="pill p-esperado">Sem produtos do XML</span>');
   else if (n.conferidos >= n.total) s.push(`<span class="pill p-visto">Conferida <span class="num">${n.conferidos}/${n.total}</span></span>`);
   else s.push(`<span class="pill p-vencido">${plural(n.total - n.conferidos, 'produto não conferido', 'produtos não conferidos')}</span>`);
+  if (n.qtd_diferente) s.push(`<span class="pill p-vencido">${plural(n.qtd_diferente, 'quantidade diferente da nota', 'quantidades diferentes da nota')}</span>`);
+  if (n.fora_da_nota) s.push(`<span class="pill p-breve">${plural(n.fora_da_nota, 'produto fora da nota', 'produtos fora da nota')}</span>`);
   if (n.divergentes) s.push(`<span class="pill p-breve">${plural(n.divergentes, 'código diferente do XML', 'códigos diferentes do XML')}</span>`);
   return s.join('');
 }
@@ -30,11 +32,12 @@ function selos(n) {
 function detalhe(n) {
   const itens = estado.entItens?.[n.recebimento_id];
   if (!itens) return '<p class="ent-det">Carregando os produtos…</p>';
-  const problemas = itens.filter((i) => !i.conferido_em || i.ean_divergente);
-  if (!problemas.length) return '<p class="ent-det">Todos os produtos conferidos, com o código de barras igual ao do XML.</p>';
+  const difQ = (i) => i.qtd_contada != null && Math.abs(Number(i.qtd_contada) - Number(i.quantidade)) > 0.0005;
+  const problemas = itens.filter((i) => !i.conferido_em || i.ean_divergente || difQ(i));
+  if (!problemas.length) return '<p class="ent-det">Todos os produtos conferidos, com a quantidade e o código de barras iguais aos da nota.</p>';
   return `<div class="ent-det">${problemas.map((i) => `<div class="ent-prob">
       <b>${esc(i.descricao)}</b>
-      <small class="num">${i.quantidade != null ? `${Number(i.quantidade).toLocaleString('pt-BR')} ${esc(i.unidade || '')} · ` : ''}${!i.conferido_em ? 'não conferido' : `código lido ${esc(i.ean_lido || '—')} · no XML ${esc(i.ean || 'SEM GTIN')}`}</small>
+      <small class="num">${i.quantidade != null ? `${Number(i.quantidade).toLocaleString('pt-BR')} ${esc(i.unidade || '')} · ` : ''}${!i.conferido_em ? 'não conferido' : difQ(i) ? `contado ${Number(i.qtd_contada).toLocaleString('pt-BR')} ${esc(i.unidade || '')}${i.recontado ? ' (recontado)' : ''}` : `código lido ${esc(i.ean_lido || '—')} · no XML ${esc(i.ean || 'SEM GTIN')}`}</small>
     </div>`).join('')}</div>`;
 }
 
