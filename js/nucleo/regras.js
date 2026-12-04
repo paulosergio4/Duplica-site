@@ -4,7 +4,7 @@
 // A regra que vale de verdade está no banco (sql/02_funcoes.sql);
 // se mudar uma regra lá, mude aqui também.
 // =====================================================================
-import { estado } from './estado.js?v=62bcc56';
+import { estado } from './estado.js?v=49cf8fe';
 
 const eu = () => estado.perfil || {};
 
