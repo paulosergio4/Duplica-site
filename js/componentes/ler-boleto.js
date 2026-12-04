@@ -9,15 +9,15 @@
 //   3. a pessoa confirma qual é. O código fica guardado no boleto
 //      (api.vincularCodigo) e já abre a janela "Chegou" / "Dar visto".
 // =====================================================================
-import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=aede7f5';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=aede7f5';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=aede7f5';
-import { pillEtapa, docNota } from './comuns.js?v=aede7f5';
-import { lerBoleto, linhaFormatada } from '../util/boleto.js?v=aede7f5';
-import { abrirCamera, bip } from '../util/camera.js?v=aede7f5';
-import { chaveValida, numeroDaChave } from '../util/chave.js?v=aede7f5';
-import { receber } from '../telas/recebimento.js?v=aede7f5';
-import { esc, brl, dataBR } from '../util/formato.js?v=aede7f5';
+import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=a38649a';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=a38649a';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=a38649a';
+import { pillEtapa, docNota } from './comuns.js?v=a38649a';
+import { lerBoleto, linhaFormatada } from '../util/boleto.js?v=a38649a';
+import { abrirCamera, bip } from '../util/camera.js?v=a38649a';
+import { chaveValida, numeroDaChave } from '../util/chave.js?v=a38649a';
+import { receber } from '../telas/recebimento.js?v=a38649a';
+import { esc, brl, dataBR } from '../util/formato.js?v=a38649a';
 
 const dias = (a, b) => Math.abs(Math.round((new Date(a + 'T12:00:00') - new Date(b + 'T12:00:00')) / 864e5));
 

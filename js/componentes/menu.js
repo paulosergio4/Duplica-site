@@ -2,14 +2,14 @@
 // DUPLICA · componentes/menu.js
 // Menu lateral: marca, empresa, telas que a pessoa pode ver e botão Sair.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=aede7f5';
-import { NOME_PAPEL } from '../nucleo/regras.js?v=aede7f5';
-import { registrarAcoes, registrarCampo } from '../nucleo/eventos.js?v=aede7f5';
-import { desenhar } from '../nucleo/desenhar.js?v=aede7f5';
-import { telasDe, AREAS, AREA_DO_SETOR } from '../telas/index.js?v=aede7f5';
-import { ICONE } from './icones.js?v=aede7f5';
-import { esc } from '../util/formato.js?v=aede7f5';
-import { temaAtual, alternarTema, LUA, SOL } from '../util/tema.js?v=aede7f5';
+import { estado } from '../nucleo/estado.js?v=a38649a';
+import { NOME_PAPEL } from '../nucleo/regras.js?v=a38649a';
+import { registrarAcoes, registrarCampo } from '../nucleo/eventos.js?v=a38649a';
+import { desenhar } from '../nucleo/desenhar.js?v=a38649a';
+import { telasDe, AREAS, AREA_DO_SETOR } from '../telas/index.js?v=a38649a';
+import { ICONE } from './icones.js?v=a38649a';
+import { esc } from '../util/formato.js?v=a38649a';
+import { temaAtual, alternarTema, LUA, SOL } from '../util/tema.js?v=a38649a';
 
 // Ícone e grupo de cada tela no menu lateral (PC)
 const IC_MENU = {
@@ -91,7 +91,11 @@ export function menuHtml() {
     }).join('')}
     <button type="button" data-acao="alternar-menu" aria-expanded="${estado.menuAberto}"${(!naAba || estado.menuAberto) ? ' aria-current="page"' : ''}>${ic('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>')}<span>Mais</span>${outros ? `<i class="num">${outros}</i>` : ''}</button></nav>` : '';
 
-  return `${barra}${abas}<nav class="menu${estado.menuAberto ? ' aberto' : ''}" id="menu-principal" aria-label="Menu">
+  // celular: fundo escuro atrás da gaveta (toque fora fecha) e cabeçalho com "Fechar"
+  const fundo = abas && estado.menuAberto ? '<div class="menu-fundo" data-acao="alternar-menu" aria-hidden="true"></div>' : '';
+  return `${barra}${abas}${fundo}<nav class="menu${estado.menuAberto ? ' aberto' : ''}" id="menu-principal" aria-label="Menu">
+    ${abas ? `<div class="menu-topo"><span class="menu-alca" aria-hidden="true"></span><b>Menu</b>
+      <button class="menu-fechar" type="button" data-acao="alternar-menu" aria-label="Fechar o menu">${ICONE.fechar()}</button></div>` : ''}
     <div class="marca marca-menu" style="font-size:20px;padding:0 6px">${ICONE.logo()}Duplica</div>
     <div class="empresa"><small>Empresa</small><b>${esc(estado.empresa?.nome || '')}</b></div>
     <div class="nav">${itens}</div>

@@ -166,7 +166,19 @@ main{flex:999 1 560px;min-width:0;padding-block:28px 48px;padding-left:max(16px,
   .abas-baixo i{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--alerta);color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:18px;text-align:center}
   .app:has(.abas-baixo) .botao-menu{display:none}
   .app:has(.abas-baixo) main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-  .app:has(.abas-baixo) .menu{position:fixed;top:auto;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom,0px));max-height:70vh;overflow-y:auto;border-radius:20px 20px 0 0;z-index:15}
+  /* "Mais": gaveta que sobe de baixo, por trás das abas, com fundo escuro */
+  .app:has(.abas-baixo) .menu{position:fixed;top:auto;left:0;right:0;bottom:0;max-height:calc(100dvh - 72px);overflow-y:auto;overscroll-behavior:contain;
+    border-radius:22px 22px 0 0;z-index:15;gap:14px;padding-top:0;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 32px rgba(0,0,0,.35)}
+  .app:has(.abas-baixo) .menu.aberto{animation:gaveta-sobe .22s cubic-bezier(.2,.8,.2,1)}
+  .menu-fundo{position:fixed;inset:0;z-index:14;background:rgba(5,12,20,.55)}
+  body:has(.menu.aberto .menu-topo){overflow:hidden}
+  .menu-topo{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin:0 -16px 0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:18px 16px 10px max(16px,env(safe-area-inset-left,0px));background:inherit}
+  .menu-topo b{font-size:18px}
+  .menu-alca{position:absolute;top:7px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:currentColor;opacity:.3}
+  .menu-fechar{width:40px;height:40px;border:0;border-radius:999px;background:rgba(127,127,127,.18);color:inherit;display:grid;place-items:center;cursor:pointer}
+  .menu-fechar svg{width:20px;height:20px}
+  .app:has(.abas-baixo) .menu .nav-grupo button{min-height:48px}
   .topo h1{font-size:24px}
   main{gap:16px;padding-block:18px 32px}
 }
@@ -273,3 +285,8 @@ main{flex:999 1 560px;min-width:0;padding-block:28px 48px;padding-left:max(16px,
 .filiais.filiais-sel{background:transparent;padding:0}
 .ini-vazio{margin:0;padding:22px 20px;border-radius:16px;background:var(--creme);font-weight:700;color:var(--cafe)}
 .ini-emdia{margin:10px 2px 0;font-size:13px;color:var(--terra)}
+
+@keyframes gaveta-sobe{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.menu.aberto{animation:none!important}}
+.menu-topo{display:none}
+@media (max-width:900px){.app:has(.abas-baixo) .menu-topo{display:flex}}

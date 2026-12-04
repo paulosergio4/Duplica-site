@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=aede7f5';
-import { dvChave } from '../util/chave.js?v=aede7f5';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=a38649a';
+import { dvChave } from '../util/chave.js?v=a38649a';
 
 const CHAVE = 'duplica-demo-v2';
 const SESSAO = 'duplica-demo-sessao';
