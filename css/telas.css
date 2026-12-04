@@ -448,3 +448,7 @@
 .conf-res td{vertical-align:top}
 .conf-res td .pill{margin-top:4px}
 @media (max-width:560px){.conf .tr-resumo div:first-child:nth-last-child(4){grid-column:auto}}
+
+.conf-modo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
+.conf-modo button{height:42px;font-size:14px}
+.cv-nota{margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--fundo-2,#eef2f6)}

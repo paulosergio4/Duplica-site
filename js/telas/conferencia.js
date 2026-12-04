@@ -18,12 +18,12 @@
 //   - As fotos ficam 3 meses; depois o Fiscal/Admin apaga sozinho (ver
 //     limparFotosProduto) e fica só quem conferiu e quando.
 // =====================================================================
-import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=4444f72';
-import { registrarAcoes, registrarCampo, registrarFormulario, avisar } from '../nucleo/eventos.js?v=4444f72';
-import { desenhar } from '../nucleo/desenhar.js?v=4444f72';
-import { esc, plural, dataHoraBR } from '../util/formato.js?v=4444f72';
-import { abrirCamera, bip } from '../util/camera.js?v=4444f72';
-import { lerData } from './validade.js?v=4444f72';
+import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=aede7f5';
+import { registrarAcoes, registrarCampo, registrarFormulario, avisar } from '../nucleo/eventos.js?v=aede7f5';
+import { desenhar } from '../nucleo/desenhar.js?v=aede7f5';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=aede7f5';
+import { abrirCamera, bip } from '../util/camera.js?v=aede7f5';
+import { lerData } from './validade.js?v=aede7f5';
 
 const semZeros = (t) => String(t || '').replace(/\D/g, '').replace(/^0+/, '');
 const diasAte = (iso) => Math.round((new Date(iso + 'T12:00:00') - new Date(new Date().toLocaleDateString('sv-SE') + 'T12:00:00')) / 864e5);
@@ -85,13 +85,28 @@ export function conferenciaHtml() {
       <b class="num">${feitos} de ${plural(total, 'produto', 'produtos')} conferidos</b>
       ${feitos < total ? '<button class="bp receber-bipar" type="button" data-acao="conf-camera"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v14M7 5v14M11 5v14M14 5v14M18 5v14M21 5v14"/></svg>Bipar produtos com a câmera</button>'
         : '<p class="conf-pronto">Todos os produtos contados.</p>'}
-      <p class="conf-cega">Conferência cega: conte o que chegou e digite a quantidade. O número da nota fica escondido; no fim, o gerente e o fiscal veem nota x contado.</p>
+      ${podeVerNota() ? `<div class="conf-modo" role="group" aria-label="Modo da conferência">
+        <button type="button" class="${modoAberto() ? 'bp' : 'bg'}" data-acao="conf-modo" data-modo="aberta" aria-pressed="${modoAberto()}">Com a quantidade da nota</button>
+        <button type="button" class="${modoAberto() ? 'bg' : 'bp'}" data-acao="conf-modo" data-modo="cega" aria-pressed="${!modoAberto()}">Cega</button></div>` : ''}
+      <p class="conf-cega">${modoAberto() ? 'Conte o que chegou e digite a quantidade. A quantidade da nota aparece em cada produto; se não bater, fica marcado como diferença.'
+        : 'Conferência cega: conte o que chegou e digite a quantidade. O número da nota fica escondido; no fim, o gerente e o fiscal veem nota x contado.'}</p>
       ${feitos ? `<button class="${feitos >= total ? 'bp' : 'bg'}" type="button" data-acao="conf-terminar" style="height:48px">Terminar conferência</button>` : ''}
       <input type="file" id="conf-foto" accept="image/*" capture="environment" hidden>
     </div>
     <div class="rolagem">${ordenados.map(linhaItem).join('')}</div>
     ${extrasHtml(c, true)}
   </section>`;
+}
+
+/**
+ * Modo da conferência. O Recebimento confere sempre às cegas.
+ * Gerente e Fiscal (quando eles mesmos recebem) escolhem: com a quantidade da nota (padrão) ou cega.
+ * A escolha fica guardada neste aparelho.
+ */
+const podeVerNota = () => estado.perfil?.papel === 'gerente' || estado.perfil?.setor === 'Fiscal';
+function modoAberto() {
+  if (!podeVerNota()) return false;
+  try { return (localStorage.getItem('duplica-conf-modo') ?? estado.confModo) !== 'cega'; } catch { return estado.confModo !== 'cega'; }
 }
 
 const numBR = (v) => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
@@ -127,6 +142,7 @@ function linhaItem(i) {
       ${ok && i.qtd_contada != null ? `<small class="conf-contado">Contado: <b class="num">${numBR(i.qtd_contada)} ${esc((i.unidade || '').toUpperCase())}</b>${i.recontado ? ' · recontado' : ''}</small>` : ''}
       ${ok && i.ean_divergente && i.ean_lido ? `<small class="conf-divergente">${i.ean ? 'Código do produto diferente da nota' : 'Código lido'}: <span class="num">${esc(i.ean_lido)}</span></small>` : ''}
       ${acoes ? `<div class="acoes">${acoes}</div>` : ''}</div>
+    ${modoAberto() ? quantidadeHtml(i) : ''}
   </div>`;
 }
 
@@ -170,6 +186,8 @@ export function modalValidadeHtml() {
   return `<div class="modal-fundo"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t">
     <h2 id="m-t">${m.recontar ? 'Reconte este produto' : m.semConhecido ? 'Quantidade contada' : 'Quantidade, validade e lote'}</h2>
     <p style="margin:0"><b>${esc(item.descricao)}</b>${embalagemTexto(item) ? `<br><small>${esc(embalagemTexto(item))}</small>` : ''}</p>
+    ${modoAberto() ? `<p class="cv-nota">Na nota: <b class="num">${numBR(item.quantidade)} ${esc((item.unidade || '').toUpperCase())}</b>
+      <button class="bg" type="button" data-acao="cv-igual" style="height:36px">Bateu com a nota</button></p>` : ''}
     ${m.recontar ? '<p class="cv-aviso" role="alert">A contagem não bateu com a nota. Conte de novo com calma e digite a quantidade. Esta é a última contagem.</p>' : ''}
     <form id="form-conf-validade" class="cv-form" novalidate>
       <div class="field"><label for="cv-qtd">Quantidade contada (${esc((item.unidade || 'UN').toUpperCase())})</label>
@@ -213,7 +231,7 @@ async function salvarValidade(semValidade) {
   const qtxt = (document.getElementById('cv-qtd')?.value || '').trim();
   const qtd = qtxt === '' ? NaN : Number(qtxt.replace(/\./g, '').replace(',', '.'));
   if (!(qtd >= 0)) { m.erro = 'Digite a quantidade que você contou.'; m.aviso = ''; desenhar(); document.getElementById('cv-qtd')?.focus(); return; }
-  if (!m.recontar && !m.jaContado && Math.abs(qtd - Number(item.quantidade)) > 0.0005) {
+  if (!modoAberto() && !m.recontar && !m.jaContado && Math.abs(qtd - Number(item.quantidade)) > 0.0005) {
     m.recontar = true; m.erro = ''; m.aviso = '';
     delete estado.rascunho['cv-qtd'];
     bip(false); desenhar();
@@ -411,6 +429,14 @@ registrarAcoes({
   // janela Validade e lote
   'cv-sem-lote': (el) => { if (estado.modal) { estado.modal.semLote = el.checked; estado.modal.erro = ''; desenhar(); } },
   'cv-sem-validade': () => salvarValidade(true),
+  'cv-igual': () => {
+    const item = estado.conferindo?.itens?.find((x) => x.id === estado.modal?.itemId), c = document.getElementById('cv-qtd');
+    if (item && c) { c.value = numBR(item.quantidade); estado.rascunho['cv-qtd'] = c.value; (document.getElementById('cv-data') || c).focus(); }
+  },
+  'conf-modo': (el) => {
+    try { localStorage.setItem('duplica-conf-modo', el.dataset.modo === 'cega' ? 'cega' : 'aberta'); } catch { /* sem storage: vale só agora */ }
+    estado.confModo = el.dataset.modo; desenhar();
+  },
   'cv-cancelar': () => { const volta = estado.modal?.depois === 'camera'; estado.modal = null; desenhar(); if (volta) bipar(); },
   // produto conferido antes da regra, sem validade: coloca agora
   'conf-validade': (el) => {

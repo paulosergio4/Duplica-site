@@ -5,11 +5,11 @@
 // "Não chegou" no começo do mês do vencimento (só o mês corrente), para ninguém esquecer.
 // Quem vê: Fiscal, Financeiro e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=4444f72';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=4444f72';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=4444f72';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=4444f72';
-import { esc, brl, cnpjFormatado, mascaraCnpj, plural } from '../util/formato.js?v=4444f72';
+import { estado, filialDe } from '../nucleo/estado.js?v=aede7f5';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=aede7f5';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=aede7f5';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=aede7f5';
+import { esc, brl, cnpjFormatado, mascaraCnpj, plural } from '../util/formato.js?v=aede7f5';
 
 const numero = (t) => Number(String(t).replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
 const valorBR = (v) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
