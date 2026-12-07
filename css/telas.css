@@ -513,3 +513,13 @@
 .vp-motivo-cab button{height:38px}
 .vp-filtro{margin:0;padding:10px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
 .vp-filtro button{height:36px}
+
+/* perdas para lançar baixa: uma lista por categoria */
+.vp-grupo{border-top:1px solid var(--linha)}
+.vp-grupo-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px}
+.vp-grupo-cab small{display:block;color:var(--terra);font-size:13px;margin-top:2px}
+.vp-grupo-cab b{font-size:16px}
+.vp-grupo-botoes{display:flex;gap:8px;flex-wrap:wrap}
+.vp-grupo-botoes button{height:40px}
+.vp-juntar{align-items:center}
+.vp-juntar b{font-size:14px}

@@ -8,12 +8,12 @@
 //     O Fiscal baixa a planilha para lançar a baixa no Avanço e marca "Baixa lançada".
 // Quem vê: Recebimento, Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=245b4fb';
-import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=245b4fb';
-import { desenhar } from '../nucleo/desenhar.js?v=245b4fb';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=245b4fb';
-import { esc, brl, plural, dataBR, dataHoraBR, hojeISO } from '../util/formato.js?v=245b4fb';
-import { abrirCamera, bip } from '../util/camera.js?v=245b4fb';
+import { estado, filialDe } from '../nucleo/estado.js?v=6e19961';
+import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=6e19961';
+import { desenhar } from '../nucleo/desenhar.js?v=6e19961';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=6e19961';
+import { esc, brl, plural, dataBR, dataHoraBR, hojeISO } from '../util/formato.js?v=6e19961';
+import { abrirCamera, bip } from '../util/camera.js?v=6e19961';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const numeroLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;
@@ -154,7 +154,6 @@ function perdas() {
     </tbody></table></section>`;
   const sel = (estado.vpSel || []).filter((id) => pendentes.some((r) => r.id === id));
   const linha = (r) => `<div class="tr-item">
-      ${fiscal && !r.baixa_em ? `<input type="checkbox" class="tr-check" data-acao="vp-sel" data-id="${r.id}" aria-label="Escolher perda"${sel.includes(r.id) ? ' checked' : ''}>` : ''}
       <div><b>${esc(r.descricao || 'Produto sem cadastro')}</b>
         <small class="num">${esc(filialDe(r.filial_id)?.nome || '')} · ${MOTIVOS[r.motivo]} · ${esc(r.criado_por || '')} · ${dataHoraBR(r.criado_em)}${r.obs ? ` · ${esc(r.obs)}` : ''}${r.baixa_em ? ' · baixa lançada' : ''}</small></div>
       <span class="num tr-q">${qtdBR(r.quantidade)}</span>
@@ -181,14 +180,43 @@ function perdas() {
     ${quadro}
     <section class="secao"><div class="secao-h"><div><h2>${nomeLoja}: últimos 7 dias</h2><small style="color:var(--terra)">${plural(ult7.length, 'perda', 'perdas')}${ult7.some((r) => r.custo_unit) ? ` · cerca de ${brl(total7)} pelo último custo das notas` : ''}</small></div></div>
       ${porMotivo.length ? `<div class="vp-resumo">${porMotivo.map(([m, n, v]) => `<button type="button" class="vp-cat${mv === m ? ' on' : ''}" data-acao="vp-motivo-ver" data-id="${m}" aria-pressed="${mv === m}"><b>${MOTIVOS[m]}</b><span class="num">${plural(n, 'registro', 'registros')}${v ? ` · ${brl(v)}` : ''}</span></button>`).join('')}</div>${produtosMotivo}` : vazio('Nenhuma perda registrada nos últimos 7 dias.')}</section>
-    <section class="secao"><div class="secao-h"><div><h2>${nomeLoja}: ${fiscal ? `${plural(pendentes.length, 'perda para lançar baixa', 'perdas para lançar baixa')}` : 'perdas registradas'}</h2>
-      ${fiscal ? '<small style="color:var(--terra)">Baixe a planilha, lance a baixa no Avanço e marque "Baixa lançada".</small>' : ''}</div></div>
-      ${fiscal ? `<div class="tr-acoes"><button class="bp" type="button" data-acao="vp-baixar"${sel.length ? '' : ' disabled'}>Baixar planilha (${sel.length})</button>
-        <button class="bg" type="button" data-acao="vp-baixadas"${sel.length ? '' : ' disabled'}>Baixa lançada</button>
-        <button class="bg" type="button" data-acao="vp-todas">Escolher todas</button></div>` : ''}
+    ${fiscal ? baixasHtml(filtraMotivo(pendentes), nomeLoja, linha, mv) : `<section class="secao"><div class="secao-h"><div><h2>${nomeLoja}: perdas registradas</h2></div></div>
       ${mv ? `<p class="vp-filtro">Mostrando só <b>${MOTIVOS[mv]}</b>. <button class="bg" type="button" data-acao="vp-motivo-ver" data-id="${mv}">Mostrar todas</button></p>` : ''}
-      ${filtraMotivo(fiscal ? pendentes : todas.slice(0, 40)).map(linha).join('') || vazio(mv ? `Nenhuma perda de ${MOTIVOS[mv]} aqui.` : 'Nenhuma perda nesta loja.')}</section>`;
+      ${filtraMotivo(todas.slice(0, 40)).map(linha).join('') || vazio(mv ? `Nenhuma perda de ${MOTIVOS[mv]} aqui.` : 'Nenhuma perda nesta loja.')}</section>`}`;
 }
+
+/**
+ * Perdas para lançar baixa, uma lista por categoria: cada categoria vira uma nota
+ * de baixa diferente no Avanço. "Juntar todas" faz uma planilha só, para uma nota única.
+ */
+function baixasHtml(pendentes, nomeLoja, linha, mv) {
+  const valor = (r) => (r.custo_unit ? Number(r.custo_unit) * Number(r.quantidade) : 0);
+  const dia = (r) => String(r.criado_em).slice(0, 10);
+  const periodo = (l) => { const ds = l.map(dia).sort(); const a = ds[0], b = ds[ds.length - 1]; return a === b ? dataBR(a) : `${dataBR(a)} a ${dataBR(b)}`; };
+  const grupos = Object.keys(MOTIVOS).map((m) => [m, pendentes.filter((r) => r.motivo === m)]).filter(([, l]) => l.length);
+  const aberto = estado.vpGrupoAberto || {};
+  const bloco = ([m, l]) => {
+    const produtos = new Set(l.map((r) => r.item || r.codigo)).size;
+    const tot = l.reduce((s, r) => s + valor(r), 0);
+    return `<div class="vp-grupo">
+      <div class="vp-grupo-cab"><div><b>${MOTIVOS[m]}</b><small class="num">${plural(produtos, 'produto', 'produtos')} · ${plural(l.length, 'registro', 'registros')}${tot ? ` · ${brl(tot)}` : ''} · ${periodo(l)}</small></div>
+        <div class="vp-grupo-botoes"><button class="bp" type="button" data-acao="vp-baixar-motivo" data-id="${m}">Baixar planilha</button>
+          <button class="bg" type="button" data-acao="vp-baixada-motivo" data-id="${m}">Baixa lançada</button>
+          <button class="bg" type="button" data-acao="vp-grupo-abrir" data-id="${m}" aria-expanded="${Boolean(aberto[m])}">${aberto[m] ? 'Esconder' : 'Ver produtos'}</button></div></div>
+      ${aberto[m] ? l.map(linha).join('') : ''}</div>`;
+  };
+  const varias = grupos.length > 1;
+  return `<section class="secao"><div class="secao-h"><div><h2>${nomeLoja}: ${plural(pendentes.length, 'perda para lançar baixa', 'perdas para lançar baixa')}</h2>
+      <small style="color:var(--terra)">Cada categoria é uma nota de baixa no Avanço: baixe a planilha dela, lance e marque "Baixa lançada".${varias ? ' Para uma nota só, use "Juntar todas".' : ''}</small></div></div>
+    ${mv ? `<p class="vp-filtro">Mostrando só <b>${MOTIVOS[mv]}</b>. <button class="bg" type="button" data-acao="vp-motivo-ver" data-id="${mv}">Mostrar todas</button></p>` : ''}
+    ${varias ? `<div class="tr-acoes vp-juntar"><b>Juntar todas (${plural(pendentes.length, 'registro', 'registros')}):</b>
+      <button class="bg" type="button" data-acao="vp-baixar-motivo" data-id="">Baixar planilha única</button>
+      <button class="bg" type="button" data-acao="vp-baixada-motivo" data-id="">Baixa lançada em todas</button></div>` : ''}
+    ${grupos.map(bloco).join('') || vazio(mv ? `Nenhuma perda de ${MOTIVOS[mv]} para lançar.` : 'Nenhuma perda para lançar baixa nesta loja.')}</section>`;
+}
+
+/** pendentes da loja escolhida, de uma categoria ('' = todas) */
+const pendentesDe = (motivo) => (estado.vpPerdas || []).filter((r) => !r.baixa_em && r.filial_id === lojaAtual() && (!motivo || r.motivo === motivo));
 
 // ------------------------------ relatório ------------------------------
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -301,15 +329,26 @@ export function lerData(t) {
   return !isNaN(dt) && dt.getUTCDate() === Number(d) && dt.getUTCMonth() + 1 === Number(m) ? iso : null;
 }
 
-function baixarPlanilha(ids) {
+function baixarPlanilha(ids, motivo = null) {
   const sel = estado.vpPerdas.filter((r) => ids.includes(r.id));
-  const linhas = sel.map((r) => [numeroLoja(filialDe(r.filial_id)) || '', r.item || r.codigo, String(r.descricao || '').replace(/[;\r\n]/g, ' '),
-    String(r.quantidade).replace('.', ','), MOTIVOS[r.motivo], r.criado_por || '', dataHoraBR(r.criado_em)].join(';'));
-  const csv = '﻿' + ['Loja;Item;Descricao;Quantidade;Motivo;Registrado por;Quando', ...linhas].join('\r\n') + '\r\n';
+  // uma linha por produto (a nota de baixa leva a quantidade somada); o motivo fica junto quando é a planilha única
+  const g = {};
+  for (const r of sel) {
+    const k = `${r.filial_id}|${r.item || r.codigo}`;
+    const x = g[k] || (g[k] = { r, q: 0, custo: 0, n: 0, motivos: new Set() });
+    x.q += Number(r.quantidade) || 0; x.n += 1; x.motivos.add(MOTIVOS[r.motivo]);
+    if (r.custo_unit) x.custo += Number(r.custo_unit) * Number(r.quantidade);
+  }
+  const n2 = (v) => String(Math.round(v * 1000) / 1000).replace('.', ',');
+  const linhas = Object.values(g).sort((a, b) => String(a.r.descricao).localeCompare(String(b.r.descricao))).map(({ r, q, custo, n, motivos }) => [
+    numeroLoja(filialDe(r.filial_id)) || '', r.item ? String(r.item).padStart(6, '0') : r.codigo, String(r.descricao || '').replace(/[;\r\n]/g, ' '),
+    n2(q), custo ? String(Math.round(custo * 100) / 100).replace('.', ',') : '', [...motivos].join(' + '), n].join(';'));
+  const csv = '﻿' + ['Loja;Item;Descricao;Quantidade;Custo total;Motivo;Registros', ...linhas].join('\r\n') + '\r\n';
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const nums = [...new Set(sel.map((r) => numeroLoja(filialDe(r.filial_id))))].filter(Boolean).join('-');
-  a.download = `perdas-loja${nums}-${hojeISO()}.csv`;
+  const nomeMot = motivo ? MOTIVOS[motivo].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'todas';
+  a.download = `perdas-loja${nums}-${nomeMot}-${hojeISO()}.csv`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   const sem = sel.filter((r) => !r.item).length;
@@ -380,6 +419,18 @@ registrarAcoes({
   'vp-rel-baixar': () => baixarRelatorio(),
   'vp-ver-loja': (el) => { estado.vpLoja = el.dataset.id; estado.vpLojaVer = null; estado.vpSel = []; desenhar(); },
   'vp-baixar': () => baixarPlanilha(estado.vpSel || []),
+  'vp-baixar-motivo': (el) => { const l = pendentesDe(el.dataset.id); if (l.length) baixarPlanilha(l.map((r) => r.id), el.dataset.id || null); },
+  'vp-baixada-motivo': (el) => {
+    const l = pendentesDe(el.dataset.id); if (!l.length) return;
+    const nome = el.dataset.id ? MOTIVOS[el.dataset.id] : 'todas as categorias';
+    if (!window.confirm(`Marcar ${plural(l.length, 'perda', 'perdas')} de ${nome} como "Baixa lançada" no Avanço?`)) return;
+    executar(async () => {
+      const n = await estado.api.marcarPerdasBaixadas(l.map((r) => r.id), true);
+      await carregar();
+      avisar(`${nome}: ${plural(n, 'perda marcada', 'perdas marcadas')} como "Baixa lançada".`);
+    });
+  },
+  'vp-grupo-abrir': (el) => { const a = { ...(estado.vpGrupoAberto || {}) }; a[el.dataset.id] = !a[el.dataset.id]; estado.vpGrupoAberto = a; desenhar(); },
   'vp-baixadas': () => executar(async () => {
     const n = await estado.api.marcarPerdasBaixadas(estado.vpSel || [], true);
     estado.vpSel = []; await carregar();

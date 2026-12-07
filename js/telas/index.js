@@ -4,21 +4,21 @@
 // Para criar uma tela nova: copie um arquivo desta pasta, mude o "id",
 // "rotulo", "visivel" e "render", e acrescente aqui.
 // =====================================================================
-import { telaFiscal } from './fiscal.js?v=245b4fb';
-import { telaFinanceiro } from './financeiro.js?v=245b4fb';
-import { telaCalendario } from './calendario.js?v=245b4fb';
-import { telaContasFixas } from './contas-fixas.js?v=245b4fb';
-import { telaContabilidade } from './contabilidade.js?v=245b4fb';
-import { telaUsuarios } from './usuarios.js?v=245b4fb';
-import { telaFiliais } from './filiais.js?v=245b4fb';
-import { telaRecebimento } from './recebimento.js?v=245b4fb';
-import { telaTransferencias } from './transferencias.js?v=245b4fb';
-import { telaEntrada } from './entrada.js?v=245b4fb';
-import { telaValidade } from './validade.js?v=245b4fb';
-import { telaInicio } from './inicio.js?v=245b4fb';
-import { telaEstoque } from './estoque.js?v=245b4fb';
-import { telaClientes } from './clientes.js?v=245b4fb';
-import { estado } from '../nucleo/estado.js?v=245b4fb';
+import { telaFiscal } from './fiscal.js?v=6e19961';
+import { telaFinanceiro } from './financeiro.js?v=6e19961';
+import { telaCalendario } from './calendario.js?v=6e19961';
+import { telaContasFixas } from './contas-fixas.js?v=6e19961';
+import { telaContabilidade } from './contabilidade.js?v=6e19961';
+import { telaUsuarios } from './usuarios.js?v=6e19961';
+import { telaFiliais } from './filiais.js?v=6e19961';
+import { telaRecebimento } from './recebimento.js?v=6e19961';
+import { telaTransferencias } from './transferencias.js?v=6e19961';
+import { telaEntrada } from './entrada.js?v=6e19961';
+import { telaValidade } from './validade.js?v=6e19961';
+import { telaInicio } from './inicio.js?v=6e19961';
+import { telaEstoque } from './estoque.js?v=6e19961';
+import { telaClientes } from './clientes.js?v=6e19961';
+import { estado } from '../nucleo/estado.js?v=6e19961';
 
 export const TELAS = [telaInicio, telaFiscal, telaRecebimento, telaEntrada, telaTransferencias, telaValidade, telaEstoque, telaClientes, telaFinanceiro, telaCalendario, telaContasFixas, telaContabilidade, telaUsuarios, telaFiliais];
 
