@@ -528,3 +528,6 @@
 .vp-grupo-tit{flex:1 1 200px;min-width:0}
 .vp-lote{margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--terra)}
 .vp-lote button{height:34px}
+
+.cv-unidade{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cv-unidade button{min-height:42px;font-size:14px;padding:6px 8px;line-height:1.2}

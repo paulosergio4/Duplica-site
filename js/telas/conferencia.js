@@ -18,12 +18,12 @@
 //   - As fotos ficam 3 meses; depois o Fiscal/Admin apaga sozinho (ver
 //     limparFotosProduto) e fica só quem conferiu e quando.
 // =====================================================================
-import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=5e109d6';
-import { registrarAcoes, registrarCampo, registrarFormulario, avisar } from '../nucleo/eventos.js?v=5e109d6';
-import { desenhar } from '../nucleo/desenhar.js?v=5e109d6';
-import { esc, plural, dataHoraBR } from '../util/formato.js?v=5e109d6';
-import { abrirCamera, bip } from '../util/camera.js?v=5e109d6';
-import { lerData } from './validade.js?v=5e109d6';
+import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=029782b';
+import { registrarAcoes, registrarCampo, registrarFormulario, avisar } from '../nucleo/eventos.js?v=029782b';
+import { desenhar } from '../nucleo/desenhar.js?v=029782b';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=029782b';
+import { abrirCamera, bip } from '../util/camera.js?v=029782b';
+import { lerData } from './validade.js?v=029782b';
 
 const semZeros = (t) => String(t || '').replace(/\D/g, '').replace(/^0+/, '');
 const diasAte = (iso) => Math.round((new Date(iso + 'T12:00:00') - new Date(new Date().toLocaleDateString('sv-SE') + 'T12:00:00')) / 864e5);
@@ -170,7 +170,23 @@ async function pedirValidade(item, pendente, depois = null) {
 }
 
 /** "com 12 UN" quando a unidade da nota é caixa/fardo (não mostra a quantidade da nota) */
+/** Quantas unidades vêm em cada embalagem da nota (CX, FD...): pelo XML ou pelo "C/8" da descrição. 0 = não sabe. */
+function fatorEmbalagem(i) {
+  const u = (i.unidade || '').toUpperCase();
+  if (!u || ['UN', 'UND', 'KG', 'G', 'L', 'LT', 'ML', 'M'].includes(u)) return 0;
+  const q = Number(i.quantidade), qt = Number(i.quantidade_trib), ut = (i.unidade_trib || '').toUpperCase();
+  if (q > 0 && qt > 0 && ut && ut !== u) { const por = qt / q; if (Number.isInteger(por) && por > 1) return por; }
+  const d = String(i.descricao || '').toUpperCase();
+  const m = d.match(/\bC\s*\/\s*(\d{1,3})\b/) || d.match(/\b(?:CX|FD|FDO|PCT|PC|DP|DZ)\s*(?:C\/?)?\s*(\d{1,3})\s*(?:UN|UND)?\b/) || d.match(/\b(\d{1,3})\s*X\s*\d/);
+  const n = m ? Number(m[1]) : 0;
+  return n > 1 && n <= 500 ? n : 0;
+}
+/** contando em unidade? (a escolha fica para os próximos produtos) */
+const contaUn = (item) => Boolean(estado.confContaUn) && fatorEmbalagem(item) > 1;
+
 function embalagemTexto(i) {
+  const f = fatorEmbalagem(i);
+  if (f > 1 && !(Number(i.quantidade_trib) > 0 && (i.unidade_trib || '').toUpperCase() !== (i.unidade || '').toUpperCase())) return `Cada ${(i.unidade || '').toUpperCase()} tem ${numBR(f)} UN.`;
   const q = Number(i.quantidade), qt = Number(i.quantidade_trib);
   const u = (i.unidade || '').toUpperCase(), ut = (i.unidade_trib || '').toUpperCase();
   if (!(q > 0 && qt > 0) || !ut || (ut === u && qt === q)) return '';
@@ -190,7 +206,10 @@ export function modalValidadeHtml() {
       <button class="bg" type="button" data-acao="cv-igual" style="height:36px">Bateu com a nota</button></p>` : ''}
     ${m.recontar ? '<p class="cv-aviso" role="alert">A contagem não bateu com a nota. Conte de novo com calma e digite a quantidade. Esta é a última contagem.</p>' : ''}
     <form id="form-conf-validade" class="cv-form" novalidate>
-      <div class="field"><label for="cv-qtd">Quantidade contada (${esc((item.unidade || 'UN').toUpperCase())})</label>
+      ${fatorEmbalagem(item) > 1 ? `<div class="cv-unidade" role="group" aria-label="Contei em">
+        <button type="button" class="${contaUn(item) ? 'bg' : 'bp'}" data-acao="cv-conta-un" data-un="0" aria-pressed="${!contaUn(item)}">Contei em ${esc((item.unidade || '').toUpperCase())}</button>
+        <button type="button" class="${contaUn(item) ? 'bp' : 'bg'}" data-acao="cv-conta-un" data-un="1" aria-pressed="${contaUn(item)}">Contei em UN (${numBR(fatorEmbalagem(item))} por ${esc((item.unidade || '').toUpperCase())})</button></div>` : ''}
+      <div class="field"><label for="cv-qtd">Quantidade contada (${contaUn(item) ? 'UN' : esc((item.unidade || 'UN').toUpperCase())})</label>
         <input class="inp num tr-qtd" id="cv-qtd" inputmode="decimal" autocomplete="off" data-rascunho="1" value="${esc(estado.rascunho['cv-qtd'] ?? '')}"></div>
       ${m.semConhecido ? '' : `<div class="field"><label for="cv-data">Validade (dia/mês/ano)</label>
         <input class="inp num tr-qtd" id="cv-data" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aa" maxlength="10" data-rascunho="1" value="${esc(estado.rascunho['cv-data'] ?? '')}"></div>
@@ -229,7 +248,9 @@ async function salvarValidade(semValidade) {
   if (m.semConhecido) semValidade = true;
   // quantidade contada (obrigatória) e a recontagem única
   const qtxt = (document.getElementById('cv-qtd')?.value || '').trim();
-  const qtd = qtxt === '' ? NaN : Number(qtxt.replace(/\./g, '').replace(',', '.'));
+  const digitado = qtxt === '' ? NaN : Number(qtxt.replace(/\./g, '').replace(',', '.'));
+  // contou em unidade: converte para a unidade da nota (8 UN numa CX de 8 = 1 CX)
+  const qtd = contaUn(item) ? Math.round((digitado / fatorEmbalagem(item)) * 10000) / 10000 : digitado;
   if (!(qtd >= 0)) { m.erro = 'Digite a quantidade que você contou.'; m.aviso = ''; desenhar(); document.getElementById('cv-qtd')?.focus(); return; }
   if (!modoAberto() && !m.recontar && !m.jaContado && Math.abs(qtd - Number(item.quantidade)) > 0.0005) {
     m.recontar = true; m.erro = ''; m.aviso = '';
@@ -429,9 +450,14 @@ registrarAcoes({
   // janela Validade e lote
   'cv-sem-lote': (el) => { if (estado.modal) { estado.modal.semLote = el.checked; estado.modal.erro = ''; desenhar(); } },
   'cv-sem-validade': () => salvarValidade(true),
+  'cv-conta-un': (el) => {
+    const c = document.getElementById('cv-qtd'); if (c) estado.rascunho['cv-qtd'] = c.value;
+    estado.confContaUn = el.dataset.un === '1'; desenhar();
+    setTimeout(() => document.getElementById('cv-qtd')?.focus(), 30);
+  },
   'cv-igual': () => {
     const item = estado.conferindo?.itens?.find((x) => x.id === estado.modal?.itemId), c = document.getElementById('cv-qtd');
-    if (item && c) { c.value = numBR(item.quantidade); estado.rascunho['cv-qtd'] = c.value; (document.getElementById('cv-data') || c).focus(); }
+    if (item && c) { c.value = numBR(contaUn(item) ? Number(item.quantidade) * fatorEmbalagem(item) : item.quantidade); estado.rascunho['cv-qtd'] = c.value; (document.getElementById('cv-data') || c).focus(); }
   },
   'conf-modo': (el) => {
     try { localStorage.setItem('duplica-conf-modo', el.dataset.modo === 'cega' ? 'cega' : 'aberta'); } catch { /* sem storage: vale só agora */ }
