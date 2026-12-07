@@ -490,3 +490,16 @@
 .cl-botoes{display:flex;gap:10px;flex-wrap:wrap}
 .cl-botoes button{height:46px}
 .cl-mudar{margin-bottom:14px}
+
+.cl-resumo{padding:0;margin:0 0 14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.cl-barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.cl-barra .inp{flex:1 1 200px;min-width:0;height:44px}
+.cl-barra button{height:44px}
+.cl-nota{margin:0;font-size:13px;line-height:1.5;color:var(--terra)}
+.cl-link{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 16px;text-decoration:none}
+.cl-linha-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:14px 20px;border-bottom:1px solid var(--linha)}
+.cl-linha-form .cl-botoes{grid-column:1/-1}
+.cl-inativo{opacity:.6}
+.cl-perigo{border:1px solid color-mix(in srgb,var(--perigo,#b42318) 40%,transparent)}
+.cl-btn-perigo{color:var(--perigo,#b42318);border-color:currentColor}
+.u-acoes{flex-wrap:wrap}

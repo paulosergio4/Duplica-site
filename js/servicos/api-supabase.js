@@ -7,8 +7,8 @@
 // Usuários → função "usuarios" no servidor          (supabase/functions/usuarios)
 // =====================================================================
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { CONFIG } from '../config.js?v=934f8f4';
-import { normalizarLogin } from '../util/formato.js?v=934f8f4';
+import { CONFIG } from '../config.js?v=3bd2c79';
+import { normalizarLogin } from '../util/formato.js?v=3bd2c79';
 
 // login guardado só nesta aba (sessionStorage): fechou a aba ou o navegador, pede usuário e senha de novo
 let guarda;
@@ -433,6 +433,28 @@ export const apiSupabase = {
   },
   donoCriarEmpresa(dados) { return this.donoChamar('dono_criar_empresa', dados); },
   donoCriarGerencia(dados) { return this.donoChamar('dono_criar_gerencia', dados); },
+  donoSenhaPessoa(id, senha) { return this.donoChamar('dono_senha_pessoa', { id, senha }); },
+  donoApagarEmpresa(id, confirmar) { return this.donoChamar('dono_apagar_empresa', { id, confirmar }); },
+  async donoEmpresaDetalhe(id) { const { data, error } = await sb.rpc('dono_empresa_detalhe', { p_id: id }); falha(error); return data; },
+  async donoSalvarEmpresa(id, v) {
+    falha((await sb.rpc('dono_salvar_empresa', { p_id: id, p_nome: v.nome, p_cidade: v.cidade, p_contato_nome: v.contato_nome, p_contato_email: v.contato_email, p_contato_telefone: v.contato_telefone })).error);
+  },
+  async donoSalvarFilial(empresa, filial, nome, cnpj) { falha((await sb.rpc('dono_salvar_filial', { p_empresa: empresa, p_filial: filial || null, p_nome: nome, p_cnpj: cnpj })).error); },
+  async donoPessoaAtivo(id, ativo) { falha((await sb.rpc('dono_pessoa_ativo', { p_perfil: id, p_ativo: ativo })).error); },
+  async donoLicencas() { const { data, error } = await sb.rpc('dono_licencas'); falha(error); return data || []; },
+  async donoRevogarLicenca(id, motivo) { falha((await sb.rpc('dono_revogar_licenca', { p_id: id, p_motivo: motivo })).error); },
+  /** função licencas no servidor: emitir, renovar, baixar */
+  async licenca(acao, dados) {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) throw new Error('Sua sessão expirou. Saia e entre de novo.');
+    const { data, error } = await sb.functions.invoke('licencas', { body: { acao, ...dados }, headers: { Authorization: `Bearer ${session.access_token}` } });
+    if (error) {
+      let msg = error.message;
+      try { msg = (await error.context.json()).erro || msg; } catch { /* mantém a mensagem padrão */ }
+      throw new Error(msg);
+    }
+    return data;
+  },
 
   async atualizarPessoa(alvoId, { ativo = null, papel = null }) {
     falha((await sb.rpc('atualizar_pessoa', { alvo: alvoId, novo_ativo: ativo, novo_papel: papel })).error);

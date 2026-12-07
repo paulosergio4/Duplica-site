@@ -9,12 +9,12 @@
 // depois de cada balanço ou uma vez por semana.
 // Quem vê: CD (Recebimento), Fiscal e gerente.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=934f8f4';
-import { registrarAcoes, registrarCampo, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=934f8f4';
-import { desenhar } from '../nucleo/desenhar.js?v=934f8f4';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=934f8f4';
-import { esc, brl, plural, dataHoraBR } from '../util/formato.js?v=934f8f4';
-import { diagnosticoHtml, limparDiagnostico } from './estoque-diagnostico.js?v=934f8f4';
+import { estado } from '../nucleo/estado.js?v=3bd2c79';
+import { registrarAcoes, registrarCampo, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=3bd2c79';
+import { desenhar } from '../nucleo/desenhar.js?v=3bd2c79';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=3bd2c79';
+import { esc, brl, plural, dataHoraBR } from '../util/formato.js?v=3bd2c79';
+import { diagnosticoHtml, limparDiagnostico } from './estoque-diagnostico.js?v=3bd2c79';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const numeroLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;
