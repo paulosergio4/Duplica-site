@@ -11,12 +11,12 @@
 //   produtos (CSV do Avanço, subido aqui pelo Fiscal toda semana).
 // Quem vê: Recebimento, Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=23496e3';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=23496e3';
-import { desenhar } from '../nucleo/desenhar.js?v=23496e3';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=23496e3';
-import { esc, plural, dataHoraBR } from '../util/formato.js?v=23496e3';
-import { abrirCamera, bip } from '../util/camera.js?v=23496e3';
+import { estado, filialDe } from '../nucleo/estado.js?v=fd25c26';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=fd25c26';
+import { desenhar } from '../nucleo/desenhar.js?v=fd25c26';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=fd25c26';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=fd25c26';
+import { abrirCamera, bip } from '../util/camera.js?v=fd25c26';
 
 /** Loja de onde saem as transferências (o CD): escolhida em Empresa e filiais; sem escolha, a de menor número */
 const origemLoja = () => Number(estado.empresa?.loja_cd) || Math.min(...estado.filiais.map(numeroLoja).filter(Boolean), 99);
@@ -349,13 +349,20 @@ function setorSugerido(t) {
   if (sc / d.length >= 0.6) return 'Sacolão';
   return 'Vários';
 }
+// onde imprimir: folha A4 (impressora comum) ou rolo de etiqueta (Zebra), com o tamanho do rolo em mm
+function prefEtq() {
+  try { const v = JSON.parse(localStorage.getItem('duplica-etq') || 'null'); if (v && v.modo) return v; } catch { /* sem storage */ }
+  return estado.prefEtq || { modo: 'a4', larg: 100, alt: 50, copias: 2 };
+}
+function salvarPrefEtq(v) { estado.prefEtq = v; try { localStorage.setItem('duplica-etq', JSON.stringify(v)); } catch { /* sem storage */ } }
+
 function abrirEtiquetas(ids) {
   const lista = (estado.transf || []).filter((t) => ids.includes(t.id));
   if (!lista.length) return;
   estado.modal = { tipo: 'tr-etq', ids: lista.map((t) => t.id), setores: Object.fromEntries(lista.map((t) => [t.id, setorSugerido(t)])) };
   desenhar();
 }
-function htmlEtiquetas(lista, setores, conferente, porFolha) {
+function htmlEtiquetas(lista, setores, conferente, porFolha, rolo) {
   const origem = nomeCurto(estado.filiais.find((f) => numeroLoja(f) === origemLoja()) || { nome: `Loja ${origemLoja()}` });
   const folhas = lista.map((t) => {
     const d = new Date(t.gerado_em || t.enviado_em || t.criado_em);
@@ -369,8 +376,29 @@ function htmlEtiquetas(lista, setores, conferente, porFolha) {
         <div class="etq-linha"><span>Conferente: <b>${esc(conferente || t.criado_por || '')}</b></span></div>
         <div class="etq-linha"><span>${d.toLocaleDateString('pt-BR')} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span></div>
       </div>`;
-    return `<div class="etq-folha">${um.repeat(porFolha)}</div>`;
+    return rolo ? um.repeat(rolo.copias) : `<div class="etq-folha">${um.repeat(porFolha)}</div>`;
   }).join('');
+  if (rolo) {
+    // uma etiqueta por página, do tamanho do rolo; as letras acompanham a altura da etiqueta
+    const W = rolo.larg, H = rolo.alt, pq = H < 38;
+    return `<style>
+    @page{size:${W}mm ${H}mm;margin:0}
+    #area-impressao{display:none}
+    @media print{
+      html,body{margin:0!important;padding:0!important;background:#fff!important}
+      body>*:not(#area-impressao){display:none!important}
+      #area-impressao{display:block!important;color:#000;font-family:Arial,Helvetica,sans-serif}
+      .etq{box-sizing:border-box;width:${W}mm;height:${H}mm;padding:${(H * 0.05).toFixed(1)}mm ${(W * 0.04).toFixed(1)}mm;display:flex;flex-direction:column;justify-content:space-between;
+        overflow:hidden;page-break-after:always;break-after:page}
+      .etq:last-child{page-break-after:auto;break-after:auto}
+      .etq-tit{font-size:${(H * 0.075).toFixed(1)}mm;font-weight:700;letter-spacing:.4px}
+      .etq-de{font-size:${(H * 0.075).toFixed(1)}mm}
+      .etq-para{font-size:${Math.min(H * 0.22, W * 0.12).toFixed(1)}mm;font-weight:800;line-height:1}
+      .etq-nome{font-size:${(H * 0.07).toFixed(1)}mm}
+      .etq-linha{font-size:${(H * 0.08).toFixed(1)}mm;display:flex;justify-content:space-between;gap:2mm;white-space:nowrap;overflow:hidden}
+      ${pq ? '.etq-tit,.etq-nome,.etq-de{display:none}' : ''}
+    }</style>${folhas}`;
+  }
   return `<style>
     @page{size:A4;margin:8mm}
     #area-impressao{display:none}
@@ -387,10 +415,10 @@ function htmlEtiquetas(lista, setores, conferente, porFolha) {
       .etq-linha{font-size:12pt;display:flex;justify-content:space-between;gap:4mm}
     }</style>${folhas}`;
 }
-function imprimirEtiquetas(lista, setores, conferente, porFolha) {
+function imprimirEtiquetas(lista, setores, conferente, porFolha, rolo) {
   let area = document.getElementById('area-impressao');
   if (!area) { area = document.createElement('div'); area.id = 'area-impressao'; document.body.appendChild(area); }
-  area.innerHTML = htmlEtiquetas(lista, setores, conferente, porFolha);
+  area.innerHTML = htmlEtiquetas(lista, setores, conferente, porFolha, rolo);
   setTimeout(() => window.print(), 50);
 }
 
@@ -416,6 +444,11 @@ registrarAcoes({
   'tr-baixar-id': (el) => baixar([Number(el.dataset.id)]),
   'tr-wpp-uma': () => abrirMensagem([estado.trAberta]),
   'tr-etq-uma': () => abrirEtiquetas([estado.trAberta]),
+  'tr-etq-modo': (el) => {
+    // guarda o setor escolhido antes de redesenhar
+    const m = estado.modal; if (m?.tipo === 'tr-etq') for (const id of m.ids) { const v = document.getElementById(`tr-etq-setor-${id}`)?.value; if (v) m.setores[id] = v; }
+    salvarPrefEtq({ ...prefEtq(), modo: el.value }); desenhar();
+  },
   'tr-etq-da-msg': () => abrirEtiquetas(estado.modal?.ids || []),
   'tr-copiar-wpp': () => {
     const t = estado.modal?.texto || '';
@@ -495,8 +528,18 @@ registrarFormulario('form-tr-etq', () => {
   const lista = (estado.transf || []).filter((t) => m.ids.includes(t.id));
   const setores = Object.fromEntries(lista.map((t) => [t.id, document.getElementById(`tr-etq-setor-${t.id}`)?.value || m.setores[t.id]]));
   const conf = document.getElementById('tr-etq-conf').value.trim();
-  const porFolha = Number(document.getElementById('tr-etq-qtd').value) || 8;
-  imprimirEtiquetas(lista, setores, conf, porFolha);
+  const modo = document.querySelector('input[name="tr-etq-modo"]:checked')?.value || 'a4';
+  const pf = prefEtq();
+  if (modo === 'rolo') {
+    const num = (id, def, min, max) => { const v = Number(String(document.getElementById(id)?.value || '').replace(',', '.')); return v >= min && v <= max ? v : def; };
+    const rolo = { larg: num('tr-etq-larg', 100, 20, 110), alt: num('tr-etq-alt', 50, 15, 200), copias: Math.round(num('tr-etq-copias', 2, 1, 50)) };
+    salvarPrefEtq({ ...pf, modo, ...rolo });
+    imprimirEtiquetas(lista, setores, conf, 0, rolo);
+  } else {
+    const porFolha = Number(document.getElementById('tr-etq-qtd').value) || 8;
+    salvarPrefEtq({ ...pf, modo: 'a4' });
+    imprimirEtiquetas(lista, setores, conf, porFolha);
+  }
 });
 
 registrarFormulario('form-tr-nota', () => executar(async () => {
@@ -578,14 +621,23 @@ export function modalTransferencia() {
         <button class="bg" type="button" data-acao="tr-fechar-modal" style="height:46px">Fechar</button></div>`);
   if (m.tipo === 'tr-etq') {
     const lista = (estado.transf || []).filter((t) => m.ids.includes(t.id));
-    const conf = lista[0]?.criado_por || estado.perfil?.nome || '';
+    const conf = document.getElementById('tr-etq-conf')?.value ?? (lista[0]?.criado_por || estado.perfil?.nome || '');
+    const pf = prefEtq();
     const linhas = lista.map((t) => `<div class="field"><label for="tr-etq-setor-${t.id}">Setor · ${esc(filialDe(t.destino_id)?.nome || 'Loja')}${t.nota_numero ? ` · NF ${esc(t.nota_numero)}` : ''}</label>
         <select class="inp" id="tr-etq-setor-${t.id}" data-tr-setor="${t.id}">${SETORES.map((s) => `<option${m.setores[t.id] === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>`).join('');
     return caixa(`<form id="form-tr-etq" novalidate class="tr-passo" style="padding:0"><h2>Etiquetas da transferência</h2>
-      <p style="margin:0;font-size:14px;color:var(--terra)">Folha A4 com as etiquetas de ${lista.length === 1 ? 'uma transferência' : `${lista.length} transferências (uma folha cada)`}: de qual loja para qual loja, NF, setor, conferente, data e hora.</p>
+      <p style="margin:0;font-size:14px;color:var(--terra)">De qual loja para qual loja, NF, setor, conferente, data e hora${lista.length > 1 ? `, para ${lista.length} transferências` : ''}.</p>
       ${linhas}
       <div class="field"><label for="tr-etq-conf">Conferente</label><input class="inp" id="tr-etq-conf" value="${esc(conf)}"></div>
-      <div class="field"><label for="tr-etq-qtd">Etiquetas por folha</label><select class="inp" id="tr-etq-qtd">${[1, 2, 4, 6, 8].map((n) => `<option${n === 8 ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+      <fieldset class="etq-modo"><legend>Onde imprimir</legend>
+        <label><input type="radio" name="tr-etq-modo" value="rolo"${pf.modo === 'rolo' ? ' checked' : ''} data-acao="tr-etq-modo"> Impressora de etiqueta (Zebra)</label>
+        <label><input type="radio" name="tr-etq-modo" value="a4"${pf.modo !== 'rolo' ? ' checked' : ''} data-acao="tr-etq-modo"> Folha A4</label></fieldset>
+      ${pf.modo === 'rolo' ? `<div class="etq-medidas">
+          <div class="field"><label for="tr-etq-larg">Largura (mm)</label><input class="inp num" id="tr-etq-larg" inputmode="decimal" value="${pf.larg}"></div>
+          <div class="field"><label for="tr-etq-alt">Altura (mm)</label><input class="inp num" id="tr-etq-alt" inputmode="decimal" value="${pf.alt}"></div>
+          <div class="field"><label for="tr-etq-copias">Quantas</label><input class="inp num" id="tr-etq-copias" inputmode="numeric" value="${pf.copias}"></div></div>
+        <p style="margin:0;font-size:13px;color:var(--terra)">Na janela de impressão, escolha <b>ZDesigner</b> e margens <b>Nenhuma</b>. A medida fica guardada neste computador.</p>`
+      : `<div class="field"><label for="tr-etq-qtd">Etiquetas por folha</label><select class="inp" id="tr-etq-qtd">${[1, 2, 4, 6, 8].map((n) => `<option${n === 8 ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`}
       <div class="tr-linha-botoes"><button class="bp" type="submit">Imprimir</button><button class="bg" type="button" data-acao="tr-fechar-modal" style="height:46px">Voltar</button></div></form>`);
   }
   if (m.tipo === 'tr-nota') return caixa(`<form id="form-tr-nota" novalidate class="tr-passo" style="padding:0"><h2>Nota feita</h2>

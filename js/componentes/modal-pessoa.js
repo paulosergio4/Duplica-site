@@ -9,20 +9,20 @@
 //   data-acao="avancar"       data-id="<boleto>"
 //   data-acao="avancar-lote"  data-nota="<nota>" data-etapa="esperado|chegou|enviado"
 // =====================================================================
-import { estado, boletoDe, notaDe, filialDe, pessoasAtivas } from '../nucleo/estado.js?v=23496e3';
-import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=23496e3';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=23496e3';
-import { docNota } from './comuns.js?v=23496e3';
-import { esc, brl, dataBR } from '../util/formato.js?v=23496e3';
-import { podeFiscal } from '../nucleo/regras.js?v=23496e3';
-import { modalAvulsoHtml, modalParcelasHtml } from './modal-avulso.js?v=23496e3';
-import { modalEditarPessoaHtml, modalMensagemAcessoHtml } from '../telas/usuarios.js?v=23496e3';
-import { modalFotosBoletoHtml, modalVerNotaHtml } from '../telas/recebimento.js?v=23496e3';
-import { modalTransferencia } from '../telas/transferencias.js?v=23496e3';
-import { modalQualProdutoHtml, modalValidadeHtml, modalExtraHtml } from '../telas/conferencia.js?v=23496e3';
-import { modalAssociarHtml } from './ler-boleto.js?v=23496e3';
-import { modalPagarHtml } from '../telas/financeiro.js?v=23496e3';
-import { modalRelatorioHtml } from './relatorio.js?v=23496e3';
+import { estado, boletoDe, notaDe, filialDe, pessoasAtivas } from '../nucleo/estado.js?v=fd25c26';
+import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=fd25c26';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=fd25c26';
+import { docNota } from './comuns.js?v=fd25c26';
+import { esc, brl, dataBR } from '../util/formato.js?v=fd25c26';
+import { podeFiscal } from '../nucleo/regras.js?v=fd25c26';
+import { modalAvulsoHtml, modalParcelasHtml } from './modal-avulso.js?v=fd25c26';
+import { modalEditarPessoaHtml, modalMensagemAcessoHtml } from '../telas/usuarios.js?v=fd25c26';
+import { modalFotosBoletoHtml, modalVerNotaHtml } from '../telas/recebimento.js?v=fd25c26';
+import { modalTransferencia } from '../telas/transferencias.js?v=fd25c26';
+import { modalQualProdutoHtml, modalValidadeHtml, modalExtraHtml } from '../telas/conferencia.js?v=fd25c26';
+import { modalAssociarHtml } from './ler-boleto.js?v=fd25c26';
+import { modalPagarHtml } from '../telas/financeiro.js?v=fd25c26';
+import { modalRelatorioHtml } from './relatorio.js?v=fd25c26';
 
 const ROTULO = { esperado: 'Chegou', chegou: 'Enviado ao financeiro', enviado: 'Visto do financeiro' };
 
