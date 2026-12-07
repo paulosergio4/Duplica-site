@@ -7,7 +7,7 @@
 // Se faltar a chave, a licença vencer ou o aparelho não aguentar
 // (sem WebGL etc.), quem chama cai no leitor próprio (util/camera.js).
 // =====================================================================
-import { CONFIG } from '../config.js?v=fd25c26';
+import { CONFIG } from '../config.js?v=8ba84f3';
 
 const VERSAO = '8.7.0';
 const LIB = `https://cdn.jsdelivr.net/npm/@scandit/web-datacapture-barcode@${VERSAO}/sdc-lib/`;

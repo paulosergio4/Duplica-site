@@ -9,11 +9,11 @@
 //   4. Parado há 60 dias (dinheiro parado ou estoque fantasma)
 // Cada vez que abre, guarda os números do dia para ver a evolução.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=fd25c26';
-import { registrarAcoes, registrarCampo, avisar } from '../nucleo/eventos.js?v=fd25c26';
-import { desenhar } from '../nucleo/desenhar.js?v=fd25c26';
-import { vazio } from '../componentes/comuns.js?v=fd25c26';
-import { esc, brl } from '../util/formato.js?v=fd25c26';
+import { estado } from '../nucleo/estado.js?v=8ba84f3';
+import { registrarAcoes, registrarCampo, avisar } from '../nucleo/eventos.js?v=8ba84f3';
+import { desenhar } from '../nucleo/desenhar.js?v=8ba84f3';
+import { vazio } from '../componentes/comuns.js?v=8ba84f3';
+import { esc, brl } from '../util/formato.js?v=8ba84f3';
 
 const qtd = (q) => Number(q).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 const int = (n) => Number(n || 0).toLocaleString('pt-BR');

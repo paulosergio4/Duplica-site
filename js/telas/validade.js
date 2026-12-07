@@ -8,12 +8,12 @@
 //     O Fiscal baixa a planilha para lançar a baixa no Avanço e marca "Baixa lançada".
 // Quem vê: Recebimento, Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=fd25c26';
-import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=fd25c26';
-import { desenhar } from '../nucleo/desenhar.js?v=fd25c26';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=fd25c26';
-import { esc, brl, plural, dataBR, dataHoraBR, hojeISO } from '../util/formato.js?v=fd25c26';
-import { abrirCamera, bip } from '../util/camera.js?v=fd25c26';
+import { estado, filialDe } from '../nucleo/estado.js?v=8ba84f3';
+import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=8ba84f3';
+import { desenhar } from '../nucleo/desenhar.js?v=8ba84f3';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=8ba84f3';
+import { esc, brl, plural, dataBR, dataHoraBR, hojeISO } from '../util/formato.js?v=8ba84f3';
+import { abrirCamera, bip } from '../util/camera.js?v=8ba84f3';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const numeroLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;
@@ -23,7 +23,7 @@ const numero = (t) => Number(String(t || '').trim().replace(/\./g, '').replace('
 const diasPara = (iso) => Math.round((new Date(iso + 'T12:00:00') - new Date(hojeISO() + 'T12:00:00')) / 864e5);
 
 export const MOTIVOS = {
-  vencido: 'Vencido', avaria: 'Avaria / quebra', deterioracao: 'Estragou', consumo: 'Consumo interno',
+  vencido: 'Vencido', avaria: 'Avaria / quebra', deterioracao: 'Estragou', consumo: 'Consumo interno', lanchonete: 'Lanchonete',
   producao: 'Padaria / produção', troca: 'Troca com fornecedor', furto: 'Furto',
 };
 
@@ -95,8 +95,8 @@ function registrar(tipo) {
       <div class="tr-passo">
         <button class="bp tr-camera" type="button" data-acao="vp-camera">Bipar com a câmera</button>
         ${tipo === 'perda' ? `<button class="bg tr-camera" type="button" data-acao="vp-etiquetas">Bipar várias etiquetas da balança</button>
-        <p class="vp-nota">Verduras e frutas: bipe uma etiqueta atrás da outra. O app acha o produto e o peso pela etiqueta e registra como <b>${MOTIVOS[estado.vpMotivoEtq || 'deterioracao']}</b>${''}.
-          <span class="vp-motivos-mini">${['deterioracao', 'vencido', 'avaria'].map((m) => `<button type="button" class="vp-motivo" data-acao="vp-motivo-etq" data-id="${m}" aria-pressed="${(estado.vpMotivoEtq || 'deterioracao') === m}">${MOTIVOS[m]}</button>`).join('')}</span></p>` : ''}
+        <p class="vp-nota">Açougue, verduras e frutas: bipe uma etiqueta atrás da outra. O app acha o produto e o peso pela etiqueta e registra como <b>${MOTIVOS[estado.vpMotivoEtq || 'deterioracao']}</b>${''}.
+          <span class="vp-motivos-mini">${['deterioracao', 'vencido', 'avaria', 'lanchonete'].map((m) => `<button type="button" class="vp-motivo" data-acao="vp-motivo-etq" data-id="${m}" aria-pressed="${(estado.vpMotivoEtq || 'deterioracao') === m}">${MOTIVOS[m]}</button>`).join('')}</span></p>` : ''}
         <form id="form-vp-codigo" novalidate class="tr-codigo">
           <label for="vp-cod" class="sr">Código de barras ou código interno</label>
           <input class="inp num" id="vp-cod" inputmode="numeric" autocomplete="off" placeholder="ou digite / use o leitor e Enter">

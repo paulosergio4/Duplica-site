@@ -4,11 +4,11 @@
 // e um resumo de ontem. É a primeira tela no celular.
 // Quem vê: quem vê o Recebimento, as Transferências ou Validade e perdas.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=fd25c26';
-import { registrarAcoes, avisar } from '../nucleo/eventos.js?v=fd25c26';
-import { desenhar } from '../nucleo/desenhar.js?v=fd25c26';
-import { toastHtml } from '../componentes/comuns.js?v=fd25c26';
-import { esc, brl, hojeExtenso, hojeISO } from '../util/formato.js?v=fd25c26';
+import { estado } from '../nucleo/estado.js?v=8ba84f3';
+import { registrarAcoes, avisar } from '../nucleo/eventos.js?v=8ba84f3';
+import { desenhar } from '../nucleo/desenhar.js?v=8ba84f3';
+import { toastHtml } from '../componentes/comuns.js?v=8ba84f3';
+import { esc, brl, hojeExtenso, hojeISO } from '../util/formato.js?v=8ba84f3';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const podeCD = (p) => ehFiscal(p) || p.setor === 'Recebimento';
