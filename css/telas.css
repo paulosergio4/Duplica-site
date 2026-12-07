@@ -523,3 +523,8 @@
 .vp-grupo-botoes button{height:40px}
 .vp-juntar{align-items:center}
 .vp-juntar b{font-size:14px}
+
+.vp-grupo-cab .tr-check{flex:none}
+.vp-grupo-tit{flex:1 1 200px;min-width:0}
+.vp-lote{margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--terra)}
+.vp-lote button{height:34px}

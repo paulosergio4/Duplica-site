@@ -11,12 +11,12 @@
 //   produtos (CSV do Avanço, subido aqui pelo Fiscal toda semana).
 // Quem vê: Recebimento, Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=6e19961';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=6e19961';
-import { desenhar } from '../nucleo/desenhar.js?v=6e19961';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=6e19961';
-import { esc, plural, dataHoraBR } from '../util/formato.js?v=6e19961';
-import { abrirCamera, bip } from '../util/camera.js?v=6e19961';
+import { estado, filialDe } from '../nucleo/estado.js?v=5e109d6';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=5e109d6';
+import { desenhar } from '../nucleo/desenhar.js?v=5e109d6';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=5e109d6';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=5e109d6';
+import { abrirCamera, bip } from '../util/camera.js?v=5e109d6';
 
 /** Loja de onde saem as transferências (o CD): escolhida em Empresa e filiais; sem escolha, a de menor número */
 const origemLoja = () => Number(estado.empresa?.loja_cd) || Math.min(...estado.filiais.map(numeroLoja).filter(Boolean), 99);

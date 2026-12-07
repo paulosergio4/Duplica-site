@@ -6,12 +6,12 @@
 // Ninguém é apagado: quem sai é DESATIVADO (o nome fica no histórico).
 // "Editar" abre uma janela para mudar nome, usuário, setor ou dar senha nova.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=6e19961';
-import { ehGerente, podeAlterarPessoa, NOME_PAPEL } from '../nucleo/regras.js?v=6e19961';
-import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=6e19961';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=6e19961';
-import { cabecalho, toastHtml } from '../componentes/comuns.js?v=6e19961';
-import { esc, normalizarLogin } from '../util/formato.js?v=6e19961';
+import { estado } from '../nucleo/estado.js?v=5e109d6';
+import { ehGerente, podeAlterarPessoa, NOME_PAPEL } from '../nucleo/regras.js?v=5e109d6';
+import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=5e109d6';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=5e109d6';
+import { cabecalho, toastHtml } from '../componentes/comuns.js?v=5e109d6';
+import { esc, normalizarLogin } from '../util/formato.js?v=5e109d6';
 
 const SETORES = [['Fiscal', 'marca chegou e envia'], ['Financeiro', 'dá o visto'], ['Contabilidade', 'etapa própria'], ['Recebimento', 'CD: recebe, confere, transfere e cuida do estoque']];
 

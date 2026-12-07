@@ -8,12 +8,12 @@
 //     O Fiscal baixa a planilha para lançar a baixa no Avanço e marca "Baixa lançada".
 // Quem vê: Recebimento, Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=6e19961';
-import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=6e19961';
-import { desenhar } from '../nucleo/desenhar.js?v=6e19961';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=6e19961';
-import { esc, brl, plural, dataBR, dataHoraBR, hojeISO } from '../util/formato.js?v=6e19961';
-import { abrirCamera, bip } from '../util/camera.js?v=6e19961';
+import { estado, filialDe } from '../nucleo/estado.js?v=5e109d6';
+import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=5e109d6';
+import { desenhar } from '../nucleo/desenhar.js?v=5e109d6';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=5e109d6';
+import { esc, brl, plural, dataBR, dataHoraBR, hojeISO } from '../util/formato.js?v=5e109d6';
+import { abrirCamera, bip } from '../util/camera.js?v=5e109d6';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const numeroLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;
@@ -30,6 +30,30 @@ export const MOTIVOS = {
 function lojaAtual() {
   if (!estado.vpLoja || !filialDe(estado.vpLoja)) estado.vpLoja = (lojas().find((f) => numeroLoja(f) === 3) || lojas()[0])?.id || null;
   return estado.vpLoja;
+}
+
+// ------------------------------ listas (lotes) de perdas ------------------------------
+// Cada vez que alguém registra perdas, os registros vão para a mesma lista; cada lista
+// vira uma nota de baixa. Lista nova: ao trocar de loja ou de motivo, depois de 30 min
+// sem registrar ou em "Nova lista". Fica guardada no aparelho.
+const LOTE_MIN = 30;
+function loteAtual(motivo) {
+  let l = estado.vpLote;
+  if (!l) { try { l = JSON.parse(localStorage.getItem('duplica-perda-lote') || 'null'); } catch { l = null; } }
+  const velho = !l || l.loja !== lojaAtual() || l.motivo !== motivo || Date.now() - l.ultimo > LOTE_MIN * 60e3;
+  if (velho) l = { id: `L${Date.now().toString(36).toUpperCase()}`, loja: lojaAtual(), motivo, inicio: Date.now(), n: 0 };
+  l.ultimo = Date.now(); l.n += 1;
+  estado.vpLote = l;
+  try { localStorage.setItem('duplica-perda-lote', JSON.stringify(l)); } catch { /* sem storage: vale enquanto a tela estiver aberta */ }
+  return l.id;
+}
+async function guardarNoLote(r, motivo) {
+  if (!r?.id) return;
+  try { await estado.api.perdaLote(r.id, loteAtual(motivo)); } catch (e) { console.warn('Lista da perda:', e.message); }
+}
+function novaLista() {
+  estado.vpLote = null;
+  try { localStorage.removeItem('duplica-perda-lote'); } catch { /* sem storage */ }
 }
 
 async function carregar() {
@@ -97,6 +121,7 @@ function registrar(tipo) {
         ${tipo === 'perda' ? `<button class="bg tr-camera" type="button" data-acao="vp-etiquetas">Bipar várias etiquetas da balança</button>
         <p class="vp-nota">Açougue, verduras e frutas: bipe uma etiqueta atrás da outra. O app acha o produto e o peso pela etiqueta e registra como <b>${MOTIVOS[estado.vpMotivoEtq || 'deterioracao']}</b>${''}.
           <span class="vp-motivos-mini">${['deterioracao', 'vencido', 'avaria', 'lanchonete'].map((m) => `<button type="button" class="vp-motivo" data-acao="vp-motivo-etq" data-id="${m}" aria-pressed="${(estado.vpMotivoEtq || 'deterioracao') === m}">${MOTIVOS[m]}</button>`).join('')}</span></p>` : ''}
+        ${tipo === 'perda' ? loteAtualHtml() : ''}
         <form id="form-vp-codigo" novalidate class="tr-codigo">
           <label for="vp-cod" class="sr">Código de barras ou código interno</label>
           <input class="inp num" id="vp-cod" inputmode="numeric" autocomplete="off" placeholder="ou digite / use o leitor e Enter">
@@ -185,38 +210,76 @@ function perdas() {
       ${filtraMotivo(todas.slice(0, 40)).map(linha).join('') || vazio(mv ? `Nenhuma perda de ${MOTIVOS[mv]} aqui.` : 'Nenhuma perda nesta loja.')}</section>`}`;
 }
 
+function loteAtualHtml() {
+  const l = estado.vpLote;
+  const ativo = l && l.loja === lojaAtual() && Date.now() - l.ultimo <= LOTE_MIN * 60e3;
+  const doLote = ativo ? (estado.vpPerdas || []).filter((r) => r.lote === l.id).length : 0;
+  return `<p class="vp-lote"><span>${ativo && doLote ? `Lista atual: <b>${MOTIVOS[l.motivo] || ''}</b>, ${plural(doLote, 'produto registrado', 'produtos registrados')}. Cada lista vira uma nota de baixa.`
+      : 'Os produtos que você registrar agora ficam numa lista nova (uma nota de baixa).'}</span>
+    ${ativo && doLote ? '<button class="bg" type="button" data-acao="vp-nova-lista">Nova lista</button>' : ''}</p>`;
+}
+
 /**
- * Perdas para lançar baixa, uma lista por categoria: cada categoria vira uma nota
- * de baixa diferente no Avanço. "Juntar todas" faz uma planilha só, para uma nota única.
+ * Perdas para lançar baixa: uma lista para cada vez que alguém registrou perdas
+ * (cada lista = uma nota de baixa no Avanço). "Juntar" faz uma planilha e uma
+ * nota só com as listas marcadas (ou com todas).
  */
+function listasPendentes(pendentes) {
+  const g = new Map();
+  for (const r of pendentes) {
+    // registros antigos, de antes das listas: um grupo por motivo e dia
+    const k = r.lote || `D${String(r.criado_em).slice(0, 10)}-${r.motivo}`;
+    if (!g.has(k)) g.set(k, []);
+    g.get(k).push(r);
+  }
+  return [...g.entries()].map(([id, l]) => ({ id, l: l.sort((a, b) => (a.criado_em < b.criado_em ? -1 : 1)) }))
+    .sort((a, b) => (a.l[0].criado_em < b.l[0].criado_em ? -1 : 1));
+}
+
 function baixasHtml(pendentes, nomeLoja, linha, mv) {
   const valor = (r) => (r.custo_unit ? Number(r.custo_unit) * Number(r.quantidade) : 0);
-  const dia = (r) => String(r.criado_em).slice(0, 10);
-  const periodo = (l) => { const ds = l.map(dia).sort(); const a = ds[0], b = ds[ds.length - 1]; return a === b ? dataBR(a) : `${dataBR(a)} a ${dataBR(b)}`; };
-  const grupos = Object.keys(MOTIVOS).map((m) => [m, pendentes.filter((r) => r.motivo === m)]).filter(([, l]) => l.length);
+  const listas = listasPendentes(pendentes);
   const aberto = estado.vpGrupoAberto || {};
-  const bloco = ([m, l]) => {
+  const marcadas = (estado.vpListasSel || []).filter((id) => listas.some((x) => x.id === id));
+  const bloco = ({ id, l }, n) => {
+    const motivos = [...new Set(l.map((r) => MOTIVOS[r.motivo]))].join(' + ');
     const produtos = new Set(l.map((r) => r.item || r.codigo)).size;
     const tot = l.reduce((s, r) => s + valor(r), 0);
+    const pessoas = [...new Set(l.map((r) => r.criado_por).filter(Boolean))].join(', ');
+    const quando = dataHoraBR(l[0].criado_em);
     return `<div class="vp-grupo">
-      <div class="vp-grupo-cab"><div><b>${MOTIVOS[m]}</b><small class="num">${plural(produtos, 'produto', 'produtos')} · ${plural(l.length, 'registro', 'registros')}${tot ? ` · ${brl(tot)}` : ''} · ${periodo(l)}</small></div>
-        <div class="vp-grupo-botoes"><button class="bp" type="button" data-acao="vp-baixar-motivo" data-id="${m}">Baixar planilha</button>
-          <button class="bg" type="button" data-acao="vp-baixada-motivo" data-id="${m}">Baixa lançada</button>
-          <button class="bg" type="button" data-acao="vp-grupo-abrir" data-id="${m}" aria-expanded="${Boolean(aberto[m])}">${aberto[m] ? 'Esconder' : 'Ver produtos'}</button></div></div>
-      ${aberto[m] ? l.map(linha).join('') : ''}</div>`;
+      <div class="vp-grupo-cab">
+        ${listas.length > 1 ? `<input type="checkbox" class="tr-check" data-acao="vp-lista-sel" data-id="${esc(id)}" aria-label="Marcar a lista ${n} para juntar"${marcadas.includes(id) ? ' checked' : ''}>` : ''}
+        <div class="vp-grupo-tit"><b>Lista ${n} · ${motivos}</b><small class="num">${quando}${pessoas ? ` · ${esc(pessoas)}` : ''} · ${plural(produtos, 'produto', 'produtos')}${tot ? ` · ${brl(tot)}` : ''}</small></div>
+        <div class="vp-grupo-botoes"><button class="bp" type="button" data-acao="vp-baixar-lista" data-id="${esc(id)}">Baixar planilha</button>
+          <button class="bg" type="button" data-acao="vp-baixada-lista" data-id="${esc(id)}">Baixa lançada</button>
+          <button class="bg" type="button" data-acao="vp-grupo-abrir" data-id="${esc(id)}" aria-expanded="${Boolean(aberto[id])}">${aberto[id] ? 'Esconder' : 'Ver produtos'}</button></div></div>
+      ${aberto[id] ? l.map(linha).join('') : ''}</div>`;
   };
-  const varias = grupos.length > 1;
-  return `<section class="secao"><div class="secao-h"><div><h2>${nomeLoja}: ${plural(pendentes.length, 'perda para lançar baixa', 'perdas para lançar baixa')}</h2>
-      <small style="color:var(--terra)">Cada categoria é uma nota de baixa no Avanço: baixe a planilha dela, lance e marque "Baixa lançada".${varias ? ' Para uma nota só, use "Juntar todas".' : ''}</small></div></div>
+  const varias = listas.length > 1;
+  const alvo = marcadas.length ? marcadas.length : listas.length;
+  return `<section class="secao"><div class="secao-h"><div><h2>${nomeLoja}: ${plural(listas.length, 'lista para lançar baixa', 'listas para lançar baixa')}</h2>
+      <small style="color:var(--terra)">Cada lista é uma nota de baixa no Avanço: baixe a planilha dela, lance e marque "Baixa lançada".${varias ? ' Para uma nota só, marque as listas (ou nenhuma, para todas) e use "Juntar".' : ''}</small></div></div>
     ${mv ? `<p class="vp-filtro">Mostrando só <b>${MOTIVOS[mv]}</b>. <button class="bg" type="button" data-acao="vp-motivo-ver" data-id="${mv}">Mostrar todas</button></p>` : ''}
-    ${varias ? `<div class="tr-acoes vp-juntar"><b>Juntar todas (${plural(pendentes.length, 'registro', 'registros')}):</b>
-      <button class="bg" type="button" data-acao="vp-baixar-motivo" data-id="">Baixar planilha única</button>
-      <button class="bg" type="button" data-acao="vp-baixada-motivo" data-id="">Baixa lançada em todas</button></div>` : ''}
-    ${grupos.map(bloco).join('') || vazio(mv ? `Nenhuma perda de ${MOTIVOS[mv]} para lançar.` : 'Nenhuma perda para lançar baixa nesta loja.')}</section>`;
+    ${varias ? `<div class="tr-acoes vp-juntar"><b>Juntar ${marcadas.length ? `as ${alvo} listas marcadas` : `todas as ${alvo} listas`} numa nota só:</b>
+      <button class="bg" type="button" data-acao="vp-baixar-lista" data-id="">Baixar planilha única</button>
+      <button class="bg" type="button" data-acao="vp-baixada-lista" data-id="">Baixa lançada</button>
+      ${marcadas.length ? '<button class="bg" type="button" data-acao="vp-lista-limpar">Desmarcar</button>' : ''}</div>` : ''}
+    ${listas.map((x, i) => bloco(x, i + 1)).join('') || vazio(mv ? `Nenhuma perda de ${MOTIVOS[mv]} para lançar.` : 'Nenhuma perda para lançar baixa nesta loja.')}</section>`;
 }
 
 /** pendentes da loja escolhida, de uma categoria ('' = todas) */
-const pendentesDe = (motivo) => (estado.vpPerdas || []).filter((r) => !r.baixa_em && r.filial_id === lojaAtual() && (!motivo || r.motivo === motivo));
+const pendentesLoja = () => {
+  const mv = estado.vpMotivoVer;
+  return (estado.vpPerdas || []).filter((r) => !r.baixa_em && r.filial_id === lojaAtual() && (!mv || r.motivo === mv));
+};
+/** registros de uma lista; '' = as listas marcadas (ou todas, se nenhuma marcada) */
+function registrosDaLista(id) {
+  const listas = listasPendentes(pendentesLoja());
+  if (id) return listas.find((x) => x.id === id)?.l || [];
+  const marc = (estado.vpListasSel || []).filter((x) => listas.some((y) => y.id === x));
+  return listas.filter((x) => !marc.length || marc.includes(x.id)).flatMap((x) => x.l);
+}
 
 // ------------------------------ relatório ------------------------------
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -329,7 +392,7 @@ export function lerData(t) {
   return !isNaN(dt) && dt.getUTCDate() === Number(d) && dt.getUTCMonth() + 1 === Number(m) ? iso : null;
 }
 
-function baixarPlanilha(ids, motivo = null) {
+function baixarPlanilha(ids, motivo = null, sufixo = null) {
   const sel = estado.vpPerdas.filter((r) => ids.includes(r.id));
   // uma linha por produto (a nota de baixa leva a quantidade somada); o motivo fica junto quando é a planilha única
   const g = {};
@@ -347,7 +410,7 @@ function baixarPlanilha(ids, motivo = null) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const nums = [...new Set(sel.map((r) => numeroLoja(filialDe(r.filial_id))))].filter(Boolean).join('-');
-  const nomeMot = motivo ? MOTIVOS[motivo].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'todas';
+  const nomeMot = sufixo || (motivo ? MOTIVOS[motivo].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'lista');
   a.download = `perdas-loja${nums}-${nomeMot}-${hojeISO()}.csv`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -390,7 +453,8 @@ registrarAcoes({
           bip(true); setTimeout(() => escolherCodigo(c), 0); return true;
         }
         try {
-          await estado.api.registrarPerdaEtiqueta(lojaAtual(), c, e.kg, estado.vpMotivoEtq || 'deterioracao', '');
+          const r = await estado.api.registrarPerdaEtiqueta(lojaAtual(), c, e.kg, estado.vpMotivoEtq || 'deterioracao', '');
+          await guardarNoLote(r, estado.vpMotivoEtq || 'deterioracao');
         } catch (x) { bip(false); return x.message; }
         bip(true); n++; total += Number(e.valor) || 0;
         carregar();
@@ -419,17 +483,25 @@ registrarAcoes({
   'vp-rel-baixar': () => baixarRelatorio(),
   'vp-ver-loja': (el) => { estado.vpLoja = el.dataset.id; estado.vpLojaVer = null; estado.vpSel = []; desenhar(); },
   'vp-baixar': () => baixarPlanilha(estado.vpSel || []),
-  'vp-baixar-motivo': (el) => { const l = pendentesDe(el.dataset.id); if (l.length) baixarPlanilha(l.map((r) => r.id), el.dataset.id || null); },
-  'vp-baixada-motivo': (el) => {
-    const l = pendentesDe(el.dataset.id); if (!l.length) return;
-    const nome = el.dataset.id ? MOTIVOS[el.dataset.id] : 'todas as categorias';
-    if (!window.confirm(`Marcar ${plural(l.length, 'perda', 'perdas')} de ${nome} como "Baixa lançada" no Avanço?`)) return;
+  'vp-baixar-lista': (el) => {
+    const l = registrosDaLista(el.dataset.id); if (!l.length) return;
+    const motivos = [...new Set(l.map((r) => r.motivo))];
+    baixarPlanilha(l.map((r) => r.id), motivos.length === 1 ? motivos[0] : null, el.dataset.id ? null : 'juntas');
+  },
+  'vp-baixada-lista': (el) => {
+    const l = registrosDaLista(el.dataset.id); if (!l.length) return;
+    const qual = el.dataset.id ? 'desta lista' : (estado.vpListasSel || []).length ? 'das listas marcadas' : 'de todas as listas';
+    if (!window.confirm(`Marcar ${plural(l.length, 'perda', 'perdas')} ${qual} como "Baixa lançada" no Avanço?`)) return;
     executar(async () => {
       const n = await estado.api.marcarPerdasBaixadas(l.map((r) => r.id), true);
+      estado.vpListasSel = [];
       await carregar();
-      avisar(`${nome}: ${plural(n, 'perda marcada', 'perdas marcadas')} como "Baixa lançada".`);
+      avisar(`${plural(n, 'perda marcada', 'perdas marcadas')} como "Baixa lançada".`);
     });
   },
+  'vp-lista-sel': (el) => { const s = new Set(estado.vpListasSel || []); if (s.has(el.dataset.id)) s.delete(el.dataset.id); else s.add(el.dataset.id); estado.vpListasSel = [...s]; desenhar(); },
+  'vp-lista-limpar': () => { estado.vpListasSel = []; desenhar(); },
+  'vp-nova-lista': () => { novaLista(); desenhar(); avisar('Próximos registros vão para uma lista nova.'); },
   'vp-grupo-abrir': (el) => { const a = { ...(estado.vpGrupoAberto || {}) }; a[el.dataset.id] = !a[el.dataset.id]; estado.vpGrupoAberto = a; desenhar(); },
   'vp-baixadas': () => executar(async () => {
     const n = await estado.api.marcarPerdasBaixadas(estado.vpSel || [], true);
@@ -478,6 +550,7 @@ registrarFormulario('form-vp-perda', () => executar(async () => {
   const r = b.etiqueta
     ? await estado.api.registrarPerdaEtiqueta(lojaAtual(), b.codigo, q, estado.vpMotivo, document.getElementById('vp-obs').value.trim(), Boolean(b.etiqueta.ja))
     : await estado.api.registrarPerda(lojaAtual(), b.codigo, q, estado.vpMotivo, document.getElementById('vp-obs').value.trim(), b.validadeId || null);
+  await guardarNoLote(r, estado.vpMotivo);
   avisar(`Perda registrada: ${qtdBR(q)} · ${b.produto?.descricao || b.codigo}${r?.custo_unit ? ` · cerca de ${brl(Number(r.custo_unit) * q)}` : ''}`);
   depoisDeSalvar();
   await carregar();

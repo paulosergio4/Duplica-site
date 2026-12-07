@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=6e19961';
-import { dvChave } from '../util/chave.js?v=6e19961';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=5e109d6';
+import { dvChave } from '../util/chave.js?v=5e109d6';
 
 const CHAVE = 'duplica-demo-v2';
 const SESSAO = 'duplica-demo-sessao';
@@ -909,6 +909,7 @@ export const apiDemo = {
     const ini = new Date(a, m - 1, 1).toISOString(), fim = new Date(a, m, 1).toISOString();
     return (await this.perdas()).filter((r) => r.criado_em >= ini && r.criado_em < fim);
   },
+  async perdaLote(id, lote) { eu(); const d = carregar(); const x = (d.perdas || []).find((r) => r.id === id); if (x && !x.baixa_em) { x.lote = lote; salvar(); } },
   async registrarPerda(filialId, codigo, qtd, motivo, obs, validadeId) {
     const p = eu(); const d = carregar(); const c = String(codigo || '').replace(/\D/g, '').replace(/^0+/, '');
     if (!c) throw new Error('Bipe ou digite o código do produto.');
