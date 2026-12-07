@@ -503,3 +503,13 @@
 .cl-perigo{border:1px solid color-mix(in srgb,var(--perigo,#b42318) 40%,transparent)}
 .cl-btn-perigo{color:var(--perigo,#b42318);border-color:currentColor}
 .u-acoes{flex-wrap:wrap}
+
+/* perdas: categorias clicáveis */
+.vp-resumo .vp-cat{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:var(--creme-2);cursor:pointer;border:2px solid transparent}
+.vp-resumo .vp-cat:focus-visible{outline:2px solid var(--azul,#2563eb);outline-offset:2px}
+.vp-resumo .vp-cat.on{border-color:currentColor}
+.vp-motivo-lista{border-top:1px solid var(--linha);margin-top:4px}
+.vp-motivo-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 20px}
+.vp-motivo-cab button{height:38px}
+.vp-filtro{margin:0;padding:10px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.vp-filtro button{height:36px}

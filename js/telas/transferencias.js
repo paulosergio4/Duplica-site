@@ -11,12 +11,12 @@
 //   produtos (CSV do Avanço, subido aqui pelo Fiscal toda semana).
 // Quem vê: Recebimento, Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=3bd2c79';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=3bd2c79';
-import { desenhar } from '../nucleo/desenhar.js?v=3bd2c79';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=3bd2c79';
-import { esc, plural, dataHoraBR } from '../util/formato.js?v=3bd2c79';
-import { abrirCamera, bip } from '../util/camera.js?v=3bd2c79';
+import { estado, filialDe } from '../nucleo/estado.js?v=245b4fb';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=245b4fb';
+import { desenhar } from '../nucleo/desenhar.js?v=245b4fb';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=245b4fb';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=245b4fb';
+import { abrirCamera, bip } from '../util/camera.js?v=245b4fb';
 
 /** Loja de onde saem as transferências (o CD): escolhida em Empresa e filiais; sem escolha, a de menor número */
 const origemLoja = () => Number(estado.empresa?.loja_cd) || Math.min(...estado.filiais.map(numeroLoja).filter(Boolean), 99);
@@ -75,6 +75,7 @@ function cartao(t, comSelecao) {
     </button>
     <span class="pill ${cls}">${rot}</span>
     ${t.situacao === 'enviada' ? `<button class="bg" type="button" data-acao="tr-baixar-id" data-id="${t.id}">Baixar arquivo</button>` : ''}
+    ${t.situacao === 'separando' || t.situacao === 'enviada' ? `<button class="bg tr-excluir" type="button" data-acao="tr-excluir" data-id="${t.id}" aria-label="Excluir a transferência para ${esc(loja?.nome || 'loja')}">Excluir</button>` : ''}
     ${semCod && t.situacao !== 'gerada' && t.situacao !== 'cancelada' ? `<span class="pill p-vencido" title="Produtos sem código interno no cadastro">${semCod} sem código</span>` : ''}
   </div>`;
 }
@@ -248,10 +249,10 @@ function editor(t) {
 
   const rodape = t.situacao === 'separando'
     ? `<div class="tr-rodape"><button class="bp" type="button" data-acao="tr-enviar"${itens.length ? '' : ' disabled'}>Terminar e salvar</button>
-        <button class="bg" type="button" data-acao="tr-cancelar">Cancelar transferência</button></div>`
+        <button class="bg tr-excluir" type="button" data-acao="tr-excluir" data-id="${t.id}">Excluir transferência</button></div>`
     : t.situacao === 'enviada'
       ? `<div class="tr-rodape"><button class="bp" type="button" data-acao="tr-gerada-uma">Nota feita</button><button class="bg" type="button" data-acao="tr-baixar-uma">Baixar arquivo</button>
-          <button class="bg" type="button" data-acao="tr-cancelar">Cancelar</button></div>`
+          <button class="bg tr-excluir" type="button" data-acao="tr-excluir" data-id="${t.id}">Excluir</button></div>`
       : t.situacao === 'gerada'
         ? `<div class="tr-rodape"><button class="bp" type="button" data-acao="tr-wpp-uma">Mensagem WhatsApp</button><button class="bg" type="button" data-acao="tr-etq-uma">Imprimir etiquetas</button><button class="bg" type="button" data-acao="tr-baixar-uma">Baixar o arquivo</button></div>` : '';
 
@@ -497,6 +498,15 @@ registrarAcoes({
     await recarregarAberta();
     avisar('Transferência cancelada.');
   }),
+  'tr-excluir': (el) => { estado.modal = { tipo: 'tr-excluir', id: Number(el.dataset.id) }; desenhar(); },
+  'tr-excluir-sim': () => executar(async () => {
+    const id = estado.modal?.id; if (!id) return;
+    await estado.api.excluirTransferencia(id);
+    estado.modal = null; estado.trSel = (estado.trSel || []).filter((x) => x !== id);
+    if (estado.trAberta === id) estado.trAberta = null;
+    await recarregarAberta();
+    avisar('Transferência excluída.');
+  }),
   'tr-fechar-modal': () => { estado.modal = null; desenhar(); },
 });
 
@@ -605,6 +615,12 @@ export function modalTransferencia() {
   const m = estado.modal;
   if (!m || !String(m.tipo).startsWith('tr-')) return '';
   const caixa = (conteudo) => `<div class="modal-fundo" data-fechar-fundo="tr-fechar-modal"><div class="modal" role="dialog" aria-modal="true">${conteudo}</div></div>`;
+  if (m.tipo === 'tr-excluir') {
+    const t = (estado.transf || []).find((x) => x.id === m.id);
+    const n = (t?.itens || []).length;
+    return caixa(`<h2>Excluir esta transferência?</h2><p>Para ${esc(filialDe(t?.destino_id)?.nome || 'a loja')}, ${plural(n, 'produto', 'produtos')} separados${t?.criado_por ? ` por ${esc(t.criado_por)}` : ''}. Ela é apagada de vez e não aparece no histórico.</p>
+    <p style="margin:0" hidden></p><div class="tr-linha-botoes"><button class="bp" type="button" data-acao="tr-excluir-sim" style="background:var(--alerta)">Excluir</button><button class="bg" type="button" data-acao="tr-fechar-modal" style="height:46px">Voltar</button></div>`);
+  }
   if (m.tipo === 'tr-cancelar') return caixa(`<h2>Cancelar esta transferência?</h2><p>Ela fica no histórico do mês como cancelada e não entra na planilha.</p>
     <p style="margin:0" hidden></p><div class="tr-linha-botoes"><button class="bp" type="button" data-acao="tr-cancelar-sim" style="background:var(--alerta)">Cancelar transferência</button><button class="bg" type="button" data-acao="tr-fechar-modal" style="height:46px">Voltar</button></div>`);
   if (m.tipo === 'tr-mudar') {

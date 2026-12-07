@@ -8,12 +8,12 @@
 //     O Fiscal baixa a planilha para lançar a baixa no Avanço e marca "Baixa lançada".
 // Quem vê: Recebimento, Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=3bd2c79';
-import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=3bd2c79';
-import { desenhar } from '../nucleo/desenhar.js?v=3bd2c79';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=3bd2c79';
-import { esc, brl, plural, dataBR, dataHoraBR, hojeISO } from '../util/formato.js?v=3bd2c79';
-import { abrirCamera, bip } from '../util/camera.js?v=3bd2c79';
+import { estado, filialDe } from '../nucleo/estado.js?v=245b4fb';
+import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=245b4fb';
+import { desenhar } from '../nucleo/desenhar.js?v=245b4fb';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=245b4fb';
+import { esc, brl, plural, dataBR, dataHoraBR, hojeISO } from '../util/formato.js?v=245b4fb';
+import { abrirCamera, bip } from '../util/camera.js?v=245b4fb';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const numeroLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;
@@ -162,17 +162,32 @@ function perdas() {
       ${!r.baixa_em && (fiscal || r.criado_perfil === p.id) ? `<button class="bg" type="button" data-acao="vp-apagar" data-id="${r.id}">Apagar</button>` : ''}
     </div>`;
   const total7 = porMotivo.reduce((s, x) => s + x[2], 0);
+  // categoria escolhida: mostra os produtos dela (somados por produto) e filtra a lista de baixo
+  const mv = porMotivo.some(([m]) => m === estado.vpMotivoVer) ? estado.vpMotivoVer : null;
+  const doMotivo = mv ? ult7.filter((r) => r.motivo === mv) : [];
+  const grupos = Object.values(doMotivo.reduce((g, r) => {
+    const k = r.item || r.codigo || r.descricao;
+    const x = g[k] || (g[k] = { descricao: r.descricao, item: r.item, q: 0, v: 0, n: 0, temCusto: false });
+    x.q += Number(r.quantidade) || 0; x.n += 1; if (valor(r) != null) { x.v += valor(r); x.temCusto = true; }
+    return g;
+  }, {})).sort((a, b) => b.v - a.v || b.q - a.q);
+  const produtosMotivo = mv ? `<div class="vp-motivo-lista"><div class="vp-motivo-cab"><b>${MOTIVOS[mv]}: ${plural(grupos.length, 'produto', 'produtos')}</b>
+      <button class="bg" type="button" data-acao="vp-motivo-ver" data-id="${mv}">Fechar</button></div>
+      ${grupos.map((x) => `<div class="tr-item"><div><b>${esc(x.descricao || 'Produto sem cadastro')}</b><small class="num">${x.item ? `cód. ${esc(String(x.item).padStart(6, '0'))} · ` : ''}${plural(x.n, 'registro', 'registros')}</small></div>
+        <span class="num tr-q">${qtdBR(x.q)}</span><span class="num vp-valor">${x.temCusto ? brl(x.v) : '—'}</span></div>`).join('')}</div>` : '';
+  const filtraMotivo = (l) => (mv ? l.filter((r) => r.motivo === mv) : l);
   const nomeLoja = esc(filialDe(loja)?.nome || '');
   return `${registrar('perda')}
     ${quadro}
     <section class="secao"><div class="secao-h"><div><h2>${nomeLoja}: últimos 7 dias</h2><small style="color:var(--terra)">${plural(ult7.length, 'perda', 'perdas')}${ult7.some((r) => r.custo_unit) ? ` · cerca de ${brl(total7)} pelo último custo das notas` : ''}</small></div></div>
-      ${porMotivo.length ? `<div class="vp-resumo">${porMotivo.map(([m, n, v]) => `<div><b>${MOTIVOS[m]}</b><span class="num">${plural(n, 'registro', 'registros')}${v ? ` · ${brl(v)}` : ''}</span></div>`).join('')}</div>` : vazio('Nenhuma perda registrada nos últimos 7 dias.')}</section>
+      ${porMotivo.length ? `<div class="vp-resumo">${porMotivo.map(([m, n, v]) => `<button type="button" class="vp-cat${mv === m ? ' on' : ''}" data-acao="vp-motivo-ver" data-id="${m}" aria-pressed="${mv === m}"><b>${MOTIVOS[m]}</b><span class="num">${plural(n, 'registro', 'registros')}${v ? ` · ${brl(v)}` : ''}</span></button>`).join('')}</div>${produtosMotivo}` : vazio('Nenhuma perda registrada nos últimos 7 dias.')}</section>
     <section class="secao"><div class="secao-h"><div><h2>${nomeLoja}: ${fiscal ? `${plural(pendentes.length, 'perda para lançar baixa', 'perdas para lançar baixa')}` : 'perdas registradas'}</h2>
       ${fiscal ? '<small style="color:var(--terra)">Baixe a planilha, lance a baixa no Avanço e marque "Baixa lançada".</small>' : ''}</div></div>
       ${fiscal ? `<div class="tr-acoes"><button class="bp" type="button" data-acao="vp-baixar"${sel.length ? '' : ' disabled'}>Baixar planilha (${sel.length})</button>
         <button class="bg" type="button" data-acao="vp-baixadas"${sel.length ? '' : ' disabled'}>Baixa lançada</button>
         <button class="bg" type="button" data-acao="vp-todas">Escolher todas</button></div>` : ''}
-      ${(fiscal ? pendentes : todas.slice(0, 40)).map(linha).join('') || vazio('Nenhuma perda nesta loja.')}</section>`;
+      ${mv ? `<p class="vp-filtro">Mostrando só <b>${MOTIVOS[mv]}</b>. <button class="bg" type="button" data-acao="vp-motivo-ver" data-id="${mv}">Mostrar todas</button></p>` : ''}
+      ${filtraMotivo(fiscal ? pendentes : todas.slice(0, 40)).map(linha).join('') || vazio(mv ? `Nenhuma perda de ${MOTIVOS[mv]} aqui.` : 'Nenhuma perda nesta loja.')}</section>`;
 }
 
 // ------------------------------ relatório ------------------------------
@@ -319,6 +334,7 @@ registrarAcoes({
   }),
   'vp-desistir': () => { limparRascunho(); estado.vpBipado = null; estado.vpCameraSeguida = false; estado.erroForm.vp = ''; estado.vpMotivo = ''; desenhar(); focar('vp-cod'); },
   'vp-motivo': (el) => { estado.vpMotivo = el.dataset.id; desenhar(); },
+  'vp-motivo-ver': (el) => { estado.vpMotivoVer = estado.vpMotivoVer === el.dataset.id ? null : el.dataset.id; desenhar(); },
   'vp-motivo-etq': (el) => { estado.vpMotivoEtq = el.dataset.id; desenhar(); },
   'vp-etiquetas': () => executar(async () => {
     let n = 0, total = 0, iguais = 0;

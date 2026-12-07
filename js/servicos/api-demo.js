@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=3bd2c79';
-import { dvChave } from '../util/chave.js?v=3bd2c79';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=245b4fb';
+import { dvChave } from '../util/chave.js?v=245b4fb';
 
 const CHAVE = 'duplica-demo-v2';
 const SESSAO = 'duplica-demo-sessao';
@@ -822,6 +822,12 @@ export const apiDemo = {
     eu(); const d = carregar(); const t = d.transferencias.find((x) => x.id === id);
     if (!(d.transfItens || []).some((i) => i.transferencia_id === id)) throw new Error('Bipe pelo menos um produto antes de enviar.');
     t.situacao = 'enviada'; t.enviado_em = agora(); salvar();
+  },
+  async excluirTransferencia(id) {
+    eu(); const d = carregar(); const t = d.transferencias.find((x) => x.id === id);
+    if (!t) throw new Error('Transferência não encontrada.');
+    if (t.situacao === 'gerada') throw new Error('A nota desta transferência já foi feita: não dá para excluir.');
+    d.transferencias = d.transferencias.filter((x) => x.id !== id); d.transfItens = (d.transfItens || []).filter((i) => i.transferencia_id !== id); salvar();
   },
   async cancelarTransferencia(id) { eu(); const d = carregar(); d.transferencias.find((x) => x.id === id).situacao = 'cancelada'; salvar(); },
   async marcarTransferenciasGeradas(ids, nota = null, gerada = true) {
