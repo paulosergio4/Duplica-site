@@ -7,8 +7,8 @@
 // Usuários → função "usuarios" no servidor          (supabase/functions/usuarios)
 // =====================================================================
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { CONFIG } from '../config.js?v=a38649a';
-import { normalizarLogin } from '../util/formato.js?v=a38649a';
+import { CONFIG } from '../config.js?v=23496e3';
+import { normalizarLogin } from '../util/formato.js?v=23496e3';
 
 // login guardado só nesta aba (sessionStorage): fechou a aba ou o navegador, pede usuário e senha de novo
 let guarda;
@@ -461,6 +461,9 @@ export const apiSupabase = {
   },
   async estoqueNegativos(loja) {
     const { data, error } = await sb.rpc('estoque_negativos', { p_loja: loja }).range(0, 19999); falha(error); return data || [];
+  },
+  async estoqueDiagnostico() {
+    const { data, error } = await sb.rpc('estoque_diagnostico'); falha(error); return data;
   },
   async estoqueProduto(busca) {
     const { data, error } = await sb.rpc('estoque_produto', { p_busca: busca }); falha(error); return data || [];

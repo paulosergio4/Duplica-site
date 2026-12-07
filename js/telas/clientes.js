@@ -4,11 +4,11 @@
 // assinatura (teste, ativo, bloqueado), plano, lojas, valor e "pago até".
 // Só aparece para quem está na tabela "donos" (quem vende o Duplica).
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=a38649a';
-import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=a38649a';
-import { desenhar } from '../nucleo/desenhar.js?v=a38649a';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=a38649a';
-import { esc, brl, dataBR, hojeISO } from '../util/formato.js?v=a38649a';
+import { estado } from '../nucleo/estado.js?v=23496e3';
+import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=23496e3';
+import { desenhar } from '../nucleo/desenhar.js?v=23496e3';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=23496e3';
+import { esc, brl, dataBR, hojeISO } from '../util/formato.js?v=23496e3';
 
 const PLANOS = { boletos: 'Boletos', cd: 'CD', completo: 'Completo' };
 const PRECO = { boletos: 99, cd: 199, completo: 279 };       // por loja, por mês (os mesmos da página de vendas; dá para mudar em cada cliente)

@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=a38649a';
-import { dvChave } from '../util/chave.js?v=a38649a';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=23496e3';
+import { dvChave } from '../util/chave.js?v=23496e3';
 
 const CHAVE = 'duplica-demo-v2';
 const SESSAO = 'duplica-demo-sessao';
@@ -750,6 +750,34 @@ export const apiDemo = {
     eu(); const e = carregar().estoque || [];
     return e.filter((x) => x.loja === loja && x.quantidade < 0).sort((a, b) => a.quantidade - b.quantidade)
       .map((x) => ({ ...x, outras: e.filter((o) => o.item === x.item && o.loja !== loja && o.quantidade > 0).sort((a, b) => b.quantidade - a.quantidade).map((o) => ({ loja: o.loja, quantidade: o.quantidade })) }));
+  },
+  async estoqueDiagnostico() {
+    eu(); const d = carregar(); const est = d.estoque || [];
+    if (!est.length) return { vazio: true };
+    const dia = est.reduce((a, x) => (x.atualizado_em > a ? x.atualizado_em : a), '').slice(0, 10);
+    const menos = (n) => new Date(new Date(dia + 'T12:00:00').getTime() - n * 864e5).toISOString().slice(0, 10);
+    const med = {}; for (const x of est) if (x.custo > 0) (med[x.item] = med[x.item] || []).push(Number(x.custo));
+    const mediana = (l) => { if (!l?.length) return null; const s = [...l].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+    const e = est.map((x) => { const q = Number(x.quantidade), c = Number(x.custo || 0), cm = mediana(med[x.item]);
+      return { loja: x.loja, item: x.item, descricao: x.descricao, unidade: x.unidade, q, c, c_med: cm, ult_venda: x.ult_venda, ult_compra: x.ult_compra,
+        erro: cm > 0 && c > 20 * cm && c > 50 ? 'custo' : Math.abs(q) >= 100000 || Math.abs(q * c) > 50000 ? 'quantidade' : null }; });
+    const esp = []; for (const n of e) if (n.q <= -10) for (const o of e) if (o.item === n.item && o.loja !== n.loja && o.q > 0 && o.q >= -n.q * 0.8 && o.q <= -n.q * 1.25)
+      esp.push({ loja_neg: n.loja, item: n.item, descricao: n.descricao, unidade: n.unidade, q_neg: n.q, loja_pos: o.loja, q_pos: o.q, c: n.c });
+    const parado = (x) => x.q > 0 && !x.erro && (!x.ult_venda || x.ult_venda < menos(60));
+    const ruptura = (x) => x.q <= 0 && !x.erro && x.ult_venda >= menos(15);
+    const lojasN = [...new Set(e.map((x) => x.loja))].sort((a, b) => a - b);
+    const lojas = lojasN.map((l) => { const z = e.filter((x) => x.loja === l); const sm = (f, v) => z.filter(f).reduce((a, x) => a + v(x), 0);
+      return { data: dia, loja: l, negativos: z.filter((x) => x.q < 0).length, valor_neg: sm((x) => x.q < 0 && !x.erro, (x) => -x.q * x.c),
+        parados: z.filter(parado).length, valor_parado: sm(parado, (x) => x.q * x.c), rupturas: z.filter((x) => x.q <= 0 && x.ult_venda >= menos(15)).length,
+        erros: z.filter((x) => x.erro).length, espelhos: esp.filter((x) => x.loja_neg === l).length, valor_estoque: sm((x) => x.q > 0 && !x.erro, (x) => x.q * x.c) }; });
+    d.estoqueFotos = (d.estoqueFotos || []).filter((f) => f.data !== dia).concat([{ data: dia, ...['negativos', 'valor_neg', 'parados', 'valor_parado', 'rupturas', 'erros', 'espelhos']
+      .reduce((o, k) => ({ ...o, [k]: lojas.reduce((a, l) => a + l[k], 0) }), {}) }]).sort((a, b) => (a.data < b.data ? -1 : 1)).slice(-12);
+    salvar();
+    return { data: dia, lojas, historico: d.estoqueFotos,
+      erros: e.filter((x) => x.erro).sort((a, b) => Math.abs(b.q * b.c) - Math.abs(a.q * a.c)).map((x) => ({ ...x, valor: x.q * x.c })),
+      espelhos: esp.sort((a, b) => Math.abs(b.q_neg * b.c) - Math.abs(a.q_neg * a.c)),
+      rupturas: e.filter(ruptura).map((x) => ({ ...x, outras: e.filter((o) => o.item === x.item && o.loja !== x.loja && o.q > 0 && !o.erro).sort((a, b) => b.q - a.q).map((o) => ({ loja: o.loja, q: o.q })) })),
+      parados: e.filter(parado).sort((a, b) => b.q * b.c - a.q * a.c).map((x) => ({ ...x, valor: x.q * x.c })) };
   },
   async estoqueProduto(busca) {
     eu(); const e = carregar().estoque || []; const t = String(busca).trim().toUpperCase(); const c = t.replace(/\D/g, '').replace(/^0+/, '');

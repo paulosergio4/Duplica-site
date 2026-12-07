@@ -9,11 +9,12 @@
 // depois de cada balanço ou uma vez por semana.
 // Quem vê: CD (Recebimento), Fiscal e gerente.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=a38649a';
-import { registrarAcoes, registrarCampo, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=a38649a';
-import { desenhar } from '../nucleo/desenhar.js?v=a38649a';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=a38649a';
-import { esc, brl, plural, dataHoraBR } from '../util/formato.js?v=a38649a';
+import { estado } from '../nucleo/estado.js?v=23496e3';
+import { registrarAcoes, registrarCampo, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=23496e3';
+import { desenhar } from '../nucleo/desenhar.js?v=23496e3';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=23496e3';
+import { esc, brl, plural, dataHoraBR } from '../util/formato.js?v=23496e3';
+import { diagnosticoHtml, limparDiagnostico } from './estoque-diagnostico.js?v=23496e3';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const numeroLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;
@@ -57,11 +58,12 @@ export const telaEstoque = {
     if (estado.esImportando) return topo + toastHtml() + `<section class="secao"><p class="es-prog">${esc(estado.esImportando)}</p></section>`;
     if (!r) return topo + `<section class="secao"><p class="es-prog">Carregando…</p></section>`;
     if (!r.linhas) return topo + toastHtml() + `<section class="secao">${vazio('Suba o relatório de estoque do Avanço (o arquivo estoque.csvpl, com todas as lojas) no botão "Atualizar estoque". Pode subir de novo sempre que quiser: os números são trocados pelos novos.')}</section>`;
-    const aba = estado.esAba === 'procurar' ? 'procurar' : 'negativos';
+    const aba = ['procurar', 'negativos'].includes(estado.esAba) ? estado.esAba : 'diagnostico';
     return topo + toastHtml() + `<div class="tr-abas" role="tablist">
+        <button type="button" role="tab" aria-selected="${aba === 'diagnostico'}" class="${aba === 'diagnostico' ? 'on' : ''}" data-acao="es-aba" data-id="diagnostico">Diagnóstico</button>
         <button type="button" role="tab" aria-selected="${aba === 'negativos'}" class="${aba === 'negativos' ? 'on' : ''}" data-acao="es-aba" data-id="negativos">Negativos</button>
         <button type="button" role="tab" aria-selected="${aba === 'procurar'}" class="${aba === 'procurar' ? 'on' : ''}" data-acao="es-aba" data-id="procurar">Procurar produto</button>
-      </div>` + (aba === 'procurar' ? procurar() : negativos(r));
+      </div>` + (aba === 'procurar' ? procurar() : aba === 'negativos' ? negativos(r) : diagnosticoHtml());
   },
 };
 
@@ -184,7 +186,7 @@ registrarCampo('es-arquivo', (el) => executar(async () => {
     const linhas = lerEstoque(texto);
     if (!linhas.length) throw new Error('O arquivo não tem nenhuma linha de estoque.');
     const n = await estado.api.importarEstoque(linhas, (feito) => { estado.esImportando = `Subindo o estoque: ${Math.round(feito * 100)}%`; desenhar(); });
-    estado.esImportando = ''; estado.esResumo = null; estado.esNeg = null; estado.esBusca = null;
+    estado.esImportando = ''; estado.esResumo = null; estado.esNeg = null; estado.esBusca = null; limparDiagnostico();
     avisar(`Estoque atualizado: ${plural(n, 'linha', 'linhas')} de ${plural(new Set(linhas.map((x) => x.l)).size, 'loja', 'lojas')}.`);
   } catch (e) { estado.esImportando = ''; throw e; }
 }));

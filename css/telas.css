@@ -452,3 +452,24 @@
 .conf-modo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
 .conf-modo button{height:42px;font-size:14px}
 .cv-nota{margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--fundo-2,#eef2f6)}
+
+/* diagnóstico do estoque */
+.ed-rolar{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 20px 8px}
+.ed-tab{min-width:560px;width:100%}
+.ed-tab td small{display:block;font-size:11px;color:var(--terra);font-weight:600}
+.ed-tab .ed-total td{font-weight:800;border-top:2px solid var(--linha)}
+.ed-alerta{color:var(--perigo,#b42318);font-weight:800}
+.ed-tab small.ed-melhor{color:var(--ok,#0b6b36)}
+.ed-tab small.ed-pior{color:var(--perigo,#b42318)}
+.ed-evol{padding:8px 0 4px}
+.ed-evol h3{font-size:16px;margin:8px 20px}
+.ed .conf-cega{margin:12px 20px}
+.ed-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;padding:4px 20px 20px}
+.ed-card{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--linha);border-radius:14px}
+.ed-card p{margin:0;font-size:14px;line-height:1.45;color:var(--terra)}
+.ed-card .ed-fazer{color:inherit}
+.ed-card button{margin-top:auto;height:44px}
+.ed-card-t{display:flex;gap:12px;align-items:center}
+.ed-card-t h3{margin:0;font-size:17px}
+.ed-n{flex:none;width:34px;height:34px;border-radius:999px;display:grid;place-items:center;font-weight:800;background:var(--linha)}
+.es-q small{display:block;font-size:11px;color:var(--terra);font-weight:600;text-align:right}
