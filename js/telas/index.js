@@ -4,20 +4,21 @@
 // Para criar uma tela nova: copie um arquivo desta pasta, mude o "id",
 // "rotulo", "visivel" e "render", e acrescente aqui.
 // =====================================================================
-import { telaFiscal } from './fiscal.js?v=8ba84f3';
-import { telaFinanceiro } from './financeiro.js?v=8ba84f3';
-import { telaCalendario } from './calendario.js?v=8ba84f3';
-import { telaContasFixas } from './contas-fixas.js?v=8ba84f3';
-import { telaContabilidade } from './contabilidade.js?v=8ba84f3';
-import { telaUsuarios } from './usuarios.js?v=8ba84f3';
-import { telaFiliais } from './filiais.js?v=8ba84f3';
-import { telaRecebimento } from './recebimento.js?v=8ba84f3';
-import { telaTransferencias } from './transferencias.js?v=8ba84f3';
-import { telaEntrada } from './entrada.js?v=8ba84f3';
-import { telaValidade } from './validade.js?v=8ba84f3';
-import { telaInicio } from './inicio.js?v=8ba84f3';
-import { telaEstoque } from './estoque.js?v=8ba84f3';
-import { telaClientes } from './clientes.js?v=8ba84f3';
+import { telaFiscal } from './fiscal.js?v=934f8f4';
+import { telaFinanceiro } from './financeiro.js?v=934f8f4';
+import { telaCalendario } from './calendario.js?v=934f8f4';
+import { telaContasFixas } from './contas-fixas.js?v=934f8f4';
+import { telaContabilidade } from './contabilidade.js?v=934f8f4';
+import { telaUsuarios } from './usuarios.js?v=934f8f4';
+import { telaFiliais } from './filiais.js?v=934f8f4';
+import { telaRecebimento } from './recebimento.js?v=934f8f4';
+import { telaTransferencias } from './transferencias.js?v=934f8f4';
+import { telaEntrada } from './entrada.js?v=934f8f4';
+import { telaValidade } from './validade.js?v=934f8f4';
+import { telaInicio } from './inicio.js?v=934f8f4';
+import { telaEstoque } from './estoque.js?v=934f8f4';
+import { telaClientes } from './clientes.js?v=934f8f4';
+import { estado } from '../nucleo/estado.js?v=934f8f4';
 
 export const TELAS = [telaInicio, telaFiscal, telaRecebimento, telaEntrada, telaTransferencias, telaValidade, telaEstoque, telaClientes, telaFinanceiro, telaCalendario, telaContasFixas, telaContabilidade, telaUsuarios, telaFiliais];
 
@@ -30,10 +31,12 @@ export const TELAS_DO_SETOR = {
   Financeiro: ['financeiro', 'calendario', 'contas-fixas'],
   Contabilidade: ['contabilidade'],
 };
-const setorPermite = (p, id) => p?.papel === 'gerente'
-  || (TELAS_DO_SETOR[p?.setor] || []).includes(id)
-  || (id === 'usuarios' && p?.papel === 'admin_setor')
-  || id === 'clientes';             // o painel do dono tem regra própria (estado.souDono)
+const setorPermite = (p, id) => (estado.empresa?.gerencia
+  ? id === 'clientes'               // conta de gerência do dono: só o painel de clientes
+  : p?.papel === 'gerente'
+    || (TELAS_DO_SETOR[p?.setor] || []).includes(id)
+    || (id === 'usuarios' && p?.papel === 'admin_setor')
+    || id === 'clientes');          // o painel do dono tem regra própria (estado.souDono)
 for (const t of TELAS) {
   const regra = t.visivel;
   t.visivel = (p) => setorPermite(p, t.id) && regra(p);
@@ -53,6 +56,7 @@ export const AREAS = [
 export const AREA_DO_SETOR = { Recebimento: 'cd', Fiscal: 'fiscal', Financeiro: 'financeiro', Contabilidade: 'contabilidade' };
 
 export function telaInicial(perfil) {
+  if (estado.empresa?.gerencia) return 'clientes';      // conta de gerência do dono
   let area = null; try { area = localStorage.getItem('duplica-area'); } catch { /* sem armazenamento */ }
   const daArea = AREAS.find(([id]) => id === area)?.[2].find((id) => telasDe(perfil).some((t) => t.id === id));
   if (daArea) return daArea;

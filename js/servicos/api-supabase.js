@@ -7,8 +7,8 @@
 // Usuários → função "usuarios" no servidor          (supabase/functions/usuarios)
 // =====================================================================
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { CONFIG } from '../config.js?v=8ba84f3';
-import { normalizarLogin } from '../util/formato.js?v=8ba84f3';
+import { CONFIG } from '../config.js?v=934f8f4';
+import { normalizarLogin } from '../util/formato.js?v=934f8f4';
 
 // login guardado só nesta aba (sessionStorage): fechou a aba ou o navegador, pede usuário e senha de novo
 let guarda;
@@ -416,6 +416,23 @@ export const apiSupabase = {
     }
     return data;
   },
+
+  /** painel de gerência do dono (função usuarios no servidor) */
+  async donoChamar(acao, dados) {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) throw new Error('Sua sessão expirou. Saia e entre de novo.');
+    const { data, error } = await sb.functions.invoke('usuarios', {
+      body: { acao, ...dados }, headers: { Authorization: `Bearer ${session.access_token}` },
+    });
+    if (error) {
+      let msg = error.message;
+      try { msg = (await error.context.json()).erro || msg; } catch { /* mantém a mensagem padrão */ }
+      throw new Error(msg);
+    }
+    return data;
+  },
+  donoCriarEmpresa(dados) { return this.donoChamar('dono_criar_empresa', dados); },
+  donoCriarGerencia(dados) { return this.donoChamar('dono_criar_gerencia', dados); },
 
   async atualizarPessoa(alvoId, { ativo = null, papel = null }) {
     falha((await sb.rpc('atualizar_pessoa', { alvo: alvoId, novo_ativo: ativo, novo_papel: papel })).error);

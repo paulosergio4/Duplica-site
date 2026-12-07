@@ -480,3 +480,13 @@
 .etq-modo input{width:20px;height:20px}
 .etq-medidas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .etq-medidas label{font-size:13px}
+
+/* painel do dono: nova empresa e conta de gerência */
+.cl-form{display:grid;gap:14px;padding:16px 20px 20px}
+.cl-form fieldset{border:1px solid var(--linha);border-radius:12px;padding:12px 14px;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.cl-form legend{font-weight:700;padding:0 4px}
+.cl-form .cl-largo{grid-column:1/-1}
+.cl-form textarea{min-height:96px;font-family:inherit}
+.cl-botoes{display:flex;gap:10px;flex-wrap:wrap}
+.cl-botoes button{height:46px}
+.cl-mudar{margin-bottom:14px}

@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=8ba84f3';
-import { dvChave } from '../util/chave.js?v=8ba84f3';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=934f8f4';
+import { dvChave } from '../util/chave.js?v=934f8f4';
 
 const CHAVE = 'duplica-demo-v2';
 const SESSAO = 'duplica-demo-sessao';
@@ -886,6 +886,8 @@ export const apiDemo = {
   },
   async perdas() { eu(); return [...(carregar().perdas || [])].sort((a, b) => (a.criado_em < b.criado_em ? 1 : -1)); },
   async souDono() { return false; },
+  async donoCriarEmpresa() { throw new Error('Na demonstração não dá para criar empresas.'); },
+  async donoCriarGerencia() { throw new Error('Na demonstração não dá para criar empresas.'); },
   async donoEmpresas() { return []; },
   async donoAtualizarEmpresa() { throw new Error('Não disponível na demonstração.'); },
   async definirLojaCd(loja) { eu(); const d = carregar(); d.empresa.loja_cd = loja; salvar(); },
