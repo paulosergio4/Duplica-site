@@ -531,3 +531,16 @@
 
 .cv-unidade{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cv-unidade button{min-height:42px;font-size:14px;padding:6px 8px;line-height:1.2}
+/* reposição dos mais vendidos */
+.rp-lj{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--nevoa)}
+.rp-lj.on{color:var(--petroleo);text-decoration-color:currentColor}
+.rp-check{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer}
+.rp-check input{width:18px;height:18px}
+.rp-trs{display:flex;flex-direction:column}
+.rp-tr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--creme-2)}
+.rp-tr:last-child{border-bottom:0}
+.rp-tr>div:first-child{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 260px}
+.rp-tr small{font-size:12px;color:var(--terra);overflow:hidden;text-overflow:ellipsis}
+.rp-tr-b{display:flex;gap:8px;flex-wrap:wrap}
+.es-q.rp-pos{color:inherit}
+.es-onde .pill{white-space:normal}

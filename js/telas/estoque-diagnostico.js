@@ -9,11 +9,11 @@
 //   4. Parado há 60 dias (dinheiro parado ou estoque fantasma)
 // Cada vez que abre, guarda os números do dia para ver a evolução.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=029782b';
-import { registrarAcoes, registrarCampo, avisar } from '../nucleo/eventos.js?v=029782b';
-import { desenhar } from '../nucleo/desenhar.js?v=029782b';
-import { vazio } from '../componentes/comuns.js?v=029782b';
-import { esc, brl } from '../util/formato.js?v=029782b';
+import { estado } from '../nucleo/estado.js?v=2822d88';
+import { registrarAcoes, registrarCampo, avisar } from '../nucleo/eventos.js?v=2822d88';
+import { desenhar } from '../nucleo/desenhar.js?v=2822d88';
+import { vazio } from '../componentes/comuns.js?v=2822d88';
+import { esc, brl } from '../util/formato.js?v=2822d88';
 
 const qtd = (q) => Number(q).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 const int = (n) => Number(n || 0).toLocaleString('pt-BR');
@@ -136,7 +136,7 @@ function linhaHtml(tipo, x) {
   if (tipo === 'rupturas') {
     const outras = x.outras || [];
     return `<div class="es-linha"><div class="es-prod">${prod} · Loja ${x.loja} · vendeu em ${dataCurta(x.ult_venda)}</small>
-        <div class="es-onde">${outras.length ? outras.map((o) => `<span class="pill ${o.loja === 1 ? 'p-visto' : 'p-esperado'}">${o.loja === 1 ? 'CD' : `Loja ${o.loja}`}: <b class="num">${qtd(o.q)}</b></span>`).join('') : '<span class="pill p-vencido">Não tem em nenhuma loja: comprar</span>'}</div></div>
+        <div class="es-onde">${outras.length ? outras.map((o) => `<span class="pill ${o.loja === Number(estado.empresa?.loja_cd) ? 'p-visto' : 'p-esperado'}">${o.loja === Number(estado.empresa?.loja_cd) ? 'CD' : `Loja ${o.loja}`}: <b class="num">${qtd(o.q)}</b></span>`).join('') : '<span class="pill p-vencido">Não tem em nenhuma loja: comprar</span>'}</div></div>
       <span class="es-q num">${qtd(x.q)}</span></div>`;
   }
   return `<div class="es-linha"><div class="es-prod">${prod} · Loja ${x.loja} · última venda ${dataCurta(x.ult_venda)} · última compra ${dataCurta(x.ult_compra)}</small></div>

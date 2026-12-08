@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=029782b';
-import { dvChave } from '../util/chave.js?v=029782b';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=2822d88';
+import { dvChave } from '../util/chave.js?v=2822d88';
 
 const CHAVE = 'duplica-demo-v2';
 const SESSAO = 'duplica-demo-sessao';
@@ -721,7 +721,7 @@ export const apiDemo = {
     const limpa = (t) => String(t || '').replace(/\D/g, '').replace(/^0+/, '');
     for (const x of linhas) {
       const item = limpa(x.i); if (!item) continue;
-      m.set(`${x.l}|${item}`, { loja: x.l, item, descricao: x.d, ean: limpa(x.e) || null, unidade: x.u || null, quantidade: x.q, custo: x.c, pr_venda: x.pv || null, ult_venda: x.v || null, ult_compra: x.p || null, atualizado_em: agora() });
+      m.set(`${x.l}|${item}`, { loja: x.l, item, descricao: x.d, ean: limpa(x.e) || null, unidade: x.u || null, quantidade: x.q, custo: x.c, pr_venda: x.pv || null, media_dia: x.mv ?? null, ult_venda: x.v || null, ult_compra: x.p || null, atualizado_em: agora() });
     }
     d.estoque = [...m.values()]; salvar(); aoProgresso?.(1); return linhas.length;
   },
@@ -750,6 +750,29 @@ export const apiDemo = {
     eu(); const e = carregar().estoque || [];
     return e.filter((x) => x.loja === loja && x.quantidade < 0).sort((a, b) => a.quantidade - b.quantidade)
       .map((x) => ({ ...x, outras: e.filter((o) => o.item === x.item && o.loja !== loja && o.quantidade > 0).sort((a, b) => b.quantidade - a.quantidade).map((o) => ({ loja: o.loja, quantidade: o.quantidade })) }));
+  },
+  async estoqueReposicao(top = 50, frescos = false) {
+    eu(); const d = carregar(); const est = d.estoque || [];
+    const n = Math.min(Math.max(top || 50, 10), 200);
+    const pv = (x) => Number(x.pr_venda || x.custo || 0);
+    const porLoja = {};
+    for (const x of est) {
+      const mv = Number(x.media_dia || 0);
+      if (!(mv > 0 && pv(x) > 0 && pv(x) < 2000) || Math.abs(x.quantidade) >= 100000) continue;
+      if (!frescos && /^(AC|SC|PD) /i.test(x.descricao || '')) continue;
+      (porLoja[x.loja] = porLoja[x.loja] || []).push(x);
+    }
+    const topo = {}; const itens = new Set();
+    for (const [l, xs] of Object.entries(porLoja)) {
+      topo[l] = xs.sort((a, b) => Number(b.media_dia) * pv(b) - Number(a.media_dia) * pv(a)).slice(0, n).map((x) => x.item);
+      topo[l].forEach((i) => itens.add(i));
+    }
+    const prod = new Map((d.produtos || []).map((p) => [p.item, p]));
+    return { data: est.reduce((a, x) => (x.atualizado_em > a ? x.atualizado_em : a), '') || null, com_media: est.some((x) => x.media_dia != null),
+      cd: d.empresa?.loja_cd ?? 3, top: topo,
+      itens: [...itens].map((i) => { const ls = est.filter((x) => x.item === i).sort((a, b) => a.loja - b.loja);
+        return { item: i, descricao: ls[0]?.descricao, unidade: ls[0]?.unidade, fator: prod.get(i)?.fator ?? null,
+          lojas: ls.map((x) => ({ loja: x.loja, q: Number(x.quantidade), mv: Number(x.media_dia || 0), pv: pv(x) })) }; }) };
   },
   async estoqueDiagnostico() {
     eu(); const d = carregar(); const est = d.estoque || [];

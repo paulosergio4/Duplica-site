@@ -4,17 +4,19 @@
 // uma linha por produto em cada loja) mostra
 //   - Negativos: os produtos com estoque negativo numa loja e em quais outras
 //     lojas eles têm estoque (para achar a mercadoria e acertar);
-//   - Procurar: um produto (código, código de barras ou nome) em todas as lojas.
+//   - Procurar: um produto (código, código de barras ou nome) em todas as lojas;
+//   - Reposição: os mais vendidos de cada loja e as transferências para não faltar.
 // O relatório é subido aqui (botão "Atualizar estoque"), de preferência
 // depois de cada balanço ou uma vez por semana.
 // Quem vê: CD (Recebimento), Fiscal e gerente.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=029782b';
-import { registrarAcoes, registrarCampo, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=029782b';
-import { desenhar } from '../nucleo/desenhar.js?v=029782b';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=029782b';
-import { esc, brl, plural, dataHoraBR } from '../util/formato.js?v=029782b';
-import { diagnosticoHtml, limparDiagnostico } from './estoque-diagnostico.js?v=029782b';
+import { estado } from '../nucleo/estado.js?v=2822d88';
+import { registrarAcoes, registrarCampo, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=2822d88';
+import { desenhar } from '../nucleo/desenhar.js?v=2822d88';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=2822d88';
+import { esc, brl, plural, dataHoraBR } from '../util/formato.js?v=2822d88';
+import { diagnosticoHtml, limparDiagnostico } from './estoque-diagnostico.js?v=2822d88';
+import { reposicaoHtml, limparReposicao } from './estoque-reposicao.js?v=2822d88';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const numeroLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;
@@ -58,12 +60,13 @@ export const telaEstoque = {
     if (estado.esImportando) return topo + toastHtml() + `<section class="secao"><p class="es-prog">${esc(estado.esImportando)}</p></section>`;
     if (!r) return topo + `<section class="secao"><p class="es-prog">Carregando…</p></section>`;
     if (!r.linhas) return topo + toastHtml() + `<section class="secao">${vazio('Suba o relatório de estoque do Avanço (o arquivo estoque.csvpl, com todas as lojas) no botão "Atualizar estoque". Pode subir de novo sempre que quiser: os números são trocados pelos novos.')}</section>`;
-    const aba = ['procurar', 'negativos'].includes(estado.esAba) ? estado.esAba : 'diagnostico';
+    const aba = ['procurar', 'negativos', 'reposicao'].includes(estado.esAba) ? estado.esAba : 'diagnostico';
     return topo + toastHtml() + `<div class="tr-abas" role="tablist">
         <button type="button" role="tab" aria-selected="${aba === 'diagnostico'}" class="${aba === 'diagnostico' ? 'on' : ''}" data-acao="es-aba" data-id="diagnostico">Diagnóstico</button>
+        <button type="button" role="tab" aria-selected="${aba === 'reposicao'}" class="${aba === 'reposicao' ? 'on' : ''}" data-acao="es-aba" data-id="reposicao">Reposição</button>
         <button type="button" role="tab" aria-selected="${aba === 'negativos'}" class="${aba === 'negativos' ? 'on' : ''}" data-acao="es-aba" data-id="negativos">Negativos</button>
         <button type="button" role="tab" aria-selected="${aba === 'procurar'}" class="${aba === 'procurar' ? 'on' : ''}" data-acao="es-aba" data-id="procurar">Procurar produto</button>
-      </div>` + (aba === 'procurar' ? procurar() : aba === 'negativos' ? negativos(r) : diagnosticoHtml());
+      </div>` + (aba === 'procurar' ? procurar() : aba === 'negativos' ? negativos(r) : aba === 'reposicao' ? reposicaoHtml() : diagnosticoHtml());
   },
 };
 
@@ -164,7 +167,7 @@ export function lerEstoque(texto) {
   }
   const col = (...nomes) => { for (const n of nomes) { const i = cab.indexOf(n); if (i >= 0) return i; } return -1; };
   const c = { l: col('lj', 'loja'), i: col('item'), d: col('descricao'), e: col('ean'), u: col('un', 'unidade'), q: col('quant', 'quantidade', 'estoque'),
-    p: col('preco', 'custo'), pv: col('prven', 'precovenda'), v: col('ultven'), ub: col('ultcomp') };
+    p: col('preco', 'custo'), pv: col('prven', 'precovenda'), mv: col('mediav'), v: col('ultven'), ub: col('ultcomp') };
   const out = [];
   for (let k = topo + 1; k < linhas.length; k++) {
     const x = linhas[k].split(sep).map((v) => v.replace(/^"|"$/g, ''));
@@ -172,7 +175,7 @@ export function lerEstoque(texto) {
     const loja = Number(x[c.l]);
     if (!loja || loja === 10) continue;                        // loja 10 = base de preço
     out.push({ l: loja, i: x[c.i].trim(), d: (x[c.d] || '').trim(), e: (x[c.e] || '').trim(), u: (x[c.u] || '').trim(),
-      q: numero(x[c.q]), c: c.p >= 0 ? numero(x[c.p]) : null, pv: c.pv >= 0 ? numero(x[c.pv]) : null, v: dataIso(x[c.v]), p: dataIso(x[c.ub]) });
+      q: numero(x[c.q]), c: c.p >= 0 ? numero(x[c.p]) : null, pv: c.pv >= 0 ? numero(x[c.pv]) : null, mv: c.mv >= 0 ? numero(x[c.mv]) : null, v: dataIso(x[c.v]), p: dataIso(x[c.ub]) });
   }
   return out;
 }
@@ -186,7 +189,7 @@ registrarCampo('es-arquivo', (el) => executar(async () => {
     const linhas = lerEstoque(texto);
     if (!linhas.length) throw new Error('O arquivo não tem nenhuma linha de estoque.');
     const n = await estado.api.importarEstoque(linhas, (feito) => { estado.esImportando = `Subindo o estoque: ${Math.round(feito * 100)}%`; desenhar(); });
-    estado.esImportando = ''; estado.esResumo = null; estado.esNeg = null; estado.esBusca = null; limparDiagnostico();
+    estado.esImportando = ''; estado.esResumo = null; estado.esNeg = null; estado.esBusca = null; limparDiagnostico(); limparReposicao();
     avisar(`Estoque atualizado: ${plural(n, 'linha', 'linhas')} de ${plural(new Set(linhas.map((x) => x.l)).size, 'loja', 'lojas')}.`);
   } catch (e) { estado.esImportando = ''; throw e; }
 }));
