@@ -7,8 +7,8 @@
 // Usuários → função "usuarios" no servidor          (supabase/functions/usuarios)
 // =====================================================================
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { CONFIG } from '../config.js?v=45a7370';
-import { normalizarLogin } from '../util/formato.js?v=45a7370';
+import { CONFIG } from '../config.js?v=f50f506';
+import { normalizarLogin } from '../util/formato.js?v=f50f506';
 
 // login guardado só nesta aba (sessionStorage): fechou a aba ou o navegador, pede usuário e senha de novo
 let guarda;
@@ -513,6 +513,9 @@ export const apiSupabase = {
   async agendaSalvar(t) {
     const { data, error } = await sb.rpc('agenda_salvar', { p_id: t.id, p_titulo: t.titulo, p_detalhe: t.detalhe || '', p_hora: t.hora || '',
       p_dias: t.dias, p_dia_mes: t.diaMes, p_data: t.data, p_tela: t.tela || '', p_aba: t.aba || '' }); falha(error); return data;
+  },
+  async agendaFolga(dia, nome) {
+    const { error } = await sb.rpc('agenda_folga', { p_dia: dia, p_nome: nome || '' }); falha(error);
   },
   async agendaExcluir(id) {
     const { error } = await sb.rpc('agenda_excluir', { p_id: id }); falha(error);

@@ -6,13 +6,16 @@
 //     transferência criada, nenhuma sem nota, nenhuma perda sem baixa).
 //   - Hora que já passou e não foi feito = atrasada (só no dia de hoje).
 //   - Nova tarefa: só um dia, todo dia, dias da semana ou todo mês.
+// Feriado nacional, folga marcada ou fim de semana (padrão: trabalha de
+// segunda a sexta) = dia sem tarefas; elas passam para o próximo dia de
+// trabalho, sem repetir as que já caem nele.
 // Quem cuida do CD já começa com as rotinas do guia do estoque.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=45a7370';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=45a7370';
-import { desenhar } from '../nucleo/desenhar.js?v=45a7370';
-import { toastHtml, cabecalho, vazio } from '../componentes/comuns.js?v=45a7370';
-import { esc, plural, MESES } from '../util/formato.js?v=45a7370';
+import { estado } from '../nucleo/estado.js?v=f50f506';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=f50f506';
+import { desenhar } from '../nucleo/desenhar.js?v=f50f506';
+import { toastHtml, cabecalho, vazio } from '../componentes/comuns.js?v=f50f506';
+import { esc, plural, MESES } from '../util/formato.js?v=f50f506';
 
 const SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const CURTO = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -28,6 +31,13 @@ const hoje = () => iso(new Date());
 const somaDias = (dia, n) => { const d = new Date(dia + 'T12:00:00'); d.setDate(d.getDate() + n); return iso(d); };
 const extenso = (dia) => { const d = new Date(dia + 'T12:00:00'); return `${SEMANA[d.getDay()].toLowerCase()}, ${d.getDate()} de ${MESES[d.getMonth()]}`; };
 const agoraHM = () => new Date().toTimeString().slice(0, 5);
+const curtoDia = (dia) => { const d = new Date(dia + 'T12:00:00'); return `${CURTO[d.getDay()].toLowerCase()}, ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`; };
+function folgaHtml(a) {
+  return `<div class="ag-folga"><b>${esc(a.folga)}</b>
+    <span>Sem tarefas neste dia. O que cairia aqui passa para ${esc(extenso(a.proximo))}.</span>
+    <span class="ag-folga-bt"><button class="bg" type="button" data-acao="ag-ir-dia" data-id="${esc(a.proximo)}">Ver ${esc(curtoDia(a.proximo))}</button>
+    ${a.minha_folga ? '<button class="bg" type="button" data-acao="ag-folga" data-id="">Não é folga</button>' : ''}</span></div>`;
+}
 
 export function repeticao(t) {
   if (t.data) return 'Só neste dia';
@@ -60,7 +70,7 @@ function linhaHtml(t, dia) {
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></button>
     <time class="ag-hora num">${t.hora || '—'}</time>
     <div class="ag-txt"><b>${esc(t.titulo)}</b>${t.detalhe ? `<small>${esc(t.detalhe)}</small>` : ''}
-      <span class="ag-tags"><span class="ag-rep">${esc(repeticao(t))}</span>${atrasada ? '<span class="pill p-vencido">Atrasada</span>' : ''}${sistema ? `<span class="pill p-visto">Feito pelo sistema · ${esc(AUTO[t.auto] || '')}</span>` : ''}${!ok && t.auto && !t.auto_ok ? '<span class="ag-auto">o Duplica marca sozinho quando fizer</span>' : ''}</span></div>
+      <span class="ag-tags"><span class="ag-rep">${esc(repeticao(t))}</span>${t.adiada_de ? `<span class="pill p-breve">Passou de ${esc(curtoDia(t.adiada_de))}${t.adiada_motivo ? ` · ${esc(t.adiada_motivo)}` : ''}</span>` : ''}${atrasada ? '<span class="pill p-vencido">Atrasada</span>' : ''}${sistema ? `<span class="pill p-visto">Feito pelo sistema · ${esc(AUTO[t.auto] || '')}</span>` : ''}${!ok && t.auto && !t.auto_ok ? '<span class="ag-auto">o Duplica marca sozinho quando fizer</span>' : ''}</span></div>
     <span class="ag-bt">${t.tela ? `<button class="bg" type="button" data-acao="ag-abrir" data-id="${esc(t.tela)}" data-aba="${esc(t.aba || '')}">Abrir</button>` : ''}
       <button class="bg ag-editar" type="button" data-acao="ag-editar" data-id="${t.id}" aria-label="Editar ${esc(t.titulo)}">Editar</button></span></li>`;
 }
@@ -69,7 +79,10 @@ function linhaHtml(t, dia) {
 export function agendaResumoHtml() {
   const a = estado.agenda;
   if (!a || a.dia !== hoje()) { if (!a?.carregando && !estado.agendaDia) setTimeout(() => carregar(hoje()), 0); return ''; }
-  if (a.carregando || a.erro || !(a.tarefas || []).length) return '';
+  if (a.carregando || a.erro) return '';
+  if (a.folga) return `<div class="ldt-topo"><span class="ini-rot">Agenda de hoje</span><button class="bg" type="button" data-acao="ag-ir">Ver agenda</button></div>
+    <p class="ini-vazio">${esc(a.folga)}. As tarefas passam para ${esc(extenso(a.proximo))}.</p>`;
+  if (!(a.tarefas || []).length) return '';
   const ts = a.tarefas, feitas = ts.filter(feita).length;
   const prox = ts.filter((t) => !feita(t)).slice(0, 3);
   return `<div class="ldt-topo"><span class="ini-rot">Agenda de hoje</span><button class="bg" type="button" data-acao="ag-ir">Ver agenda</button></div>
@@ -91,11 +104,13 @@ export const telaAgenda = {
     const nav = `<div class="ag-nav"><button class="bg" type="button" data-acao="ag-dia" data-id="-1" aria-label="Dia anterior">‹</button>
       <div><b>${ehHoje ? 'Hoje' : dia === somaDias(hoje(), 1) ? 'Amanhã' : dia === somaDias(hoje(), -1) ? 'Ontem' : esc(extenso(dia).split(',')[0].replace(/^./, (c) => c.toUpperCase()))}</b><small>${esc(extenso(dia))}</small></div>
       <button class="bg" type="button" data-acao="ag-dia" data-id="1" aria-label="Próximo dia">›</button>
-      ${ehHoje ? '' : '<button class="bg" type="button" data-acao="ag-dia" data-id="0">Hoje</button>'}</div>`;
+      ${ehHoje ? '' : '<button class="bg" type="button" data-acao="ag-dia" data-id="0">Hoje</button>'}
+      ${a && a.dia === dia && !a.carregando && !a.folga ? '<button class="bg ag-marcar-folga" type="button" data-acao="ag-folga" data-id="Feriado municipal">Marcar como feriado ou folga</button>' : ''}</div>`;
     const topo = cabecalho('Rotinas e tarefas', 'Agenda', '<button class="bp" type="button" data-acao="ag-nova">Nova tarefa</button>');
     let corpo;
     if (!a || a.carregando || a.dia !== dia) corpo = '<p class="es-prog">Carregando a agenda…</p>';
     else if (a.erro) corpo = `<p class="es-prog erro">${esc(a.erro)}</p>`;
+    else if (a.folga) corpo = folgaHtml(a);
     else if (!(a.tarefas || []).length) corpo = vazio('Nada na agenda deste dia. Toque em "Nova tarefa" para colocar uma rotina ou um lembrete.');
     else {
       const ts = a.tarefas, feitas = ts.filter(feita).length;
@@ -159,6 +174,17 @@ registrarFormulario('form-agenda', () => executar(async () => {
 
 registrarAcoes({
   'ag-ir': () => { Object.assign(estado, { tela: 'agenda', agendaDia: null, modal: null, menuAberto: false }); desenhar(); },
+  'ag-ir-dia': (el) => { estado.agendaDia = el.dataset.id === hoje() ? null : el.dataset.id; estado.tela = 'agenda'; desenhar(); },
+  'ag-folga': (el) => executar(async () => {
+    let nome = el.dataset.id;
+    if (nome) {
+      nome = window.prompt('Qual o motivo? (ex.: Feriado municipal, Folga, Férias)', nome);
+      if (nome === null || !nome.trim()) return;
+    }
+    await estado.api.agendaFolga(diaAtual(), nome || '');
+    avisar(nome ? `${extenso(diaAtual()).replace(/^./, (c) => c.toUpperCase())} marcado como "${nome.trim()}". As tarefas passam para o próximo dia de trabalho.` : 'O dia voltou a ser de trabalho.');
+    await carregar(diaAtual());
+  }),
   'ag-dia': (el) => { const n = Number(el.dataset.id); estado.agendaDia = n === 0 ? null : somaDias(diaAtual(), n); desenhar(); },
   'ag-marcar': (el) => executar(async () => {
     const a = estado.agenda; const t = (a?.tarefas || []).find((x) => x.id === Number(el.dataset.id));

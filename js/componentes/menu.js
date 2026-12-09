@@ -2,14 +2,14 @@
 // DUPLICA · componentes/menu.js
 // Menu lateral: marca, empresa, telas que a pessoa pode ver e botão Sair.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=45a7370';
-import { NOME_PAPEL } from '../nucleo/regras.js?v=45a7370';
-import { registrarAcoes, registrarCampo } from '../nucleo/eventos.js?v=45a7370';
-import { desenhar } from '../nucleo/desenhar.js?v=45a7370';
-import { telasDe, AREAS, AREA_DO_SETOR } from '../telas/index.js?v=45a7370';
-import { ICONE } from './icones.js?v=45a7370';
-import { esc } from '../util/formato.js?v=45a7370';
-import { temaAtual, alternarTema, LUA, SOL } from '../util/tema.js?v=45a7370';
+import { estado } from '../nucleo/estado.js?v=f50f506';
+import { NOME_PAPEL } from '../nucleo/regras.js?v=f50f506';
+import { registrarAcoes, registrarCampo } from '../nucleo/eventos.js?v=f50f506';
+import { desenhar } from '../nucleo/desenhar.js?v=f50f506';
+import { telasDe, AREAS, AREA_DO_SETOR } from '../telas/index.js?v=f50f506';
+import { ICONE } from './icones.js?v=f50f506';
+import { esc } from '../util/formato.js?v=f50f506';
+import { temaAtual, alternarTema, LUA, SOL } from '../util/tema.js?v=f50f506';
 
 // Ícone e grupo de cada tela no menu lateral (PC)
 const IC_MENU = {

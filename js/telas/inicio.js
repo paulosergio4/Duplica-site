@@ -5,12 +5,12 @@
 // acontecimento, em ordem. É a primeira tela no celular.
 // Quem vê: quem vê o Recebimento, as Transferências ou Validade e perdas.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=45a7370';
-import { registrarAcoes, avisar } from '../nucleo/eventos.js?v=45a7370';
-import { desenhar } from '../nucleo/desenhar.js?v=45a7370';
-import { toastHtml } from '../componentes/comuns.js?v=45a7370';
-import { esc, brl, hojeExtenso, hojeISO } from '../util/formato.js?v=45a7370';
-import { agendaResumoHtml } from './agenda.js?v=45a7370';
+import { estado } from '../nucleo/estado.js?v=f50f506';
+import { registrarAcoes, avisar } from '../nucleo/eventos.js?v=f50f506';
+import { desenhar } from '../nucleo/desenhar.js?v=f50f506';
+import { toastHtml } from '../componentes/comuns.js?v=f50f506';
+import { esc, brl, hojeExtenso, hojeISO } from '../util/formato.js?v=f50f506';
+import { agendaResumoHtml } from './agenda.js?v=f50f506';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const podeCD = (p) => ehFiscal(p) || p.setor === 'Recebimento';

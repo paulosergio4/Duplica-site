@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=45a7370';
-import { dvChave } from '../util/chave.js?v=45a7370';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=f50f506';
+import { dvChave } from '../util/chave.js?v=f50f506';
 
 const CHAVE = 'duplica-demo-v2';
 const SESSAO = 'duplica-demo-sessao';
@@ -764,6 +764,9 @@ export const apiDemo = {
       d.agendaFeitas = {}; salvar(d);
     }
     const dt = new Date(dia + 'T12:00:00'), dow = dt.getDay(), ult = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
+    d.agendaFolgas = d.agendaFolgas || {};
+    const semTrab = (iso) => { const x = new Date(iso + 'T12:00:00'); return d.agendaFolgas[iso] || (x.getDay() === 0 || x.getDay() === 6 ? 'Fim de semana' : (iso.slice(5) === '12-25' ? 'Feriado: Natal' : null)); };
+    if (semTrab(dia)) { let px = new Date(dia + 'T12:00:00'); do { px.setDate(px.getDate() + 1); } while (semTrab(px.toLocaleDateString('sv-SE'))); return { dia, folga: semTrab(dia), proximo: px.toLocaleDateString('sv-SE'), minha_folga: !!d.agendaFolgas[dia], tarefas: [] }; }
     const vale = (t) => t.ativo !== false && (t.data ? t.data === dia : t.dia_mes ? Math.min(t.dia_mes, ult) === dt.getDate() : (t.dias || [0, 1, 2, 3, 4, 5, 6]).includes(dow));
     const tarefas = d.agenda.filter(vale).map((t) => ({ ...t, feito: !!d.agendaFeitas[`${t.id}|${dia}`], auto_ok: false }))
       .sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99') || a.id - b.id);
@@ -780,6 +783,10 @@ export const apiDemo = {
     if (t.id) Object.assign(d.agenda.find((x) => x.id === t.id), reg);
     else d.agenda.push({ id: Math.max(0, ...d.agenda.map((x) => x.id)) + 1, ...reg });
     salvar(d); return t.id;
+  },
+  async agendaFolga(dia, nome) {
+    eu(); const d = carregar(); d.agendaFolgas = d.agendaFolgas || {};
+    if (nome) d.agendaFolgas[dia] = nome; else delete d.agendaFolgas[dia]; salvar(d);
   },
   async agendaExcluir(id) {
     eu(); const d = carregar(); const t = (d.agenda || []).find((x) => x.id === id); if (t) t.ativo = false; salvar(d);

@@ -354,3 +354,8 @@ main{flex:999 1 560px;min-width:0;padding-block:28px 48px;padding-left:max(16px,
   .ag-nav{padding:14px 16px}
 }
 .ag-duas>*{min-width:0}.ag-duas .inp{width:100%;min-width:0}
+.ag-folga{display:flex;flex-direction:column;gap:6px;margin:16px 20px 20px;padding:18px 20px;border-radius:14px;background:var(--azul-bg);color:var(--azul-txt)}
+.ag-folga b{font-size:18px}
+.ag-folga span{font-size:14px}
+.ag-folga-bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.ag-marcar-folga{margin-left:auto}
