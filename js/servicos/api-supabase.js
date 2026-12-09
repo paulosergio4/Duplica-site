@@ -7,8 +7,8 @@
 // Usuários → função "usuarios" no servidor          (supabase/functions/usuarios)
 // =====================================================================
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { CONFIG } from '../config.js?v=72872d0';
-import { normalizarLogin } from '../util/formato.js?v=72872d0';
+import { CONFIG } from '../config.js?v=7cc48f3';
+import { normalizarLogin } from '../util/formato.js?v=7cc48f3';
 
 // login guardado só nesta aba (sessionStorage): fechou a aba ou o navegador, pede usuário e senha de novo
 let guarda;
@@ -503,6 +503,19 @@ export const apiSupabase = {
   },
   async estoqueDiagnostico() {
     const { data, error } = await sb.rpc('estoque_diagnostico'); falha(error); return data;
+  },
+  async agendaDia(dia) {
+    const { data, error } = await sb.rpc('agenda_dia', { p_dia: dia }); falha(error); return data;
+  },
+  async agendaMarcar(id, dia, feito) {
+    const { error } = await sb.rpc('agenda_marcar', { p_id: id, p_dia: dia, p_feito: !!feito }); falha(error);
+  },
+  async agendaSalvar(t) {
+    const { data, error } = await sb.rpc('agenda_salvar', { p_id: t.id, p_titulo: t.titulo, p_detalhe: t.detalhe || '', p_hora: t.hora || '',
+      p_dias: t.dias, p_dia_mes: t.diaMes, p_data: t.data, p_tela: t.tela || '', p_aba: t.aba || '' }); falha(error); return data;
+  },
+  async agendaExcluir(id) {
+    const { error } = await sb.rpc('agenda_excluir', { p_id: id }); falha(error);
   },
   async linhaDoTempo(dia) {
     const { data, error } = await sb.rpc('linha_do_tempo', { p_dia: dia }); falha(error); return data;

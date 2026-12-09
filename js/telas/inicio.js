@@ -5,11 +5,12 @@
 // acontecimento, em ordem. É a primeira tela no celular.
 // Quem vê: quem vê o Recebimento, as Transferências ou Validade e perdas.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=72872d0';
-import { registrarAcoes, avisar } from '../nucleo/eventos.js?v=72872d0';
-import { desenhar } from '../nucleo/desenhar.js?v=72872d0';
-import { toastHtml } from '../componentes/comuns.js?v=72872d0';
-import { esc, brl, hojeExtenso, hojeISO } from '../util/formato.js?v=72872d0';
+import { estado } from '../nucleo/estado.js?v=7cc48f3';
+import { registrarAcoes, avisar } from '../nucleo/eventos.js?v=7cc48f3';
+import { desenhar } from '../nucleo/desenhar.js?v=7cc48f3';
+import { toastHtml } from '../componentes/comuns.js?v=7cc48f3';
+import { esc, brl, hojeExtenso, hojeISO } from '../util/formato.js?v=7cc48f3';
+import { agendaResumoHtml } from './agenda.js?v=7cc48f3';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const podeCD = (p) => ehFiscal(p) || p.setor === 'Recebimento';
@@ -146,6 +147,7 @@ export const telaInicio = {
       <div class="ini-topo"><span>${esc(hojeExtenso())}</span><h1>${ola}, ${esc(p.nome.split(' ')[0])}</h1></div>
       <span class="ini-rot">Para fazer hoje</span>
       <div class="ini-lista">${cartoes}</div>${emDiaHtml}
+      ${agendaResumoHtml()}
       ${linhaDoTempoHtml()}
     </div>`;
   },

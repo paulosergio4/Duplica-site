@@ -4,32 +4,33 @@
 // Para criar uma tela nova: copie um arquivo desta pasta, mude o "id",
 // "rotulo", "visivel" e "render", e acrescente aqui.
 // =====================================================================
-import { telaFiscal } from './fiscal.js?v=72872d0';
-import { telaFinanceiro } from './financeiro.js?v=72872d0';
-import { telaCalendario } from './calendario.js?v=72872d0';
-import { telaContasFixas } from './contas-fixas.js?v=72872d0';
-import { telaContabilidade } from './contabilidade.js?v=72872d0';
-import { telaUsuarios } from './usuarios.js?v=72872d0';
-import { telaFiliais } from './filiais.js?v=72872d0';
-import { telaRecebimento } from './recebimento.js?v=72872d0';
-import { telaTransferencias } from './transferencias.js?v=72872d0';
-import { telaEntrada } from './entrada.js?v=72872d0';
-import { telaValidade } from './validade.js?v=72872d0';
-import { telaInicio } from './inicio.js?v=72872d0';
-import { telaEstoque } from './estoque.js?v=72872d0';
-import { telaClientes } from './clientes.js?v=72872d0';
-import { estado } from '../nucleo/estado.js?v=72872d0';
+import { telaFiscal } from './fiscal.js?v=7cc48f3';
+import { telaFinanceiro } from './financeiro.js?v=7cc48f3';
+import { telaCalendario } from './calendario.js?v=7cc48f3';
+import { telaContasFixas } from './contas-fixas.js?v=7cc48f3';
+import { telaContabilidade } from './contabilidade.js?v=7cc48f3';
+import { telaUsuarios } from './usuarios.js?v=7cc48f3';
+import { telaFiliais } from './filiais.js?v=7cc48f3';
+import { telaRecebimento } from './recebimento.js?v=7cc48f3';
+import { telaTransferencias } from './transferencias.js?v=7cc48f3';
+import { telaEntrada } from './entrada.js?v=7cc48f3';
+import { telaValidade } from './validade.js?v=7cc48f3';
+import { telaInicio } from './inicio.js?v=7cc48f3';
+import { telaAgenda } from './agenda.js?v=7cc48f3';
+import { telaEstoque } from './estoque.js?v=7cc48f3';
+import { telaClientes } from './clientes.js?v=7cc48f3';
+import { estado } from '../nucleo/estado.js?v=7cc48f3';
 
-export const TELAS = [telaInicio, telaFiscal, telaRecebimento, telaEntrada, telaTransferencias, telaValidade, telaEstoque, telaClientes, telaFinanceiro, telaCalendario, telaContasFixas, telaContabilidade, telaUsuarios, telaFiliais];
+export const TELAS = [telaInicio, telaAgenda, telaFiscal, telaRecebimento, telaEntrada, telaTransferencias, telaValidade, telaEstoque, telaClientes, telaFinanceiro, telaCalendario, telaContasFixas, telaContabilidade, telaUsuarios, telaFiliais];
 
 /** Telas que a pessoa logada pode ver */
 // Cada setor vê só as telas da área dele. Todas as telas: só o gerente
 // (papel "gerente": acesso total). Usuários: também o admin do setor.
 export const TELAS_DO_SETOR = {
-  Recebimento: ['inicio', 'receber', 'transferir', 'validade', 'estoque'],
-  Fiscal: ['fiscal', 'entrada', 'contas-fixas'],
-  Financeiro: ['financeiro', 'calendario', 'contas-fixas'],
-  Contabilidade: ['contabilidade'],
+  Recebimento: ['inicio', 'agenda', 'receber', 'transferir', 'validade', 'estoque'],
+  Fiscal: ['fiscal', 'entrada', 'contas-fixas', 'agenda'],
+  Financeiro: ['financeiro', 'calendario', 'contas-fixas', 'agenda'],
+  Contabilidade: ['contabilidade', 'agenda'],
 };
 const setorPermite = (p, id) => (estado.empresa?.gerencia
   ? id === 'clientes'               // conta de gerência do dono: só o painel de clientes
@@ -47,10 +48,10 @@ export const telasDe = (perfil) => TELAS.filter((t) => t.visivel(perfil));
 // Cada setor tem a sua área, só com as telas dele. Quem vê mais de uma área
 // (gerente, Fiscal) troca de área no seletor do topo do menu.
 export const AREAS = [
-  ['cd', 'CD (recebimento e estoque)', ['inicio', 'receber', 'transferir', 'validade', 'estoque', 'entrada']],
-  ['fiscal', 'Fiscal', ['fiscal', 'entrada', 'contas-fixas']],
-  ['financeiro', 'Financeiro', ['financeiro', 'calendario', 'contas-fixas']],
-  ['contabilidade', 'Contabilidade', ['contabilidade']],
+  ['cd', 'CD (recebimento e estoque)', ['inicio', 'agenda', 'receber', 'transferir', 'validade', 'estoque', 'entrada']],
+  ['fiscal', 'Fiscal', ['fiscal', 'entrada', 'contas-fixas', 'agenda']],
+  ['financeiro', 'Financeiro', ['financeiro', 'calendario', 'contas-fixas', 'agenda']],
+  ['contabilidade', 'Contabilidade', ['contabilidade', 'agenda']],
   ['admin', 'Administração', ['usuarios', 'filiais', 'clientes']],
 ];
 export const AREA_DO_SETOR = { Recebimento: 'cd', Fiscal: 'fiscal', Financeiro: 'financeiro', Contabilidade: 'contabilidade' };

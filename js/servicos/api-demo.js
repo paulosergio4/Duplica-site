@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=72872d0';
-import { dvChave } from '../util/chave.js?v=72872d0';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=7cc48f3';
+import { dvChave } from '../util/chave.js?v=7cc48f3';
 
 const CHAVE = 'duplica-demo-v2';
 const SESSAO = 'duplica-demo-sessao';
@@ -750,6 +750,39 @@ export const apiDemo = {
     eu(); const e = carregar().estoque || [];
     return e.filter((x) => x.loja === loja && x.quantidade < 0).sort((a, b) => a.quantidade - b.quantidade)
       .map((x) => ({ ...x, outras: e.filter((o) => o.item === x.item && o.loja !== loja && o.quantidade > 0).sort((a, b) => b.quantidade - a.quantidade).map((o) => ({ loja: o.loja, quantidade: o.quantidade })) }));
+  },
+  async agendaDia(dia) {
+    eu(); const d = carregar();
+    if (!d.agenda) {
+      d.agenda = [
+        { id: 1, titulo: 'Subir o relatório de estoque no Duplica', detalhe: 'Exportar do Avanço com a coluna MediaV', hora: '07:30', dias: [1, 2, 3, 4, 5, 6], tela: 'estoque', aba: 'diagnostico', auto: 'estoque' },
+        { id: 2, titulo: 'Ver a Reposição e criar as transferências do CD', hora: '08:00', dias: [1, 2, 3, 4, 5, 6], tela: 'estoque', aba: 'reposicao', auto: 'transf-criada' },
+        { id: 3, titulo: 'Contagem cíclica da curva A', detalhe: 'A lista do dia na planilha de contagem', hora: '10:00', dias: [1, 2, 3, 4, 5] },
+        { id: 4, titulo: 'Emitir as notas das transferências do dia', hora: '16:00', dias: [1, 2, 3, 4, 5, 6], tela: 'transferir', auto: 'transf-nota' },
+        { id: 5, titulo: 'Revisar os parados há 60 dias', hora: '10:30', dia_mes: 1, tela: 'estoque', aba: 'diagnostico' },
+      ];
+      d.agendaFeitas = {}; salvar(d);
+    }
+    const dt = new Date(dia + 'T12:00:00'), dow = dt.getDay(), ult = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
+    const vale = (t) => t.ativo !== false && (t.data ? t.data === dia : t.dia_mes ? Math.min(t.dia_mes, ult) === dt.getDate() : (t.dias || [0, 1, 2, 3, 4, 5, 6]).includes(dow));
+    const tarefas = d.agenda.filter(vale).map((t) => ({ ...t, feito: !!d.agendaFeitas[`${t.id}|${dia}`], auto_ok: false }))
+      .sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99') || a.id - b.id);
+    return { dia, tarefas };
+  },
+  async agendaMarcar(id, dia, feito) {
+    eu(); const d = carregar(); d.agendaFeitas = d.agendaFeitas || {};
+    if (feito) d.agendaFeitas[`${id}|${dia}`] = new Date().toISOString(); else delete d.agendaFeitas[`${id}|${dia}`];
+    salvar(d);
+  },
+  async agendaSalvar(t) {
+    eu(); const d = carregar(); d.agenda = d.agenda || [];
+    const reg = { titulo: t.titulo, detalhe: t.detalhe || null, hora: t.hora || null, dias: t.data || t.diaMes ? null : t.dias, dia_mes: t.data ? null : t.diaMes, data: t.data || null, tela: t.tela || null, aba: t.aba || null };
+    if (t.id) Object.assign(d.agenda.find((x) => x.id === t.id), reg);
+    else d.agenda.push({ id: Math.max(0, ...d.agenda.map((x) => x.id)) + 1, ...reg });
+    salvar(d); return t.id;
+  },
+  async agendaExcluir(id) {
+    eu(); const d = carregar(); const t = (d.agenda || []).find((x) => x.id === id); if (t) t.ativo = false; salvar(d);
   },
   async linhaDoTempo(dia) {
     eu(); const d = carregar(); const ev = [];
