@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=2822d88';
-import { dvChave } from '../util/chave.js?v=2822d88';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=72872d0';
+import { dvChave } from '../util/chave.js?v=72872d0';
 
 const CHAVE = 'duplica-demo-v2';
 const SESSAO = 'duplica-demo-sessao';
@@ -750,6 +750,18 @@ export const apiDemo = {
     eu(); const e = carregar().estoque || [];
     return e.filter((x) => x.loja === loja && x.quantidade < 0).sort((a, b) => a.quantidade - b.quantidade)
       .map((x) => ({ ...x, outras: e.filter((o) => o.item === x.item && o.loja !== loja && o.quantidade > 0).sort((a, b) => b.quantidade - a.quantidade).map((o) => ({ loja: o.loja, quantidade: o.quantidade })) }));
+  },
+  async linhaDoTempo(dia) {
+    eu(); const d = carregar(); const ev = [];
+    const doDia = (ts) => ts && new Date(ts).toLocaleDateString('sv-SE') === dia;
+    const loja = (id) => ((d.filiais || []).find((f) => f.id === id)?.nome || '').replace(/^loja\s*(\d+).*/i, 'Loja $1');
+    for (const t of d.transferencias || []) {
+      if (doDia(t.criado_em) && t.situacao !== 'cancelada') ev.push({ em: t.criado_em, tipo: 'transf', titulo: `Transferência criada · ${loja(t.destino_id)}`, sub: `Nº ${t.id}`, linhas: [], tela: 'transferir', aba: '' });
+      if (doDia(t.enviado_em)) ev.push({ em: t.enviado_em, tipo: 'transf-ok', titulo: `Transferência separada · ${loja(t.destino_id)}`, sub: `Nº ${t.id}`, linhas: [], tela: 'transferir', aba: '' });
+    }
+    for (const p of d.perdas || []) if (doDia(p.criado_em)) ev.push({ em: p.criado_em, tipo: 'perda', titulo: `Perdas · ${p.motivo} · ${loja(p.filial_id)}`, sub: '1 etiqueta', linhas: [{ a: p.descricao, b: String(p.quantidade).replace('.', ',') }], tela: 'validade', aba: 'perdas' });
+    for (const r of d.recebimentos || []) if (doDia(r.feito_em)) ev.push({ em: r.feito_em, tipo: 'recebida', titulo: 'Mercadoria recebida', sub: r.nome || '', linhas: [], tela: 'receber', aba: '' });
+    return { dia, eventos: ev.sort((a, b) => String(a.em).localeCompare(String(b.em))) };
   },
   async estoqueReposicao(top = 50, frescos = false) {
     eu(); const d = carregar(); const est = d.estoque || [];

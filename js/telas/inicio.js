@@ -1,14 +1,15 @@
 // =====================================================================
 // DUPLICA · telas/inicio.js
 // Início: o que fazer hoje, em cartões grandes (cada um abre a tela certa)
-// e um resumo de ontem. É a primeira tela no celular.
+// e a linha do tempo do dia (hoje ou ontem): hora, ícone e um cartão por
+// acontecimento, em ordem. É a primeira tela no celular.
 // Quem vê: quem vê o Recebimento, as Transferências ou Validade e perdas.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=2822d88';
-import { registrarAcoes, avisar } from '../nucleo/eventos.js?v=2822d88';
-import { desenhar } from '../nucleo/desenhar.js?v=2822d88';
-import { toastHtml } from '../componentes/comuns.js?v=2822d88';
-import { esc, brl, hojeExtenso, hojeISO } from '../util/formato.js?v=2822d88';
+import { estado } from '../nucleo/estado.js?v=72872d0';
+import { registrarAcoes, avisar } from '../nucleo/eventos.js?v=72872d0';
+import { desenhar } from '../nucleo/desenhar.js?v=72872d0';
+import { toastHtml } from '../componentes/comuns.js?v=72872d0';
+import { esc, brl, hojeExtenso, hojeISO } from '../util/formato.js?v=72872d0';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const podeCD = (p) => ehFiscal(p) || p.setor === 'Recebimento';
@@ -20,8 +21,51 @@ const ICONES = {
   relogio: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/>',
   lixo: '<path d="M4 7h16"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>',
   nota: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/>',
+  caixa: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+  check: '<path d="M20 6L9 17l-5-5"/>',
+  entrar: '<path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M21 3v18"/>',
+  barras: '<path d="M4 6v12M8 6v12M11 6v12M15 6v12M18 6v12M20 6v12"/>',
 };
-const icone = (k) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[k]}</svg>`;
+// linha do tempo: ícone e cor de cada tipo de acontecimento
+const TIPOS = {
+  estoque: ['caixa', 'azul'], nota: ['nota', 'amarelo'], recebida: ['caminhao', 'verde'], conferida: ['check', 'verde'],
+  entrada: ['entrar', 'petroleo'], transf: ['setas', 'turquesa'], 'transf-ok': ['caixa', 'turquesa'], 'transf-nota': ['nota', 'turquesa'],
+  perda: ['lixo', 'vermelho'], baixa: ['check', 'cinza'], validade: ['relogio', 'laranja'], boleto: ['barras', 'roxo'],
+};
+const icone = (k, t = 24) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[k]}</svg>`;
+
+// ---------- linha do tempo do dia ----------
+const diaISO = (q) => { const d = new Date(); if (q === 'ontem') d.setDate(d.getDate() - 1); return d.toLocaleDateString('sv-SE'); };
+async function carregarLinha(qual) {
+  const dia = diaISO(qual);
+  estado.iniLinha = { dia, carregando: true };
+  desenhar();
+  try { estado.iniLinha = { dia, ...(await estado.api.linhaDoTempo(dia)) }; }
+  catch (e) { estado.iniLinha = { dia, erro: e.message }; }
+  desenhar();
+}
+function linhaDoTempoHtml() {
+  const qual = estado.iniDia === 'ontem' ? 'ontem' : 'hoje';
+  const l = estado.iniLinha;
+  if (!l || l.dia !== diaISO(qual)) { if (!l?.carregando) setTimeout(() => carregarLinha(qual), 0); }
+  const chips = `<div class="chips" role="group" aria-label="Dia">
+      <button type="button" data-acao="ini-dia" data-id="hoje" aria-pressed="${qual === 'hoje'}">Hoje</button>
+      <button type="button" data-acao="ini-dia" data-id="ontem" aria-pressed="${qual === 'ontem'}">Ontem</button></div>`;
+  const topo = `<div class="ldt-topo"><span class="ini-rot">Linha do tempo</span>${chips}</div>`;
+  if (!l || l.carregando || l.dia !== diaISO(qual)) return `${topo}<p class="ini-vazio ldt-msg">Montando a linha do tempo…</p>`;
+  if (l.erro) return `${topo}<p class="ini-vazio ldt-msg">${esc(l.erro)}</p>`;
+  const ev = l.eventos || [];
+  if (!ev.length) return `${topo}<p class="ini-vazio ldt-msg">${qual === 'hoje' ? 'Nada registrado hoje ainda.' : 'Nada registrado ontem.'}</p>`;
+  const hora = (ts) => new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return `${topo}<ol class="ldt">${ev.map((e) => {
+    const [ic, cor] = TIPOS[e.tipo] || ['nota', 'cinza'];
+    const linhas = (e.linhas || []).length ? `<span class="ldt-linhas">${e.linhas.map((x) => `<span><span>${esc(x.a || '')}</span><b class="num">${esc(x.b || '')}</b></span>`).join('')}</span>` : '';
+    return `<li class="ldt-item"><time class="ldt-hora num" datetime="${esc(e.em)}">${hora(e.em)}</time>
+      <span class="ldt-ic c-${cor}" aria-hidden="true">${icone(ic, 18)}</span>
+      <button type="button" class="ldt-cartao" data-acao="ini-abrir" data-id="${esc(e.tela)}" data-aba="${esc(e.aba || '')}">
+        <b>${esc(e.titulo)}</b>${e.sub ? `<small>${esc(e.sub)}</small>` : ''}${linhas}</button></li>`;
+  }).join('')}</ol>`;
+}
 
 let carregando = false;
 async function carregarExtras() {
@@ -98,29 +142,18 @@ export const telaInicio = {
       : pendentes.length ? pendentes.map((t) => t.c()).join('') : '<p class="ini-vazio">Tudo em dia. Nada pendente agora.</p>';
     const emDiaHtml = estado.inicioCarregado && pendentes.length && emDia.length ? `<p class="ini-emdia">Em dia: ${esc(emDia.join(', '))}.</p>` : '';
 
-    // ontem
-    const ontem = new Date(); ontem.setDate(ontem.getDate() - 1); const iOntem = ontem.toISOString().slice(0, 10);
-    const doDia = (ts) => ts && new Date(ts).toLocaleDateString('sv-SE') === iOntem;
-    const recOntem = (estado.recebimentos || []).filter((r) => doDia(r.feito_em)).length;
-    const trOntem = transf.filter((t) => doDia(t.enviado_em)).length;
-    const peOntem = (estado.vpPerdas || []).filter((r) => doDia(r.criado_em)).length;
-
     return toastHtml() + `<div class="inicio">
       <div class="ini-topo"><span>${esc(hojeExtenso())}</span><h1>${ola}, ${esc(p.nome.split(' ')[0])}</h1></div>
       <span class="ini-rot">Para fazer hoje</span>
       <div class="ini-lista">${cartoes}</div>${emDiaHtml}
-      <span class="ini-rot">Ontem</span>
-      <div class="ini-ontem">
-        <div><b class="num">${recOntem}</b><span>notas recebidas</span></div>
-        <div><b class="num">${trOntem}</b><span>transferências</span></div>
-        <div><b class="num">${peOntem}</b><span>perdas</span></div>
-      </div>
+      ${linhaDoTempoHtml()}
     </div>`;
   },
 };
 
 registrarAcoes({
-  'ini-recarregar': () => { estado.inicioCarregado = false; desenhar(); },
+  'ini-recarregar': () => { estado.inicioCarregado = false; estado.iniLinha = null; desenhar(); },
+  'ini-dia': (el) => { estado.iniDia = el.dataset.id; desenhar(); },
   // abre a tela (e a aba certa) do cartão
   'ini-abrir': (el) => {
     if (el.dataset.id === 'validade' && el.dataset.aba) estado.vpAba = el.dataset.aba;

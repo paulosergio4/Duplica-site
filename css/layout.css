@@ -290,3 +290,26 @@ main{flex:999 1 560px;min-width:0;padding-block:28px 48px;padding-left:max(16px,
 @media (prefers-reduced-motion:reduce){.menu.aberto{animation:none!important}}
 .menu-topo{display:none}
 @media (max-width:900px){.app:has(.abas-baixo) .menu-topo{display:flex}}
+/* linha do tempo do dia (Início) */
+.ldt-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;max-width:720px}
+.ldt-topo .ini-rot{margin:0}
+.ldt-msg{margin-top:4px}
+.ldt{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;max-width:720px}
+.ldt-item{position:relative;display:grid;grid-template-columns:44px 34px minmax(0,1fr);align-items:center;column-gap:12px}
+.ldt-item::before{content:"";position:absolute;left:73px;top:-10px;bottom:-10px;width:2px;background:var(--linha)}
+.ldt-item:first-child::before{top:50%}
+.ldt-item:last-child::before{bottom:50%}
+.ldt-item:only-child::before{display:none}
+.ldt-hora{font-size:13px;font-weight:600;color:var(--terra);text-align:right}
+.ldt-ic{position:relative;z-index:1;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 0 0 4px var(--salvia)}
+.ldt-ic.c-azul{background:#3B7DDD}.ldt-ic.c-amarelo{background:#D9A21B}.ldt-ic.c-verde{background:#1FA45A}
+.ldt-ic.c-turquesa{background:#13A3A0}.ldt-ic.c-vermelho{background:#E0533D}.ldt-ic.c-cinza{background:#7E8C9B}
+.ldt-ic.c-laranja{background:#EC7B24}.ldt-ic.c-roxo{background:#7C5CD6}.ldt-ic.c-petroleo{background:#1B4F80}
+.ldt-cartao{display:flex;flex-direction:column;gap:3px;width:100%;padding:14px 16px;border:1px solid var(--linha);border-radius:14px;background:var(--creme);color:var(--cafe);text-align:left;font:inherit;cursor:pointer}
+.ldt-cartao:hover{background:var(--hover)}
+.ldt-cartao>b{font-size:15px;font-weight:700}
+.ldt-cartao>small{font-size:13px;color:var(--terra);overflow-wrap:anywhere}
+.ldt-linhas{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.ldt-linhas>span{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.ldt-linhas>span>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ldt-linhas b{font-weight:600;color:var(--terra);white-space:nowrap}
