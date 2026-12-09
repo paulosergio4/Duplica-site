@@ -8,11 +8,11 @@
 //   Aba Licenças:  licenças do Transfera: emitir, baixar o licenca.lic,
 //                  renovar, revogar e reativar.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=fe25589';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=fe25589';
-import { desenhar } from '../nucleo/desenhar.js?v=fe25589';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=fe25589';
-import { esc, brl, dataBR, hojeISO } from '../util/formato.js?v=fe25589';
+import { estado } from '../nucleo/estado.js?v=5178f2f';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=5178f2f';
+import { desenhar } from '../nucleo/desenhar.js?v=5178f2f';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=5178f2f';
+import { esc, brl, dataBR, hojeISO } from '../util/formato.js?v=5178f2f';
 
 const PLANOS = { boletos: 'Boletos', cd: 'CD', completo: 'Completo' };
 const PRECO = { boletos: 99, cd: 199, completo: 279 };       // por loja, por mês (os mesmos da página de vendas)

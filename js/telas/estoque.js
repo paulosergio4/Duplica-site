@@ -10,13 +10,13 @@
 // depois de cada balanço ou uma vez por semana.
 // Quem vê: CD (Recebimento), Fiscal e gerente.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=fe25589';
-import { registrarAcoes, registrarCampo, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=fe25589';
-import { desenhar } from '../nucleo/desenhar.js?v=fe25589';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=fe25589';
-import { esc, brl, plural, dataHoraBR } from '../util/formato.js?v=fe25589';
-import { diagnosticoHtml, limparDiagnostico } from './estoque-diagnostico.js?v=fe25589';
-import { reposicaoHtml, limparReposicao } from './estoque-reposicao.js?v=fe25589';
+import { estado } from '../nucleo/estado.js?v=5178f2f';
+import { registrarAcoes, registrarCampo, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=5178f2f';
+import { desenhar } from '../nucleo/desenhar.js?v=5178f2f';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=5178f2f';
+import { esc, brl, plural, dataHoraBR } from '../util/formato.js?v=5178f2f';
+import { diagnosticoHtml, limparDiagnostico } from './estoque-diagnostico.js?v=5178f2f';
+import { reposicaoHtml, limparReposicao } from './estoque-reposicao.js?v=5178f2f';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const numeroLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;
@@ -149,6 +149,14 @@ function procurar() {
 const dataIso = (t) => { const m = /^(\d{2})\/(\d{2})\/(\d{2,4})$/.exec(String(t || '').trim()); if (!m || m[1] === '00') return ''; const a = m[3].length === 2 ? '20' + m[3] : m[3]; return `${a}-${m[2]}-${m[1]}`; };
 const numero = (t) => { const v = Number(String(t || '').trim().replace(/\./g, '').replace(',', '.')); return Number.isFinite(v) ? v : 0; };
 
+/** Custo da linha: o Pmz (custo médio) quando vem no relatório; senão a coluna Preco/Custo.
+ *  No relatório do Avanço, Preco = PrCus = preço de venda, então só o Pmz é custo de verdade. */
+function custoDaLinha(x, c) {
+  const pmz = c.pz >= 0 ? numero(x[c.pz]) : 0;
+  if (pmz > 0) return pmz;
+  return c.p >= 0 ? numero(x[c.p]) : null;
+}
+
 /** Lê o relatório de estoque do Avanço (separado por ;) e devolve as linhas que interessam */
 export function lerEstoque(texto) {
   const linhas = texto.replace(/^\ufeff/, '').split(/\r?\n/);
@@ -167,7 +175,7 @@ export function lerEstoque(texto) {
   }
   const col = (...nomes) => { for (const n of nomes) { const i = cab.indexOf(n); if (i >= 0) return i; } return -1; };
   const c = { l: col('lj', 'loja'), i: col('item'), d: col('descricao'), e: col('ean'), u: col('un', 'unidade'), q: col('quant', 'quantidade', 'estoque'),
-    p: col('preco', 'custo'), pv: col('prven', 'precovenda'), mv: col('mediav'), v: col('ultven'), ub: col('ultcomp') };
+    p: col('preco', 'custo'), pz: col('pmz'), pv: col('prven', 'precovenda'), mv: col('mediav'), v: col('ultven'), ub: col('ultcomp') };
   const out = [];
   for (let k = topo + 1; k < linhas.length; k++) {
     const x = linhas[k].split(sep).map((v) => v.replace(/^"|"$/g, ''));
@@ -175,7 +183,7 @@ export function lerEstoque(texto) {
     const loja = Number(x[c.l]);
     if (!loja || loja === 10) continue;                        // loja 10 = base de preço
     out.push({ l: loja, i: x[c.i].trim(), d: (x[c.d] || '').trim(), e: (x[c.e] || '').trim(), u: (x[c.u] || '').trim(),
-      q: numero(x[c.q]), c: c.p >= 0 ? numero(x[c.p]) : null, pv: c.pv >= 0 ? numero(x[c.pv]) : null, mv: c.mv >= 0 ? numero(x[c.mv]) : null, v: dataIso(x[c.v]), p: dataIso(x[c.ub]) });
+      q: numero(x[c.q]), c: custoDaLinha(x, c), pv: c.pv >= 0 ? numero(x[c.pv]) : null, mv: c.mv >= 0 ? numero(x[c.mv]) : null, v: dataIso(x[c.v]), p: dataIso(x[c.ub]) });
   }
   return out;
 }

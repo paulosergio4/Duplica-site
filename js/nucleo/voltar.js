@@ -7,9 +7,9 @@
 //   3. na tela inicial, o primeiro "voltar" avisa e o segundo (em até 2,5 s) sai.
 // Funciona guardando sempre uma entrada a mais no histórico do navegador.
 // =====================================================================
-import { estado } from './estado.js?v=fe25589';
-import { avisar } from './eventos.js?v=fe25589';
-import { telasDe, telaInicial } from '../telas/index.js?v=fe25589';
+import { estado } from './estado.js?v=5178f2f';
+import { avisar } from './eventos.js?v=5178f2f';
+import { telasDe, telaInicial } from '../telas/index.js?v=5178f2f';
 
 let pilha = [];          // telas visitadas antes da atual
 let ultima = null;       // tela do último desenho
