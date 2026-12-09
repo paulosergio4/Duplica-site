@@ -1,16 +1,16 @@
 // =====================================================================
 // DUPLICA · telas/inicio.js
 // Início: o que fazer hoje, em cartões grandes (cada um abre a tela certa)
-// e a linha do tempo do dia (hoje ou ontem): hora, ícone e um cartão por
+// e a linha do tempo do dia (hoje ou ontem, os mais recentes em cima): hora, ícone e um cartão por
 // acontecimento, em ordem. É a primeira tela no celular.
 // Quem vê: quem vê o Recebimento, as Transferências ou Validade e perdas.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=7cc48f3';
-import { registrarAcoes, avisar } from '../nucleo/eventos.js?v=7cc48f3';
-import { desenhar } from '../nucleo/desenhar.js?v=7cc48f3';
-import { toastHtml } from '../componentes/comuns.js?v=7cc48f3';
-import { esc, brl, hojeExtenso, hojeISO } from '../util/formato.js?v=7cc48f3';
-import { agendaResumoHtml } from './agenda.js?v=7cc48f3';
+import { estado } from '../nucleo/estado.js?v=45a7370';
+import { registrarAcoes, avisar } from '../nucleo/eventos.js?v=45a7370';
+import { desenhar } from '../nucleo/desenhar.js?v=45a7370';
+import { toastHtml } from '../componentes/comuns.js?v=45a7370';
+import { esc, brl, hojeExtenso, hojeISO } from '../util/formato.js?v=45a7370';
+import { agendaResumoHtml } from './agenda.js?v=45a7370';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const podeCD = (p) => ehFiscal(p) || p.setor === 'Recebimento';
@@ -58,7 +58,7 @@ function linhaDoTempoHtml() {
   const ev = l.eventos || [];
   if (!ev.length) return `${topo}<p class="ini-vazio ldt-msg">${qual === 'hoje' ? 'Nada registrado hoje ainda.' : 'Nada registrado ontem.'}</p>`;
   const hora = (ts) => new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  return `${topo}<ol class="ldt">${ev.map((e) => {
+  return `${topo}<ol class="ldt">${[...ev].reverse().map((e) => {
     const [ic, cor] = TIPOS[e.tipo] || ['nota', 'cinza'];
     const linhas = (e.linhas || []).length ? `<span class="ldt-linhas">${e.linhas.map((x) => `<span><span>${esc(x.a || '')}</span><b class="num">${esc(x.b || '')}</b></span>`).join('')}</span>` : '';
     return `<li class="ldt-item"><time class="ldt-hora num" datetime="${esc(e.em)}">${hora(e.em)}</time>

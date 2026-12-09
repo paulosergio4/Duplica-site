@@ -8,11 +8,11 @@
 //   - Nova tarefa: só um dia, todo dia, dias da semana ou todo mês.
 // Quem cuida do CD já começa com as rotinas do guia do estoque.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=7cc48f3';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=7cc48f3';
-import { desenhar } from '../nucleo/desenhar.js?v=7cc48f3';
-import { toastHtml, cabecalho, vazio } from '../componentes/comuns.js?v=7cc48f3';
-import { esc, plural, MESES } from '../util/formato.js?v=7cc48f3';
+import { estado } from '../nucleo/estado.js?v=45a7370';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=45a7370';
+import { desenhar } from '../nucleo/desenhar.js?v=45a7370';
+import { toastHtml, cabecalho, vazio } from '../componentes/comuns.js?v=45a7370';
+import { esc, plural, MESES } from '../util/formato.js?v=45a7370';
 
 const SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const CURTO = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
