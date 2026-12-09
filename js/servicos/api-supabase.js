@@ -7,8 +7,8 @@
 // Usuários → função "usuarios" no servidor          (supabase/functions/usuarios)
 // =====================================================================
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { CONFIG } from '../config.js?v=f50f506';
-import { normalizarLogin } from '../util/formato.js?v=f50f506';
+import { CONFIG } from '../config.js?v=fe25589';
+import { normalizarLogin } from '../util/formato.js?v=fe25589';
 
 // login guardado só nesta aba (sessionStorage): fechou a aba ou o navegador, pede usuário e senha de novo
 let guarda;
@@ -155,6 +155,12 @@ export const apiSupabase = {
   /** Terminar nota (sai de "Chegaram" e vai para "Finalizadas"); terminar=false reabre */
   async terminarRecebimento(id, terminar = true) {
     const { error } = await sb.rpc('terminar_recebimento', { p_id: id, p_terminar: terminar });
+    falha(error);
+  },
+
+  /** Recebimento sem conferência de produtos; sem=false volta a pedir a conferência */
+  async recebimentoSemConferencia(id, sem = true) {
+    const { error } = await sb.rpc('recebimento_sem_conferencia', { p_id: id, p_sem: sem });
     falha(error);
   },
 

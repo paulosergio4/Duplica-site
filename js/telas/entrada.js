@@ -4,11 +4,11 @@
 // e conferir (Recebimento → Terminar nota), com o resumo da conferência.
 // Quem lança no ERP marca "Entrada feita". Quem vê: Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=f50f506';
-import { registrarAcoes, avisar, executar } from '../nucleo/eventos.js?v=f50f506';
-import { desenhar } from '../nucleo/desenhar.js?v=f50f506';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=f50f506';
-import { esc, brl, plural, dataHoraBR, dataBR } from '../util/formato.js?v=f50f506';
+import { estado, filialDe } from '../nucleo/estado.js?v=fe25589';
+import { registrarAcoes, avisar, executar } from '../nucleo/eventos.js?v=fe25589';
+import { desenhar } from '../nucleo/desenhar.js?v=fe25589';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=fe25589';
+import { esc, brl, plural, dataHoraBR, dataBR } from '../util/formato.js?v=fe25589';
 
 async function carregar() {
   estado.entCarregando = true;

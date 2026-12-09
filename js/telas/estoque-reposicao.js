@@ -14,11 +14,11 @@
 // As sugestões que saem do CD viram transferência no Duplica com um toque;
 // as entre lojas saem em planilha (Loja;Item;Descricao;Quantidade).
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=f50f506';
-import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=f50f506';
-import { desenhar } from '../nucleo/desenhar.js?v=f50f506';
-import { vazio } from '../componentes/comuns.js?v=f50f506';
-import { esc, plural, dataHoraBR } from '../util/formato.js?v=f50f506';
+import { estado } from '../nucleo/estado.js?v=fe25589';
+import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=fe25589';
+import { desenhar } from '../nucleo/desenhar.js?v=fe25589';
+import { vazio } from '../componentes/comuns.js?v=fe25589';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=fe25589';
 
 export const REGRAS = { MIN: 3, ALVO: 7, SOBRA: 14, EXCESSO: 60, GRITANTE: 120 };
 const qtd = (q) => Number(q).toLocaleString('pt-BR', { maximumFractionDigits: 3 });

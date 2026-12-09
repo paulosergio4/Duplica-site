@@ -18,12 +18,12 @@
 //   - As fotos ficam 3 meses; depois o Fiscal/Admin apaga sozinho (ver
 //     limparFotosProduto) e fica só quem conferiu e quando.
 // =====================================================================
-import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=f50f506';
-import { registrarAcoes, registrarCampo, registrarFormulario, avisar } from '../nucleo/eventos.js?v=f50f506';
-import { desenhar } from '../nucleo/desenhar.js?v=f50f506';
-import { esc, plural, dataHoraBR } from '../util/formato.js?v=f50f506';
-import { abrirCamera, bip } from '../util/camera.js?v=f50f506';
-import { lerData } from './validade.js?v=f50f506';
+import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=fe25589';
+import { registrarAcoes, registrarCampo, registrarFormulario, avisar } from '../nucleo/eventos.js?v=fe25589';
+import { desenhar } from '../nucleo/desenhar.js?v=fe25589';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=fe25589';
+import { abrirCamera, bip } from '../util/camera.js?v=fe25589';
+import { lerData } from './validade.js?v=fe25589';
 
 const semZeros = (t) => String(t || '').replace(/\D/g, '').replace(/^0+/, '');
 const diasAte = (iso) => Math.round((new Date(iso + 'T12:00:00') - new Date(new Date().toLocaleDateString('sv-SE') + 'T12:00:00')) / 864e5);
@@ -78,8 +78,11 @@ export function conferenciaHtml() {
   const feitos = c.itens.filter((i) => i.conferido_em).length, total = c.itens.length;
   const pct = Math.round((feitos / total) * 100);
   const ordenados = [...c.itens].sort((a, b) => (Boolean(a.conferido_em) - Boolean(b.conferido_em)) || a.n_item - b.n_item);
+  // dispensar a conferência: a nota fica como "recebida sem conferência"
+  const rec = (estado.recebimentos || []).find((r) => r.nota_id === c.notaId && r.situacao === 'casada');
+  const sem = rec && feitos < total ? `<button class="bg" type="button" data-acao="rec-sem-conf" data-id="${rec.id}">Receber sem conferência</button>` : '';
   return `<section class="secao conf">
-    <div class="secao-h"><div><h2>Conferência de produtos</h2><small style="color:var(--terra)">${titulo}</small></div>${fechar}</div>
+    <div class="secao-h"><div><h2>Conferência de produtos</h2><small style="color:var(--terra)">${titulo}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${sem}${fechar}</div></div>
     <div class="conf-topo">
       <div class="conf-progresso" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${feitos}"><span style="width:${pct}%"></span></div>
       <b class="num">${feitos} de ${plural(total, 'produto', 'produtos')} conferidos</b>

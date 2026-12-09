@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=f50f506';
-import { dvChave } from '../util/chave.js?v=f50f506';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=fe25589';
+import { dvChave } from '../util/chave.js?v=fe25589';
 
 const CHAVE = 'duplica-demo-v2';
 const SESSAO = 'duplica-demo-sessao';
@@ -284,6 +284,14 @@ export const apiDemo = {
     const r = (d.recebimentos || []).find((x) => x.id === idRec);
     if (!r) throw new Error('Recebimento não encontrado.');
     Object.assign(r, terminar ? { finalizado_em: agora(), finalizado_por: p.nome, finalizado_perfil: p.id } : { finalizado_em: null, finalizado_por: null, finalizado_perfil: null });
+    salvar();
+  },
+
+  async recebimentoSemConferencia(idRec, sem = true) {
+    const p = eu(), d = carregar();
+    const r = (d.recebimentos || []).find((x) => x.id === idRec);
+    if (!r) throw new Error('Recebimento não encontrado.');
+    Object.assign(r, sem ? { sem_conferencia_em: agora(), sem_conferencia_por: p.nome } : { sem_conferencia_em: null, sem_conferencia_por: null });
     salvar();
   },
 
@@ -974,7 +982,7 @@ export const apiDemo = {
   async definirLojaCd(loja) { eu(); const d = carregar(); d.empresa.loja_cd = loja; salvar(); },
   async notasParaConferir() {
     eu(); const d = carregar();
-    return (d.recebimentos || []).filter((r) => r.situacao === 'casada' && r.nota_id).map((r) => {
+    return (d.recebimentos || []).filter((r) => r.situacao === 'casada' && r.nota_id && !r.sem_conferencia_em).map((r) => {
       const n = (d.notas || []).find((x) => x.id === r.nota_id) || {}, it = (d.itens || []).filter((i) => i.nota_id === r.nota_id);
       return { recebimento_id: r.id, nota_id: r.nota_id, filial_id: n.filial_id, numero: n.numero, fornecedor: n.fornecedor, emissao: n.emissao, recebido_em: r.feito_em, total: it.length, conferidos: it.filter((i) => i.conferido_em).length };
     }).filter((x) => x.total && x.conferidos < x.total);

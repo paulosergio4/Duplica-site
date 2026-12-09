@@ -10,13 +10,13 @@
 // depois de cada balanço ou uma vez por semana.
 // Quem vê: CD (Recebimento), Fiscal e gerente.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=f50f506';
-import { registrarAcoes, registrarCampo, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=f50f506';
-import { desenhar } from '../nucleo/desenhar.js?v=f50f506';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=f50f506';
-import { esc, brl, plural, dataHoraBR } from '../util/formato.js?v=f50f506';
-import { diagnosticoHtml, limparDiagnostico } from './estoque-diagnostico.js?v=f50f506';
-import { reposicaoHtml, limparReposicao } from './estoque-reposicao.js?v=f50f506';
+import { estado } from '../nucleo/estado.js?v=fe25589';
+import { registrarAcoes, registrarCampo, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=fe25589';
+import { desenhar } from '../nucleo/desenhar.js?v=fe25589';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=fe25589';
+import { esc, brl, plural, dataHoraBR } from '../util/formato.js?v=fe25589';
+import { diagnosticoHtml, limparDiagnostico } from './estoque-diagnostico.js?v=fe25589';
+import { reposicaoHtml, limparReposicao } from './estoque-reposicao.js?v=fe25589';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const numeroLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;

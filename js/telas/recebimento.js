@@ -9,15 +9,15 @@
 // Fiscal/Admin veem TODAS as notas (XML) desde empresas.recebimento_desde,
 // "Não chegou" / "Chegou", e podem marcar na tela que chegou.
 // =====================================================================
-import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=f50f506';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=f50f506';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=f50f506';
-import { cabecalho, toastHtml, vazio, docNota, pillEtapa } from '../componentes/comuns.js?v=f50f506';
-import { esc, plural, brl, dataBR, dataHoraBR } from '../util/formato.js?v=f50f506';
-import { chaveValida, chaveFormatada, numeroDaChave } from '../util/chave.js?v=f50f506';
-import { abrirCamera, bip } from '../util/camera.js?v=f50f506';
-import { lerBoleto } from '../util/boleto.js?v=f50f506';
-import { conferenciaHtml, seloConferencia, resumoDaNota, abrirConferencia } from './conferencia.js?v=f50f506';
+import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=fe25589';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=fe25589';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=fe25589';
+import { cabecalho, toastHtml, vazio, docNota, pillEtapa } from '../componentes/comuns.js?v=fe25589';
+import { esc, plural, brl, dataBR, dataHoraBR } from '../util/formato.js?v=fe25589';
+import { chaveValida, chaveFormatada, numeroDaChave } from '../util/chave.js?v=fe25589';
+import { abrirCamera, bip } from '../util/camera.js?v=fe25589';
+import { lerBoleto } from '../util/boleto.js?v=fe25589';
+import { conferenciaHtml, seloConferencia, resumoDaNota, abrirConferencia } from './conferencia.js?v=fe25589';
 
 /** Recebimento (o primeiro, não repetido) de cada nota */
 function recebimentoDaNota(notaId) {
@@ -118,10 +118,14 @@ function resultadoHtml(r) {
         ${r.erroFoto ? `<small style="color:var(--alerta)">${esc(r.erroFoto)}</small>` : ''}</div>`;
   }
   let produtos = '';
-  if (r.nota_id && r.situacao !== 'erro' && !(estado.conferindo?.notaId === r.nota_id)) {
+  const recP = r.recebimento_id ? (estado.recebimentos || []).find((x) => x.id === r.recebimento_id) : null;
+  if (recP?.sem_conferencia_em && r.situacao !== 'erro') {
+    produtos = `<div class="tem-boleto"><b>Recebida sem conferência</b><small>Marcado por ${esc(recP.sem_conferencia_por || '')}. A nota não entra em “Notas para conferir”.</small>
+      <div class="tem-boleto-b"><button class="bg" type="button" data-acao="rec-com-conf" data-id="${recP.id}">Conferir mesmo assim</button></div></div>`;
+  } else if (r.nota_id && r.situacao !== 'erro' && !(estado.conferindo?.notaId === r.nota_id)) {
     const rs = resumoDaNota(r.nota_id);
     produtos = `<div class="tem-boleto"><b>Conferência de produtos${rs ? ` · <span class="num">${rs.conferidos} de ${rs.total}</span>` : ''}</b>
-      <div class="tem-boleto-b"><button class="${rs && rs.conferidos >= rs.total ? 'bg' : 'bp'}" type="button" data-acao="conf-abrir" data-id="${r.nota_id}">${rs && rs.conferidos >= rs.total ? 'Ver conferência' : 'Conferir produtos'}</button></div></div>`;
+      <div class="tem-boleto-b"><button class="${rs && rs.conferidos >= rs.total ? 'bg' : 'bp'}" type="button" data-acao="conf-abrir" data-id="${r.nota_id}">${rs && rs.conferidos >= rs.total ? 'Ver conferência' : 'Conferir produtos'}</button>${r.recebimento_id && !(rs && rs.conferidos >= rs.total) ? `<button class="bg" type="button" data-acao="rec-sem-conf" data-id="${r.recebimento_id}">Receber sem conferência</button>` : ''}</div></div>`;
   }
   const rec = r.recebimento_id ? (estado.recebimentos || []).find((x) => x.id === r.recebimento_id) : null;
   const terminar = r.recebimento_id && r.situacao !== 'erro' && !r.enviando
@@ -161,9 +165,11 @@ function linhaNota(n, r) {
   const acoes = [
     n ? `<button class="bg" type="button" data-acao="rec-ver-nota" data-id="${n.id}">Ver nota</button>` : '',
     !r && n ? `<button class="bp" type="button" data-acao="rec-marcar" data-id="${n.id}">Receber nota</button>` : '',
+    !r && n ? `<button class="bg" type="button" data-acao="rec-marcar-sem" data-id="${n.id}">Receber sem conferência</button>` : '',
     r?.fotos?.length ? `<button class="bg" type="button" data-acao="rec-ver-fotos" data-id="${r.id}">Ver ${plural(r.fotos.length, 'foto', 'fotos')} do boleto</button>` : '',
     r && (r.tem_boleto !== true || (n && !temBoletoNoSistema)) && estado.perfil.setor !== 'Recebimento' ? `<button class="bg" type="button" data-acao="rec-anexar" data-id="${r.id}">Anexar boleto</button>` : '',
     r && n && resumoDaNota(n.id) ? `<button class="bg" type="button" data-acao="conf-abrir" data-id="${n.id}">Conferência</button>` : '',
+    r && n && !r.finalizado_em && !r.sem_conferencia_em && resumoDaNota(n.id) && resumoDaNota(n.id).conferidos < resumoDaNota(n.id).total ? `<button class="bg" type="button" data-acao="rec-sem-conf" data-id="${r.id}">Sem conferência</button>` : '',
     r && !r.finalizado_em ? `<button class="bp" type="button" data-acao="rec-terminar" data-id="${r.id}">Terminar nota</button>` : '',
     r?.finalizado_em ? `<button class="bg" type="button" data-acao="rec-reabrir" data-id="${r.id}">Reabrir</button>` : '',
   ].join('');
@@ -174,7 +180,7 @@ function linhaNota(n, r) {
     <div class="kv rec-col">${n ? `<small>Emissão</small><b class="num">${dataBR(n.emissao)}</b>` : ''}</div>
     <div class="kv rec-col">${n ? `<small>Valor da nota</small><b class="num">${brl(n.valor)}</b>` : ''}</div>
     <div class="kv rec-col rec-quem">${r ? `<small>${r.manual ? 'Marcado por' : 'Recebido por'}</small><b>${esc(r.nome)}</b><small class="num">${dataHoraBR(r.feito_em)}</small>${r.finalizado_em ? `<small>Finalizada por ${esc(r.finalizado_por || '')}</small>` : ''}` : ''}</div>
-    <div class="rec-selos">${chegou}${boleto}${n && r ? seloConferencia(n.id) : ''}</div>
+    <div class="rec-selos">${chegou}${boleto}${r?.sem_conferencia_em ? '<span class="pill p-breve">Sem conferência</span>' : n && r ? seloConferencia(n.id) : ''}</div>
     <div class="acoes rec-acoes">${ehAtivo(n, r) && n ? `<button class="bg" type="button" data-acao="rec-ver-nota" data-id="${n.id}">Ver nota</button>` : acoes}</div>
     ${ehAtivo(n, r) ? `<div class="rec-banner" id="rec-banner">${resultadoHtml(estado.ultimoRecebimento)}</div>` : ''}</div>`;
 }
@@ -197,6 +203,7 @@ export function modalVerNotaHtml() {
         <span class="num">${i.valor != null ? brl(i.valor) : ''}</span></div>`).join('')}</div>`;
   const botoes = [
     !r ? `<button class="bp" type="button" data-acao="rec-marcar" data-id="${n.id}">Receber nota</button>` : '',
+    !r ? `<button class="bg" type="button" data-acao="rec-marcar-sem" data-id="${n.id}">Receber sem conferência</button>` : '',
     r?.fotos?.length ? `<button class="bg" type="button" data-acao="rec-ver-fotos" data-id="${r.id}">Ver ${plural(r.fotos.length, 'foto', 'fotos')} do boleto</button>` : '',
     r && (r.tem_boleto !== true || !boletos.length) && estado.perfil.setor !== 'Recebimento' ? `<button class="bg" type="button" data-acao="rec-anexar" data-id="${r.id}">Anexar boleto</button>` : '',
     r && m.itens?.length ? `<button class="bg" type="button" data-acao="conf-abrir" data-id="${n.id}">Conferência</button>` : '',
@@ -208,7 +215,7 @@ export function modalVerNotaHtml() {
       ${campo('Emissão', `<span class="num">${dataBR(n.emissao)}</span>`)}
       ${campo('Valor da nota', `<span class="num">${brl(n.valor)}</span>`)}
       ${campo('CNPJ do fornecedor', `<span class="num">${esc(cnpjFormatado(n.fornecedor_cnpj))}</span>`)}
-      ${campo('Situação', !r ? 'Não chegou' : `${r.situacao === 'pendente' ? 'Recebida · aguardando XML' : 'Chegou'} · ${esc(r.nome)} · <span class="num">${dataHoraBR(r.feito_em)}</span>`)}
+      ${campo('Situação', !r ? 'Não chegou' : `${r.situacao === 'pendente' ? 'Recebida · aguardando XML' : 'Chegou'}${r.sem_conferencia_em ? ' sem conferência' : ''} · ${esc(r.nome)} · <span class="num">${dataHoraBR(r.feito_em)}</span>`)}
     </div>
     ${n.chave ? `<div class="kv"><small>Chave de acesso</small><b class="num nota-chave">${esc(chaveFormatada(n.chave))}</b></div>` : ''}
     <h3 class="nota-sub">Boletos</h3>
@@ -281,7 +288,10 @@ export async function receber(texto, manual = false, extra = null) {
     await recarregar();
     // nota recebida agora: já abre a conferência cega dos produtos
     const u = estado.ultimoRecebimento;
-    if (u.situacao === 'casada' && u.nota_id) { await abrirConferencia(u.nota_id); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    if (u.situacao === 'casada' && u.nota_id && extra?.semConf && u.recebimento_id) {
+      await estado.api.recebimentoSemConferencia(u.recebimento_id, true);
+      await recarregar();
+    } else if (u.situacao === 'casada' && u.nota_id) { await abrirConferencia(u.nota_id); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   } catch (e) {
     bip(false);
     estado.ultimoRecebimento = { situacao: 'erro', erro: e.message };
@@ -337,7 +347,7 @@ registrarAcoes({
     const r = (estado.recebimentos || []).find((x) => String(x.id) === el.dataset.id);
     if (!r) return;
     const rs = r.nota_id ? resumoDaNota(r.nota_id) : null;
-    if (rs && rs.conferidos < rs.total && !window.confirm(`Faltam ${rs.total - rs.conferidos} de ${rs.total} produtos para conferir. Terminar a nota mesmo assim?`)) return;
+    if (rs && rs.conferidos < rs.total && !r.sem_conferencia_em && !window.confirm(`Faltam ${rs.total - rs.conferidos} de ${rs.total} produtos para conferir. Terminar a nota mesmo assim?`)) return;
     await estado.api.terminarRecebimento(r.id, true);
     if (String(estado.ultimoRecebimento?.recebimento_id) === el.dataset.id) estado.ultimoRecebimento = null;
     estado.conferindo = null;
@@ -383,16 +393,11 @@ registrarAcoes({
       if (estado.modal?.tipo === 'ver-nota') { estado.modal.itens = []; desenhar(); }
     }
   },
-  'rec-marcar': async (el) => {
-    estado.modal = null;
-    const n = notaDe(el.dataset.id);
-    if (!n) return;
-    await receber(n.chave, true, { noTicket: true, eraFalta: true, nota_id: n.id });
-    const u = estado.ultimoRecebimento;
-    if (estado.conferindo) return;          // abriu a conferência
-    if (u?.noTicket) mostrarBanner();
-    else window.scrollTo({ top: 0, behavior: 'smooth' });
-  },
+  'rec-marcar': (el) => marcarRecebida(el.dataset.id, false),
+  'rec-marcar-sem': (el) => marcarRecebida(el.dataset.id, true),
+  // nota já recebida: dispensa a conferência dos produtos (ou volta a pedir)
+  'rec-sem-conf': (el) => mudarConferencia(el.dataset.id, true),
+  'rec-com-conf': (el) => mudarConferencia(el.dataset.id, false),
   // Fiscal anexa o boleto de uma nota que já chegou
   'rec-anexar': (el) => {
     estado.modal = null;
@@ -420,3 +425,28 @@ registrarAcoes({
     } catch (e) { avisar(e.message, true); }
   },
 });
+
+/** Fiscal marca na tela que a nota chegou; semConf = recebe sem conferir os produtos */
+async function marcarRecebida(notaId, semConf) {
+  estado.modal = null;
+  const n = notaDe(notaId);
+  if (!n) return;
+  await receber(n.chave, true, { noTicket: true, eraFalta: true, nota_id: n.id, ...(semConf ? { semConf: true } : {}) });
+  const u = estado.ultimoRecebimento;
+  if (estado.conferindo) return;          // abriu a conferência
+  if (u?.noTicket) mostrarBanner();
+  else window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/** Marca (ou desfaz) "sem conferência" num recebimento */
+export function mudarConferencia(recebimentoId, sem) {
+  return executar(async () => {
+    const id = Number(recebimentoId) || recebimentoId;
+    await estado.api.recebimentoSemConferencia(id, sem);
+    const r = (estado.recebimentos || []).find((x) => String(x.id) === String(recebimentoId));
+    if (sem && estado.conferindo && r && estado.conferindo.notaId === r.nota_id) estado.conferindo = null;
+    await recarregar();
+    if (!sem && r?.nota_id) await abrirConferencia(r.nota_id);
+    avisar(sem ? 'Nota recebida sem conferência.' : 'A conferência dos produtos voltou para esta nota.');
+  });
+}
