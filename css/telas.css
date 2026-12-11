@@ -439,7 +439,8 @@
 .cfg-linha select{height:42px;min-width:220px;font-weight:600}
 
 /* conferência cega */
-.conf-cega{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--fundo-2,#eef2f6);font-size:14px;line-height:1.4}
+.conf-cega{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--creme-2);color:var(--cafe);font-size:14px;line-height:1.4}
+.secao > .conf-cega{margin:12px 20px 16px}
 .conf-contado{display:block;margin-top:2px;color:var(--ok,#0b6b36);font-size:13px}
 .conf-extras{margin-top:16px}
 .conf-extras h3{font-size:16px;margin:0 0 8px}
