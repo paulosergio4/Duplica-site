@@ -8,12 +8,12 @@
 //     O Fiscal baixa a planilha para lançar a baixa no Avanço e marca "Baixa lançada".
 // Quem vê: Recebimento, Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=5178f2f';
-import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=5178f2f';
-import { desenhar } from '../nucleo/desenhar.js?v=5178f2f';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=5178f2f';
-import { esc, brl, plural, dataBR, dataHoraBR, hojeISO } from '../util/formato.js?v=5178f2f';
-import { abrirCamera, bip } from '../util/camera.js?v=5178f2f';
+import { estado, filialDe } from '../nucleo/estado.js';
+import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js';
+import { desenhar } from '../nucleo/desenhar.js';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js';
+import { esc, brl, plural, dataBR, dataHoraBR, hojeISO } from '../util/formato.js';
+import { abrirCamera, bip } from '../util/camera.js';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const numeroLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;
@@ -405,8 +405,9 @@ function baixarPlanilha(ids, motivo = null, sufixo = null) {
   const n2 = (v) => String(Math.round(v * 1000) / 1000).replace('.', ',');
   const linhas = Object.values(g).sort((a, b) => String(a.r.descricao).localeCompare(String(b.r.descricao))).map(({ r, q, custo, n, motivos }) => [
     numeroLoja(filialDe(r.filial_id)) || '', r.item ? String(r.item).padStart(6, '0') : r.codigo, String(r.descricao || '').replace(/[;\r\n]/g, ' '),
-    n2(q), custo ? String(Math.round(custo * 100) / 100).replace('.', ',') : '', [...motivos].join(' + '), n].join(';'));
-  const csv = '﻿' + ['Loja;Item;Descricao;Quantidade;Custo total;Motivo;Registros', ...linhas].join('\r\n') + '\r\n';
+    // custo unitário (o que se digita no Avanço); com registros somados, é a média ponderada
+    n2(q), custo && q ? String(Math.round((custo / q) * 10000) / 10000).replace('.', ',') : '', [...motivos].join(' + '), n].join(';'));
+  const csv = '﻿' + ['Loja;Item;Descricao;Quantidade;Custo unitario;Motivo;Registros', ...linhas].join('\r\n') + '\r\n';
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const nums = [...new Set(sel.map((r) => numeroLoja(filialDe(r.filial_id))))].filter(Boolean).join('-');
