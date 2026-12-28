@@ -7,14 +7,17 @@
 // Usuários → função "usuarios" no servidor          (supabase/functions/usuarios)
 // =====================================================================
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { CONFIG } from '../config.js?v=5178f2f';
-import { normalizarLogin } from '../util/formato.js?v=5178f2f';
+import { CONFIG } from '../config.js?v=b073c31';
+import { normalizarLogin } from '../util/formato.js?v=b073c31';
 
 // login guardado só nesta aba (sessionStorage): fechou a aba ou o navegador, pede usuário e senha de novo
 let guarda;
 try { sessionStorage.setItem('duplica-teste', '1'); sessionStorage.removeItem('duplica-teste'); guarda = sessionStorage; } catch { guarda = undefined; }
 try { Object.keys(localStorage).filter((k) => /^sb-.*-auth-token/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch { /* sem storage */ }
-const sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { storage: guarda, persistSession: true } });
+// lock próprio (sem navigator.locks): com a aba aberta dias seguidos, a renovação do login
+// ficava presa na trava do navegador e toda consulta esperava para sempre ("Carregando…").
+const semTrava = async (_nome, _espera, fn) => fn();
+const sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { storage: guarda, persistSession: true, lock: semTrava } });
 
 /** Monta o e-mail interno do login: paulo + saoluiz → paulo@saoluiz.duplica.app */
 const emailDe = (empresa, usuario) =>

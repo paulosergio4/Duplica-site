@@ -8,12 +8,12 @@
 //     O Fiscal baixa a planilha para lançar a baixa no Avanço e marca "Baixa lançada".
 // Quem vê: Recebimento, Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js';
-import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js';
-import { desenhar } from '../nucleo/desenhar.js';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js';
-import { esc, brl, plural, dataBR, dataHoraBR, hojeISO } from '../util/formato.js';
-import { abrirCamera, bip } from '../util/camera.js';
+import { estado, filialDe } from '../nucleo/estado.js?v=b073c31';
+import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=b073c31';
+import { desenhar } from '../nucleo/desenhar.js?v=b073c31';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=b073c31';
+import { esc, brl, plural, dataBR, dataHoraBR, hojeISO } from '../util/formato.js?v=b073c31';
+import { abrirCamera, bip } from '../util/camera.js?v=b073c31';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const numeroLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;
@@ -24,7 +24,7 @@ const diasPara = (iso) => Math.round((new Date(iso + 'T12:00:00') - new Date(hoj
 
 export const MOTIVOS = {
   vencido: 'Vencido', avaria: 'Avaria / quebra', deterioracao: 'Estragou', consumo: 'Consumo interno', lanchonete: 'Lanchonete',
-  producao: 'Padaria / produção', troca: 'Troca com fornecedor', furto: 'Furto',
+  producao: 'Padaria / produção', troca: 'Troca com fornecedor', furto: 'Furto', quati: 'Perdas Quati',
 };
 
 function lojaAtual() {
@@ -58,8 +58,11 @@ function novaLista() {
 
 async function carregar() {
   estado.vpCarregando = true;
-  try { [estado.vpValidades, estado.vpPerdas] = await Promise.all([estado.api.validades(), estado.api.perdas()]); }
-  catch (e) { avisar(e.message, true); estado.vpValidades = estado.vpValidades || []; estado.vpPerdas = estado.vpPerdas || []; }
+  // nunca fica preso em "Carregando…": 25 s sem resposta vira erro com botão para tentar de novo
+  const limite = new Promise((_, nao) => setTimeout(() => nao(new Error('O servidor não respondeu. Toque em "Tentar de novo" ou recarregue a página (F5).')), 25000));
+  try { [estado.vpValidades, estado.vpPerdas] = await Promise.race([Promise.all([estado.api.validades(), estado.api.perdas()]), limite]); }
+  catch (e) { avisar(e.message, true); estado.vpFalhou = !estado.vpValidades; }
+  if (estado.vpValidades) estado.vpFalhou = false;
   estado.vpCarregando = false;
   desenhar();
 }
@@ -71,13 +74,14 @@ export const telaValidade = {
   contador: () => (estado.vpValidades || []).filter((v) => v.situacao === 'ativo' && diasPara(v.validade) <= 7).length || 0,
 
   render() {
-    if (!estado.vpValidades && !estado.vpCarregando) setTimeout(carregar, 0);
+    if (!estado.vpValidades && !estado.vpCarregando && !estado.vpFalhou) setTimeout(carregar, 0);
     const aba = estado.vpAba || 'vencendo';
     const loja = lojaAtual();
     const abas = [['vencendo', 'Vencendo'], ['validade', 'Registrar validade'], ['perdas', 'Perdas'], ['relatorio', 'Relatório de perdas']]
       .map(([id, t]) => `<button type="button" class="vp-aba" data-acao="vp-aba" data-id="${id}"${aba === id ? ' aria-current="page"' : ''}>${t}</button>`).join('');
     const seletor = `<label class="vp-loja"><span>Loja</span><select class="inp" id="vp-loja">${lojas().map((f) => `<option value="${f.id}"${f.id === loja ? ' selected' : ''}>${esc(f.nome)}</option>`).join('')}${aba === 'vencendo' || aba === 'relatorio' ? `<option value="todas"${estado.vpLojaVer === 'todas' ? ' selected' : ''}>Todas as lojas</option>` : ''}</select></label>`;
-    const corpo = !estado.vpValidades ? '<section class="secao"><p style="padding:20px;margin:0">Carregando…</p></section>'
+    const corpo = estado.vpFalhou ? '<section class="secao"><p style="padding:20px;margin:0">Não consegui carregar as validades e perdas. <button class="bg" type="button" data-acao="vp-recarregar">Tentar de novo</button></p></section>'
+      : !estado.vpValidades ? '<section class="secao"><p style="padding:20px;margin:0">Carregando…</p></section>'
       : aba === 'vencendo' ? vencendo() : aba === 'validade' ? registrar('validade') : aba === 'relatorio' ? relatorio() : perdas();
     return cabecalho('CD e lojas', 'Validade e perdas') + toastHtml()
       + `<div class="tr-col"><div class="vp-topo"><nav class="vp-abas" aria-label="Partes">${abas}</nav>${seletor}</div>${corpo}</div>`;
@@ -420,6 +424,7 @@ function baixarPlanilha(ids, motivo = null, sufixo = null) {
 }
 
 registrarAcoes({
+  'vp-recarregar': () => { estado.vpFalhou = false; desenhar(); },
   'vp-aba': (el) => { estado.vpAba = el.dataset.id; estado.vpBipado = null; estado.erroForm.vp = ''; estado.erroForm.vpCod = ''; desenhar(); if (el.dataset.id !== 'vencendo') focar('vp-cod'); },
   'vp-camera': () => executar(async () => {
     await abrirCamera({

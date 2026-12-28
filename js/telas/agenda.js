@@ -11,11 +11,11 @@
 // trabalho, sem repetir as que já caem nele.
 // Quem cuida do CD já começa com as rotinas do guia do estoque.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=5178f2f';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=5178f2f';
-import { desenhar } from '../nucleo/desenhar.js?v=5178f2f';
-import { toastHtml, cabecalho, vazio } from '../componentes/comuns.js?v=5178f2f';
-import { esc, plural, MESES } from '../util/formato.js?v=5178f2f';
+import { estado } from '../nucleo/estado.js?v=b073c31';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=b073c31';
+import { desenhar } from '../nucleo/desenhar.js?v=b073c31';
+import { toastHtml, cabecalho, vazio } from '../componentes/comuns.js?v=b073c31';
+import { esc, plural, MESES } from '../util/formato.js?v=b073c31';
 
 const SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const CURTO = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
