@@ -3,11 +3,11 @@
 // Empresa e filiais (só o Admin).
 // O CNPJ de cada filial é o que liga o XML à loja certa.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=b073c31';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=b073c31';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=b073c31';
-import { cabecalho, toastHtml } from '../componentes/comuns.js?v=b073c31';
-import { esc, cnpjFormatado, cnpjValido, mascaraCnpj, plural, dataBR } from '../util/formato.js?v=b073c31';
+import { estado } from '../nucleo/estado.js?v=289b347';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=289b347';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=289b347';
+import { cabecalho, toastHtml } from '../componentes/comuns.js?v=289b347';
+import { esc, cnpjFormatado, cnpjValido, mascaraCnpj, plural, dataBR } from '../util/formato.js?v=289b347';
 
 export const telaFiliais = {
   id: 'filiais',
@@ -59,7 +59,7 @@ function cdHtml() {
   return `<div class="cfg-linha"><label for="sel-loja-cd"><b>Loja do CD</b><small>De onde saem as transferências para as outras lojas.</small></label>
     <select class="inp" id="sel-loja-cd">${lojas.map((f) => `<option value="${numLoja(f)}"${numLoja(f) === atual ? ' selected' : ''}>${esc(f.nome)}</option>`).join('')}</select></div>`;
 }
-/** Situação da assinatura (só leitura: quem muda é o suporte do Duplica) */
+/** Situação da assinatura (só leitura: quem muda é o suporte do Lócus Fluxo) */
 function assinaturaHtml() {
   const e = estado.empresa || {};
   const PLANOS = { boletos: 'Boletos', cd: 'CD', completo: 'Completo' };

@@ -1,6 +1,6 @@
 // =====================================================================
 // DUPLICA · util/xml-nfe.js
-// Lê o texto de um XML de NF-e e devolve só o que o Duplica usa.
+// Lê o texto de um XML de NF-e e devolve só o que o Lócus Fluxo usa.
 //
 // Onde cada informação fica no XML:
 //   chave        → atributo Id de <infNFe> ("NFe" + 44 números) ou <chNFe>

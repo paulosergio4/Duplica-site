@@ -3,29 +3,35 @@
    Cores (variáveis), fonte, botões, campos e etiquetas (pills).
    Para mudar uma cor do sistema inteiro, troque só a variável em :root.
    ===================================================================== */
+/* Identidade da Lócus: oliva #4F5B46, sálvia #9BA88F, bege #E8DFD2, papel #F4F2EE,
+   tinta #2B2826 e cobre #B87A55. Os nomes das variáveis são os antigos (--petroleo, --azul-bg…)
+   para não mexer em todas as telas; o que vale é a cor escrita aqui. */
 :root{
-  /* --petroleo = cor principal (títulos, botões)   --sobre = texto em cima da cor principal
-     --salvia = fundo da página   --creme = fundo dos cartões   --cafe = texto   --terra = texto secundário
-     --menu = fundo do menu, do login e da tela de carregamento (escuro nos dois temas) */
-  --petroleo:#0F2A43; --petroleo-esc:#1B3F63; --sobre:#FFFFFF; --salvia:#F5F7FA; --nevoa:#8A97A6;
-  --terra:#52606D; --cafe:#1F2933; --creme:#FFFFFF; --creme-2:#EEF2F6; --linha:#E1E7EE; --branco:#FFFFFF;
-  --alerta:#B4472E; --alerta-txt:#8E3F2B; --alerta-bg:#F6DFD8; --alerta-row:#FBEDE7;
-  --ocre-txt:#6E5119; --ocre-bg:#F6EBCF; --musgo:#12A150; --musgo-esc:#0D8743; --musgo-bg:#DDF3E6; --musgo-txt:#0B6B36;
-  --azul-bg:#DCEAF7; --azul-txt:#1D4E7A; --cinza-bg:#EDF1F5; --hist-bg:#F0F4F8; --hover:#FAFBFC; --apagado:#8A97A6;
-  --menu:#0F2A43; --menu-txt:#FFFFFF; --menu-txt2:#B8C7D6;
-  --sombra:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08); --sombra-alta:0 20px 50px rgba(16,24,40,.22); --veu:rgba(15,25,38,.55);
-  --f:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  /* --petroleo = cor principal (botões, destaques)   --sobre = texto em cima da cor principal
+     --salvia = fundo da página   --creme = fundo dos cartões   --cafe = texto e títulos   --terra = texto secundário
+     --menu = fundo do menu, do login e da tela de carregamento (escuro nos dois temas)
+     --menu-on = tela aberta no menu   --enviado-bg = etiqueta "No financeiro" */
+  --petroleo:#4F5B46; --petroleo-esc:#3C4735; --sobre:#FFFFFF; --salvia:#F4F2EE; --nevoa:#B9AE9F;
+  --terra:#645E58; --cafe:#2B2826; --creme:#FFFFFF; --creme-2:#EFEAE2; --linha:#DDD3C4; --branco:#FFFFFF;
+  --alerta:#96352A; --alerta-txt:#8A2F25; --alerta-bg:#F7E1DC; --alerta-row:#FBEFEB;
+  --ocre-txt:#76480F; --ocre-bg:#F6E7CF; --musgo:#3F7A4E; --musgo-esc:#32653F; --musgo-bg:#D9ECDB; --musgo-txt:#24613A;
+  --azul-bg:#E4E9DE; --azul-txt:#3C4735; --enviado-bg:#CBD4BF; --cinza-bg:#EDE8E0; --hist-bg:#F0ECE5; --hover:#FAF8F5; --apagado:#756D65;
+  --menu:#4F5B46; --menu-txt:#F4F2EE; --menu-txt2:#DCE2D5; --menu-on:#9BA88F; --menu-on-txt:#2B2826; --menu-linha:#74806A;
+  --cobre:#B87A55; --cobre-bg:#F5E6DB; --cobre-txt:#87492A;
+  --sombra:0 1px 2px rgba(43,40,38,.06),0 1px 3px rgba(43,40,38,.08); --sombra-alta:0 20px 50px rgba(43,40,38,.2); --veu:rgba(43,40,38,.55);
+  --f:Mulish,system-ui,-apple-system,'Segoe UI',sans-serif;
   color-scheme:light;
 }
 /* ---------- modo escuro: <html data-tema="escuro"> (ver js/util/tema.js) ---------- */
 :root[data-tema="escuro"]{
-  --petroleo:#9CC4EC; --petroleo-esc:#BBD8F4; --sobre:#0B1622; --salvia:#0D151E; --nevoa:#5F7186;
-  --terra:#A3B1C2; --cafe:#E6EDF3; --creme:#17212C; --creme-2:#1F2B38; --linha:#2A3847; --branco:#101922;
-  --alerta:#D9644A; --alerta-txt:#F2A994; --alerta-bg:#3A211B; --alerta-row:#2A1A16;
-  --ocre-txt:#E8C77E; --ocre-bg:#3A3016; --musgo:#23A862; --musgo-esc:#2EBD6B; --musgo-bg:#12301F; --musgo-txt:#74DBA0;
-  --azul-bg:#17324D; --azul-txt:#9CC4EC; --cinza-bg:#1F2B38; --hist-bg:#1B2633; --hover:#1B2633; --apagado:#6B7C8F;
-  --menu:#0A121B; --menu-txt:#FFFFFF; --menu-txt2:#9FB1C4;
-  --sombra:0 0 0 1px #223040; --sombra-alta:0 20px 50px rgba(0,0,0,.55); --veu:rgba(0,0,0,.65);
+  --petroleo:#B4C0A8; --petroleo-esc:#C8D2BE; --sobre:#1F241B; --salvia:#1B1A18; --nevoa:#756D63;
+  --terra:#BDB4A9; --cafe:#F1ECE4; --creme:#262422; --creme-2:#312E2B; --linha:#403B36; --branco:#1F1D1B;
+  --alerta:#C2584A; --alerta-txt:#F0A99B; --alerta-bg:#3D211C; --alerta-row:#2C1C18;
+  --ocre-txt:#E9BE86; --ocre-bg:#3B2C18; --musgo:#458C58; --musgo-esc:#57A36C; --musgo-bg:#1E3325; --musgo-txt:#8FD3A2;
+  --azul-bg:#343B2E; --azul-txt:#C8D2BE; --enviado-bg:#46513C; --cinza-bg:#312E2B; --hist-bg:#2C2926; --hover:#2C2926; --apagado:#9A9085;
+  --menu:#2C3327; --menu-txt:#F4F2EE; --menu-txt2:#B9C3AF; --menu-linha:#465040;
+  --cobre-bg:#40291C; --cobre-txt:#EDB694;
+  --sombra:0 0 0 1px #403B36; --sombra-alta:0 20px 50px rgba(0,0,0,.55); --veu:rgba(0,0,0,.65);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -33,6 +39,7 @@
 html,body{min-height:100%}
 body{margin:0;background:var(--salvia);color:var(--cafe);font-family:var(--f);font-size:15px}
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+a{color:var(--petroleo)}
 button{cursor:pointer}
 button:disabled{cursor:not-allowed;opacity:.45}
 :focus-visible{outline:3px solid var(--petroleo);outline-offset:2px}
@@ -41,11 +48,11 @@ h1,h2{text-wrap:balance}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* botões */
-.bp{height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--petroleo);color:var(--sobre);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.bp{height:46px;padding:0 20px;border:0;border-radius:999px;background:var(--petroleo);color:var(--sobre);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 .bp:hover{background:var(--petroleo-esc)}
-.bg{height:40px;padding:0 14px;border:1.5px solid var(--nevoa);border-radius:10px;background:transparent;color:var(--petroleo);font-weight:700;font-size:13px;white-space:nowrap}
+.bg{height:40px;padding:0 16px;border:1.5px solid var(--nevoa);border-radius:999px;background:transparent;color:var(--petroleo);font-weight:700;font-size:13px;white-space:nowrap}
 .bg:hover{background:var(--creme-2)}
-.bs{height:40px;padding:0 14px;font-size:13px;border-radius:10px}
+.bs{height:40px;padding:0 16px;font-size:13px;border-radius:999px}
 .field{display:flex;flex-direction:column;gap:7px}
 .field label{font-size:13px;font-weight:700}
 .inp{height:48px;padding:0 14px;border-radius:12px;border:1.5px solid var(--nevoa);background:var(--branco);color:var(--cafe)}
@@ -54,7 +61,7 @@ textarea.inp{height:auto;padding:10px 12px;resize:vertical}
 .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
 .p-esperado{background:var(--cinza-bg);color:var(--cafe);border:1px solid var(--nevoa)}
 .p-chegou{background:var(--creme-2);color:var(--terra)}
-.p-enviado{background:var(--azul-bg);color:var(--petroleo)}
+.p-enviado{background:var(--enviado-bg);color:var(--cafe)}
 .p-visto{background:var(--musgo-bg);color:var(--musgo-txt)}
 .p-vencido{background:var(--alerta-bg);color:var(--alerta-txt)}
 .p-breve{background:var(--ocre-bg);color:var(--ocre-txt)}
@@ -63,22 +70,22 @@ textarea.inp{height:auto;padding:10px 12px;resize:vertical}
 
 /* ---------- tela de carregamento (html/app.html) ---------- */
 .splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;overflow:hidden;
-  background:radial-gradient(120% 90% at 50% 35%,#1E4A75 0%,#0F2A43 50%,#081A2B 100%);color:#FFFFFF;
+  background:radial-gradient(120% 90% at 50% 35%,#5F6C55 0%,#4F5B46 50%,#343D2D 100%);color:#F4F2EE;
   will-change:opacity;transition:opacity .55s cubic-bezier(.4,0,.2,1)}
 .splash.saindo{opacity:0;pointer-events:none}
 .splash.saindo .splash-centro{transform:scale(1.06)}
 .splash-brilho{position:absolute;width:520px;height:520px;border-radius:50%;will-change:transform,opacity;
-  background:radial-gradient(circle,rgba(18,161,80,.28),rgba(18,161,80,0) 65%);animation:splash-brilho 3.2s ease-in-out infinite}
+  background:radial-gradient(circle,rgba(184,122,85,.3),rgba(184,122,85,0) 65%);animation:splash-brilho 3.2s ease-in-out infinite}
 .splash-centro{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;will-change:transform;transition:transform .55s cubic-bezier(.4,0,.2,1)}
-.splash-logo{width:96px;height:96px;border-radius:28px;box-shadow:0 18px 40px rgba(0,0,0,.45);will-change:transform,opacity;animation:splash-entra .8s cubic-bezier(.22,1,.36,1) both}
+.splash-logo{width:96px;height:96px;border-radius:28px;background:#F1ECE4;color:#2B2826;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(0,0,0,.3);will-change:transform,opacity;animation:splash-entra .8s cubic-bezier(.22,1,.36,1) both}
 .splash-logo svg{display:block;will-change:transform;animation:splash-pronto .6s cubic-bezier(.34,1.4,.64,1) 1.55s both}
 @keyframes splash-pronto{0%{transform:scale(1)}40%{transform:scale(1.09)}100%{transform:scale(1)}}
 .splash-logo .logo-d{stroke-dasharray:100;stroke-dashoffset:100;animation:splash-traco .9s cubic-bezier(.4,0,.2,1) .3s forwards}
-.splash-logo .logo-v{stroke-dasharray:100;stroke-dashoffset:100;animation:splash-traco .5s cubic-bezier(.4,0,.2,1) 1.05s forwards}
+.splash-logo .logo-p{transform-box:fill-box;transform-origin:center;animation:logo-ponto .5s cubic-bezier(.34,1.4,.64,1) 1.05s both}
 .splash-nome{font-size:30px;font-weight:800;letter-spacing:-.6px;animation:splash-sobe .7s cubic-bezier(.22,1,.36,1) .45s both}
 .splash-barra{width:160px;height:4px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;animation:splash-sobe .7s cubic-bezier(.22,1,.36,1) .6s both}
-.splash-barra span{display:block;width:40%;height:100%;border-radius:99px;background:linear-gradient(90deg,#12A150,#7BE0A8);will-change:transform;animation:splash-corre 1.2s cubic-bezier(.45,0,.55,1) infinite}
-.splash-texto{font-size:13px;color:#B8C7D6;letter-spacing:.3px;animation:splash-sobe .7s cubic-bezier(.22,1,.36,1) .75s both}
+.splash-barra span{display:block;width:40%;height:100%;border-radius:99px;background:linear-gradient(90deg,#B87A55,#E8DFD2);will-change:transform;animation:splash-corre 1.2s cubic-bezier(.45,0,.55,1) infinite}
+.splash-texto{font-size:13px;color:#DCE2D5;letter-spacing:.3px;animation:splash-sobe .7s cubic-bezier(.22,1,.36,1) .75s both}
 @keyframes splash-traco{to{stroke-dashoffset:0}}
 @keyframes splash-entra{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
 @keyframes splash-sobe{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -86,11 +93,11 @@ textarea.inp{height:auto;padding:10px 12px;resize:vertical}
 @keyframes splash-brilho{0%,100%{transform:scale(.9);opacity:.7}50%{transform:scale(1.08);opacity:1}}
 @media (prefers-reduced-motion:reduce){
   .splash *,.splash{animation:none !important;transition:none !important}
-  .splash-logo .logo-d,.splash-logo .logo-v{stroke-dashoffset:0}
+  .splash-logo .logo-d{stroke-dashoffset:0}
 }
-/* logo do menu: o visto se desenha uma vez ao abrir */
-.marca .logo .logo-v{stroke-dasharray:100;animation:logo-visto .6s ease .2s both}
-@keyframes logo-visto{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+/* em cima do verde-oliva, o ponto cobre fica um tom mais claro para aparecer */
+.marca .logo-p{fill:#D9A17D}
+@keyframes logo-ponto{from{transform:scale(0)}to{transform:scale(1)}}
 
 /* cartões: contorno leve */
 .secao,.card,.login-card,.resultado{box-shadow:var(--sombra)}

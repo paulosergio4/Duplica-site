@@ -1,15 +1,15 @@
 // =====================================================================
 // DUPLICA · nucleo/voltar.js
-// Botão "voltar" do celular: volta UM passo dentro do Duplica, sem sair.
+// Botão "voltar" do celular: volta UM passo dentro do Lócus Fluxo, sem sair.
 //   1. fecha o que estiver aberto (janela, menu "Mais", detalhes, produto
 //      bipado, transferência aberta, conferência...);
 //   2. volta para a tela anterior, até a tela inicial;
 //   3. na tela inicial, o primeiro "voltar" avisa e o segundo (em até 2,5 s) sai.
 // Funciona guardando sempre uma entrada a mais no histórico do navegador.
 // =====================================================================
-import { estado } from './estado.js?v=b073c31';
-import { avisar } from './eventos.js?v=b073c31';
-import { telasDe, telaInicial } from '../telas/index.js?v=b073c31';
+import { estado } from './estado.js?v=289b347';
+import { avisar } from './eventos.js?v=289b347';
+import { telasDe, telaInicial } from '../telas/index.js?v=289b347';
 
 let pilha = [];          // telas visitadas antes da atual
 let ultima = null;       // tela do último desenho
@@ -71,6 +71,6 @@ export function ligarVoltar(fn) {
     if (agora - ultimoToque < 2500) { history.back(); return; }   // segundo toque na tela inicial: sai
     ultimoToque = agora;
     segurar();
-    avisar('Toque em voltar de novo para sair do Duplica.');
+    avisar('Toque em voltar de novo para sair do Lócus Fluxo.');
   });
 }

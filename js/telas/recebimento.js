@@ -9,15 +9,15 @@
 // Fiscal/Admin veem TODAS as notas (XML) desde empresas.recebimento_desde,
 // "Não chegou" / "Chegou", e podem marcar na tela que chegou.
 // =====================================================================
-import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=b073c31';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=b073c31';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=b073c31';
-import { cabecalho, toastHtml, vazio, docNota, pillEtapa } from '../componentes/comuns.js?v=b073c31';
-import { esc, plural, brl, dataBR, dataHoraBR } from '../util/formato.js?v=b073c31';
-import { chaveValida, chaveFormatada, numeroDaChave } from '../util/chave.js?v=b073c31';
-import { abrirCamera, bip } from '../util/camera.js?v=b073c31';
-import { lerBoleto } from '../util/boleto.js?v=b073c31';
-import { conferenciaHtml, seloConferencia, resumoDaNota, abrirConferencia } from './conferencia.js?v=b073c31';
+import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=289b347';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=289b347';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=289b347';
+import { cabecalho, toastHtml, vazio, docNota, pillEtapa } from '../componentes/comuns.js?v=289b347';
+import { esc, plural, brl, dataBR, dataHoraBR } from '../util/formato.js?v=289b347';
+import { chaveValida, chaveFormatada, numeroDaChave } from '../util/chave.js?v=289b347';
+import { abrirCamera, bip } from '../util/camera.js?v=289b347';
+import { lerBoleto } from '../util/boleto.js?v=289b347';
+import { conferenciaHtml, seloConferencia, resumoDaNota, abrirConferencia } from './conferencia.js?v=289b347';
 
 /** Recebimento (o primeiro, não repetido) de cada nota */
 function recebimentoDaNota(notaId) {
@@ -199,7 +199,7 @@ export function modalVerNotaHtml() {
     : !m.itens.length ? '<p class="nota-vazio">Os produtos desta nota ainda não chegaram pelo importador.</p>'
     : `<div class="nota-itens">${m.itens.map((i) => `<div class="nota-item${i.conferido_em ? ' ok' : ''}">
         <div><b>${esc(i.descricao)}</b><small>${i.ean ? `EAN <span class="num">${esc(i.ean)}</span>` : 'Sem código de barras'}${i.conferido_em ? ` · conferido por ${esc(i.conferido_por || '')}` : ''}</small></div>
-        <span class="num">${cego ? (i.qtd_contada != null ? `contado ${numBR(i.qtd_contada)} ${esc(i.unidade || '')}` : '') : i.quantidade != null ? `${numBR(i.quantidade)} ${esc(i.unidade || '')}${i.qtd_contada != null ? `<br><small${Math.abs(i.qtd_contada - i.quantidade) > 0.0005 ? ' style="color:var(--perigo,#b42318)"' : ''}>contado ${numBR(i.qtd_contada)}${i.recontado ? ' · recontado' : ''}</small>` : ''}` : ''}</span>
+        <span class="num">${cego ? (i.qtd_contada != null ? `contado ${numBR(i.qtd_contada)} ${esc(i.unidade || '')}` : '') : i.quantidade != null ? `${numBR(i.quantidade)} ${esc(i.unidade || '')}${i.qtd_contada != null ? `<br><small${Math.abs(i.qtd_contada - i.quantidade) > 0.0005 ? ' style="color:var(--alerta-txt)"' : ''}>contado ${numBR(i.qtd_contada)}${i.recontado ? ' · recontado' : ''}</small>` : ''}` : ''}</span>
         <span class="num">${i.valor != null ? brl(i.valor) : ''}</span></div>`).join('')}</div>`;
   const botoes = [
     !r ? `<button class="bp" type="button" data-acao="rec-marcar" data-id="${n.id}">Receber nota</button>` : '',

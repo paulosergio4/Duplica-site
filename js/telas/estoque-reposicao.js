@@ -11,14 +11,14 @@
 //     - negativo ou mais de GRITANTE dias → pedir conferência na loja
 //       (negativo não gera transferência: o sistema está errado e não dá
 //       para saber quanto falta).
-// As sugestões que saem do CD viram transferência no Duplica com um toque;
+// As sugestões que saem do CD viram transferência no Lócus Fluxo com um toque;
 // as entre lojas saem em planilha (Loja;Item;Descricao;Quantidade).
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=b073c31';
-import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=b073c31';
-import { desenhar } from '../nucleo/desenhar.js?v=b073c31';
-import { vazio } from '../componentes/comuns.js?v=b073c31';
-import { esc, plural, dataHoraBR } from '../util/formato.js?v=b073c31';
+import { estado } from '../nucleo/estado.js?v=289b347';
+import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=289b347';
+import { desenhar } from '../nucleo/desenhar.js?v=289b347';
+import { vazio } from '../componentes/comuns.js?v=289b347';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=289b347';
 
 export const REGRAS = { MIN: 3, ALVO: 7, SOBRA: 14, EXCESSO: 60, GRITANTE: 120 };
 const qtd = (q) => Number(q).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
@@ -179,7 +179,7 @@ export function reposicaoHtml() {
     ${tabela}
     <p class="conf-cega">Transfere quando o estoque aguenta menos de ${MIN} dias de venda, até ficar com ${ALVO} dias. Sai primeiro do CD (o que passar de ${ALVO} dias dele) e depois da loja com mais de ${SOBRA} dias. Estoque negativo não gera transferência: primeiro pede conferência na loja (também quando dá para mais de ${GRITANTE} dias).</p>
   </section>
-  <section class="secao"><div class="secao-h"><div><h2>Transferências sugeridas</h2><small style="color:var(--terra)">As do CD viram transferência no Duplica. As entre lojas saem em planilha.</small></div></div>
+  <section class="secao"><div class="secao-h"><div><h2>Transferências sugeridas</h2><small style="color:var(--terra)">As do CD viram transferência no Lócus Fluxo. As entre lojas saem em planilha.</small></div></div>
     <div class="rp-trs">${blocosTr}</div></section>
   <section class="secao">
     <div class="secao-h"><div><h2>${loja ? esc(nomeCurto(loja, c.cd)) : 'Todas as lojas'}</h2><small style="color:var(--terra)">${loja ? `Os ${top} produtos que mais faturam na loja.` : 'Toque numa loja na tabela para ver só ela.'}</small></div>

@@ -14,8 +14,8 @@
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
 //   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=b073c31';
-import { dvChave } from '../util/chave.js?v=b073c31';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=289b347';
+import { dvChave } from '../util/chave.js?v=289b347';
 
 const CHAVE = 'duplica-demo-v2';
 const SESSAO = 'duplica-demo-sessao';
@@ -455,7 +455,7 @@ export const apiDemo = {
   ouvirRecebimentos(aoReceber) { ouvintes.push(aoReceber); return () => { ouvintes = ouvintes.filter((f) => f !== aoReceber); }; },
 
   async cadastrarEmpresa() {
-    throw new Error('No modo demonstração não dá para criar conta. Use o endereço oficial do Duplica.');
+    throw new Error('No modo demonstração não dá para criar conta. Use o endereço oficial do Lócus Fluxo.');
   },
 
   async lancarAvulso(dados) {
@@ -763,7 +763,7 @@ export const apiDemo = {
     eu(); const d = carregar();
     if (!d.agenda) {
       d.agenda = [
-        { id: 1, titulo: 'Subir o relatório de estoque no Duplica', detalhe: 'Exportar do Avanço com a coluna MediaV', hora: '07:30', dias: [1, 2, 3, 4, 5, 6], tela: 'estoque', aba: 'diagnostico', auto: 'estoque' },
+        { id: 1, titulo: 'Subir o relatório de estoque no Lócus Fluxo', detalhe: 'Exportar do Avanço com a coluna MediaV', hora: '07:30', dias: [1, 2, 3, 4, 5, 6], tela: 'estoque', aba: 'diagnostico', auto: 'estoque' },
         { id: 2, titulo: 'Ver a Reposição e criar as transferências do CD', hora: '08:00', dias: [1, 2, 3, 4, 5, 6], tela: 'estoque', aba: 'reposicao', auto: 'transf-criada' },
         { id: 3, titulo: 'Contagem cíclica da curva A', detalhe: 'A lista do dia na planilha de contagem', hora: '10:00', dias: [1, 2, 3, 4, 5] },
         { id: 4, titulo: 'Emitir as notas das transferências do dia', hora: '16:00', dias: [1, 2, 3, 4, 5, 6], tela: 'transferir', auto: 'transf-nota' },

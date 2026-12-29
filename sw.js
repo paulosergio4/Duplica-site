@@ -1,11 +1,11 @@
 // =====================================================================
 // DUPLICA · sw.js  (service worker: deixa o site instalável como aplicativo)
-// Regra simples: SEMPRE tenta a internet primeiro (o Duplica precisa do
+// Regra simples: SEMPRE tenta a internet primeiro (o Lócus Fluxo precisa do
 // banco, então não faz sentido mostrar tela velha). Guarda uma cópia dos
 // arquivos do site só para abrir rápido e mostrar um aviso quando estiver
 // sem internet. Nada do Supabase passa por aqui.
 // =====================================================================
-const CACHE = 'duplica-b073c31';
+const CACHE = 'duplica-289b347';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (ev) => {
@@ -16,10 +16,10 @@ self.addEventListener('activate', (ev) => {
 });
 
 const SEM_INTERNET = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Duplica · sem internet</title>
-<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0F2A43;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:24px">
-<div><h1 style="font-size:24px;margin:0 0 8px">Sem internet</h1><p style="margin:0 0 20px;color:#B8C7D6">O Duplica precisa de conexão para mostrar os boletos.</p>
-<button onclick="location.reload()" style="height:46px;padding:0 20px;border:0;border-radius:12px;background:#fff;color:#0F2A43;font-weight:700;font-size:15px">Tentar de novo</button></div></body></html>`;
+<title>Lócus Fluxo · sem internet</title>
+<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#4F5B46;color:#F4F2EE;font-family:Mulish,system-ui,sans-serif;text-align:center;padding:24px">
+<div><h1 style="font-size:24px;margin:0 0 8px">Sem internet</h1><p style="margin:0 0 20px;color:#DCE2D5">O Lócus Fluxo precisa de conexão para mostrar as notas e os boletos.</p>
+<button onclick="location.reload()" style="height:46px;padding:0 20px;border:0;border-radius:999px;background:#F4F2EE;color:#2B2826;font-weight:700;font-size:15px">Tentar de novo</button></div></body></html>`;
 
 self.addEventListener('fetch', (ev) => {
   const req = ev.request;

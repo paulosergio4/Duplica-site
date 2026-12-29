@@ -4,15 +4,15 @@
 // comprovante, correção de marcação e histórico.
 // O histórico e o link da foto são buscados só quando o painel abre.
 // =====================================================================
-import { estado, boletoDe, notaDe } from '../nucleo/estado.js?v=b073c31';
-import { podeCorrigir, podeCancelar, podePagar, podePagarFiscal, podeAlterarVencimento, NOME_ETAPA } from '../nucleo/regras.js?v=b073c31';
-import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=b073c31';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=b073c31';
-import { ICONE } from './icones.js?v=b073c31';
-import { docNota } from './comuns.js?v=b073c31';
-import { linhaDigitavelHtml } from './ler-boleto.js?v=b073c31';
-import { fotosDaNotaHtml } from '../telas/recebimento.js?v=b073c31';
-import { esc, brl, dataBR, dataHoraBR } from '../util/formato.js?v=b073c31';
+import { estado, boletoDe, notaDe } from '../nucleo/estado.js?v=289b347';
+import { podeCorrigir, podeCancelar, podePagar, podePagarFiscal, podeAlterarVencimento, NOME_ETAPA } from '../nucleo/regras.js?v=289b347';
+import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=289b347';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=289b347';
+import { ICONE } from './icones.js?v=289b347';
+import { docNota } from './comuns.js?v=289b347';
+import { linhaDigitavelHtml } from './ler-boleto.js?v=289b347';
+import { fotosDaNotaHtml } from '../telas/recebimento.js?v=289b347';
+import { esc, brl, dataBR, dataHoraBR } from '../util/formato.js?v=289b347';
 
 /** Abre o painel e busca histórico + foto */
 async function abrir(id) {
@@ -101,7 +101,7 @@ export function painelHtml() {
       <div style="display:flex;gap:8px"><button class="bp" type="button" data-acao="salvar-venc">Salvar vencimento</button>
         <button class="bg" type="button" data-acao="cancelar-venc">Cancelar</button></div>
       <small style="color:var(--terra)">A data antiga fica registrada no histórico.</small></div>` : ''}
-    ${b.etapa === 'cancelado' ? `<div class="erro" style="background:#E9EDF2;color:#1F2933"><b>Cancelado</b> · ${esc(b.cancelado_motivo || '')}<br>
+    ${b.etapa === 'cancelado' ? `<div class="erro" style="background:var(--cinza-bg);color:var(--cafe)"><b>Cancelado</b> · ${esc(b.cancelado_motivo || '')}<br>
       <small>por ${esc(b.cancelado_por || '')} · ${dataHoraBR(b.cancelado_em)}</small></div>` : ''}
     <ol class="etapas">${passos}</ol>
     ${linhaDigitavelHtml(b)}

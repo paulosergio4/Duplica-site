@@ -5,26 +5,26 @@
 //   2. carrega os dados
 //   3. desenha o menu + a tela aberta + os detalhes do boleto e a janela (se houver)
 // =====================================================================
-import { estado } from './nucleo/estado.js?v=b073c31';
-import { ligarEventos, registrarAcoes, avisar } from './nucleo/eventos.js?v=b073c31';
-import { definirDesenho, recarregar } from './nucleo/desenhar.js?v=b073c31';
-import { obterApi } from './servicos/api.js?v=b073c31';
-import { TELAS, telasDe, telaInicial } from './telas/index.js?v=b073c31';
-import { ligarVoltar, notarTela } from './nucleo/voltar.js?v=b073c31';
-import { menuHtml } from './componentes/menu.js?v=b073c31';
-import { modalHtml } from './componentes/modal-pessoa.js?v=b073c31';
-import { painelHtml } from './componentes/painel-boleto.js?v=b073c31';
-import { esc, dataBR, hojeISO } from './util/formato.js?v=b073c31';
-import { CONFIG, DEMO_NO_SITE } from './config.js?v=b073c31';
-import { prepararInstalacao } from './util/instalar.js?v=b073c31';
-import { bip } from './util/camera.js?v=b073c31';
-import { numeroDaChave } from './util/chave.js?v=b073c31';
-import { limparFotosProduto } from './telas/conferencia.js?v=b073c31';
+import { estado } from './nucleo/estado.js?v=289b347';
+import { ligarEventos, registrarAcoes, avisar } from './nucleo/eventos.js?v=289b347';
+import { definirDesenho, recarregar } from './nucleo/desenhar.js?v=289b347';
+import { obterApi } from './servicos/api.js?v=289b347';
+import { TELAS, telasDe, telaInicial } from './telas/index.js?v=289b347';
+import { ligarVoltar, notarTela } from './nucleo/voltar.js?v=289b347';
+import { menuHtml } from './componentes/menu.js?v=289b347';
+import { modalHtml } from './componentes/modal-pessoa.js?v=289b347';
+import { painelHtml } from './componentes/painel-boleto.js?v=289b347';
+import { esc, dataBR, hojeISO } from './util/formato.js?v=289b347';
+import { CONFIG, DEMO_NO_SITE } from './config.js?v=289b347';
+import { prepararInstalacao } from './util/instalar.js?v=289b347';
+import { bip } from './util/camera.js?v=289b347';
+import { numeroDaChave } from './util/chave.js?v=289b347';
+import { limparFotosProduto } from './telas/conferencia.js?v=289b347';
 
 const raiz = document.getElementById('app');
 const inicioCarga = performance.now();
 
-/** A animação do logo (traço do D, visto e "pulo") vai até ~2,1 s. A tela pesada do sistema só é
+/** A animação do logo (traço do L, ponto cobre e "pulo") vai até ~2,1 s. A tela pesada do sistema só é
  *  desenhada DEPOIS disso, para não engasgar a animação; aí a abertura some suave (só opacidade/escala). */
 const DURACAO_LOGO = 2250;
 const logoPronto = new Promise((ok) => setTimeout(ok, Math.max(0, DURACAO_LOGO - performance.now())));
@@ -63,7 +63,7 @@ function faixaTeste() {
   if (a !== null && a <= 5 && a >= -TOLERANCIA) {
     const c = contatoSuporte();
     const quando = a > 1 ? `vence em ${a} dias` : a === 1 ? 'vence amanhã' : a === 0 ? 'vence hoje' : `venceu há ${-a} ${-a === 1 ? 'dia' : 'dias'} (o sistema para em ${TOLERANCIA + a} ${TOLERANCIA + a === 1 ? 'dia' : 'dias'})`;
-    return `<div class="faixa-teste">Assinatura do Duplica ${quando}, ${dataBR(estado.empresa.pago_ate)}.${c ? ` Para renovar: ${c}` : ''}</div>`;
+    return `<div class="faixa-teste">Assinatura do Lócus Fluxo ${quando}, ${dataBR(estado.empresa.pago_ate)}.${c ? ` Para renovar: ${c}` : ''}</div>`;
   }
   const d = diasDeTeste();
   if (d === null || d < 0) return '';
@@ -78,12 +78,12 @@ function telaBloqueio() {
   const vencida = e.situacao === 'ativo';
   const titulo = e.situacao === 'bloqueado' ? 'Acesso suspenso' : vencida ? 'A assinatura venceu' : 'O teste grátis terminou';
   const texto = e.situacao === 'bloqueado'
-    ? 'O acesso desta empresa ao Duplica está suspenso.'
+    ? 'O acesso desta empresa ao Lócus Fluxo está suspenso.'
     : vencida ? `A assinatura da ${esc(e.nome)} venceu em ${dataBR(e.pago_ate)}. Os seus dados continuam guardados: renove para voltar a usar.`
     : `O período de teste da ${esc(e.nome)} terminou em ${dataBR(e.teste_ate)}. Os seus dados continuam guardados: assine para voltar a usar.`;
   const c = contatoSuporte();
   return `<div class="bloqueio"><div class="login-card"><h2>${titulo}</h2><p style="margin:0;font-size:15px;line-height:1.6;color:var(--cafe)">${texto}</p>
-    ${c ? `<p style="margin:0;font-size:15px">Fale com a gente: ${c}</p>` : '<p style="margin:0;font-size:15px">Fale com o suporte do Duplica.</p>'}
+    ${c ? `<p style="margin:0;font-size:15px">Fale com a gente: ${c}</p>` : '<p style="margin:0;font-size:15px">Fale com o suporte do Lócus Fluxo.</p>'}
     <a class="bg" href="../index.html?sair=1" style="height:46px;display:flex;align-items:center;justify-content:center;text-decoration:none">Sair</a></div></div>`;
 }
 

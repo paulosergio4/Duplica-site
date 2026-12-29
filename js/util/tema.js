@@ -18,7 +18,7 @@ export function temaAtual() {
 
 export function aplicarTema(t = temaAtual()) {
   document.documentElement.dataset.tema = t;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'escuro' ? '#0A121B' : '#0F2A43');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'escuro' ? '#2C3327' : '#4F5B46');
 }
 
 export function alternarTema() {

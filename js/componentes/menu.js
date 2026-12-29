@@ -2,14 +2,14 @@
 // DUPLICA · componentes/menu.js
 // Menu lateral: marca, empresa, telas que a pessoa pode ver e botão Sair.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=b073c31';
-import { NOME_PAPEL } from '../nucleo/regras.js?v=b073c31';
-import { registrarAcoes, registrarCampo } from '../nucleo/eventos.js?v=b073c31';
-import { desenhar } from '../nucleo/desenhar.js?v=b073c31';
-import { telasDe, AREAS, AREA_DO_SETOR } from '../telas/index.js?v=b073c31';
-import { ICONE } from './icones.js?v=b073c31';
-import { esc } from '../util/formato.js?v=b073c31';
-import { temaAtual, alternarTema, LUA, SOL } from '../util/tema.js?v=b073c31';
+import { estado } from '../nucleo/estado.js?v=289b347';
+import { NOME_PAPEL } from '../nucleo/regras.js?v=289b347';
+import { registrarAcoes, registrarCampo } from '../nucleo/eventos.js?v=289b347';
+import { desenhar } from '../nucleo/desenhar.js?v=289b347';
+import { telasDe, AREAS, AREA_DO_SETOR } from '../telas/index.js?v=289b347';
+import { ICONE } from './icones.js?v=289b347';
+import { esc } from '../util/formato.js?v=289b347';
+import { temaAtual, alternarTema, LUA, SOL } from '../util/tema.js?v=289b347';
 
 // Ícone e grupo de cada tela no menu lateral (PC)
 const IC_MENU = {
@@ -71,7 +71,7 @@ export function menuHtml() {
   // Barra do topo: só aparece em tela estreita (celular / janela pequena).
   // O botão "Menu" abre e fecha a lista de telas. Veja .barra-topo em css/layout.css
   const barra = `<header class="barra-topo">
-    <div class="marca">${ICONE.logo(30)}<span>${esc(atual ? atual.rotulo(p) : 'Duplica')}</span></div>
+    <div class="marca">${ICONE.logo(30)}<span>${esc(atual ? atual.rotulo(p) : 'Lócus Fluxo')}</span></div>
     <button class="botao-menu" type="button" data-acao="alternar-menu" aria-expanded="${estado.menuAberto}" aria-controls="menu-principal">
       ${estado.menuAberto ? ICONE.fechar() : ICONE.menu()}<span>Menu</span>${!estado.menuAberto && totalAvisos ? `<span class="badge num">${totalAvisos}</span>` : ''}
     </button></header>`;
@@ -97,7 +97,7 @@ export function menuHtml() {
   return `${barra}${abas}${fundo}<nav class="menu${estado.menuAberto ? ' aberto' : ''}" id="menu-principal" aria-label="Menu">
     ${abas ? `<div class="menu-topo"><span class="menu-alca" aria-hidden="true"></span><b>Menu</b>
       <button class="menu-fechar" type="button" data-acao="alternar-menu" aria-label="Fechar o menu">${ICONE.fechar()}</button></div>` : ''}
-    <div class="marca marca-menu" style="font-size:20px;padding:0 6px">${ICONE.logo()}Duplica</div>
+    <div class="marca marca-menu" style="font-size:20px;padding:0 6px">${ICONE.logo()}Lócus Fluxo</div>
     <div class="empresa"><small>Empresa</small><b>${esc(estado.empresa?.nome || '')}</b></div>
     <div class="nav">${itens}</div>
     <div class="eu"><span class="av" aria-hidden="true">${esc(p.nome.charAt(0))}</span>

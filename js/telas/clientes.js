@@ -1,6 +1,6 @@
 // =====================================================================
 // DUPLICA · telas/clientes.js
-// Painel do dono (quem vende o Duplica e o Transfera). Só aparece para quem
+// Painel do dono (quem vende o Lócus Fluxo e o Transfera). Só aparece para quem
 // está na tabela "donos". Fica numa conta só do dono (empresa "duplica",
 // gerencia = true), fora de qualquer cliente.
 //   Aba Clientes:  lista, nova empresa e o detalhe de cada uma (dados,
@@ -8,11 +8,11 @@
 //   Aba Licenças:  licenças do Transfera: emitir, baixar o licenca.lic,
 //                  renovar, revogar e reativar.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=b073c31';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=b073c31';
-import { desenhar } from '../nucleo/desenhar.js?v=b073c31';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=b073c31';
-import { esc, brl, dataBR, hojeISO } from '../util/formato.js?v=b073c31';
+import { estado } from '../nucleo/estado.js?v=289b347';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=289b347';
+import { desenhar } from '../nucleo/desenhar.js?v=289b347';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=289b347';
+import { esc, brl, dataBR, hojeISO } from '../util/formato.js?v=289b347';
 
 const PLANOS = { boletos: 'Boletos', cd: 'CD', completo: 'Completo' };
 const PRECO = { boletos: 99, cd: 199, completo: 279 };       // por loja, por mês (os mesmos da página de vendas)
@@ -68,7 +68,7 @@ export const telaClientes = {
     const topo = cabecalho('Dono', 'Painel do dono');
     const aba = estado.clAba === 'licencas' ? 'licencas' : 'clientes';
     const abas = `<div class="tr-abas" role="tablist">
-      <button type="button" role="tab" aria-selected="${aba === 'clientes'}" class="${aba === 'clientes' ? 'on' : ''}" data-acao="cl-aba" data-id="clientes">Clientes do Duplica</button>
+      <button type="button" role="tab" aria-selected="${aba === 'clientes'}" class="${aba === 'clientes' ? 'on' : ''}" data-acao="cl-aba" data-id="clientes">Clientes do Lócus Fluxo</button>
       <button type="button" role="tab" aria-selected="${aba === 'licencas'}" class="${aba === 'licencas' ? 'on' : ''}" data-acao="cl-aba" data-id="licencas">Licenças do Transfera</button></div>`;
     const corpo = aba === 'licencas' ? licencasHtml() : estado.clDetalhe ? detalheHtml() : listaHtml();
     return topo + toastHtml() + moverHtml() + abas + corpo;
@@ -115,8 +115,8 @@ function listaHtml() {
     </div>`).join('');
 
   return `<div class="tr-resumo cl-resumo">
-      <div><b class="num">${ativos.length}</b><span>assinantes do Duplica</span></div>
-      <div><b class="num">${brl(mrr + mrrTf)}</b><span>por mês (${brl(mrr)} Duplica + ${brl(mrrTf)} Transfera)</span></div>
+      <div><b class="num">${ativos.length}</b><span>assinantes do Lócus Fluxo</span></div>
+      <div><b class="num">${brl(mrr + mrrTf)}</b><span>por mês (${brl(mrr)} Lócus Fluxo + ${brl(mrrTf)} Transfera)</span></div>
       <div><b class="num">${testes}</b><span>em teste${atrasados ? ` · ${atrasados} atrasados` : ''}</span></div>
       <div><b class="num">${lic.length}</b><span>licenças do Transfera ativas</span></div>
     </div>
@@ -145,7 +145,7 @@ function novaHtml() {
         ${c('ne-tel', 'WhatsApp', 'inputmode="tel"')}
         ${c('ne-email', 'E-mail', 'inputmode="email"')}
       </fieldset>
-      <fieldset><legend>Assinatura do Duplica</legend>
+      <fieldset><legend>Assinatura do Lócus Fluxo</legend>
         <div class="field"><label for="ne-sit">Começa como</label><select class="inp" id="ne-sit"><option value="teste">Teste grátis</option><option value="ativo">Ativo (assinante)</option></select></div>
         <div class="field"><label for="ne-dias">Dias de teste</label><input class="inp num" id="ne-dias" inputmode="numeric" value="14"></div>
         <div class="field"><label for="ne-plano">Plano</label><select class="inp" id="ne-plano"><option value="">—</option>${Object.entries(PLANOS).map(([k, v]) => `<option value="${k}">${v} (${brl(PRECO[k])}/loja)</option>`).join('')}</select></div>
@@ -174,7 +174,7 @@ function detalheHtml() {
     </form></section>`;
 
   const assinatura = `<section class="secao"><form class="cl-form" id="form-cliente" novalidate>
-      <div class="secao-h" style="padding:0 0 6px;border:0"><h2>Assinatura do Duplica</h2></div>
+      <div class="secao-h" style="padding:0 0 6px;border:0"><h2>Assinatura do Lócus Fluxo</h2></div>
       <fieldset><legend>Plano e pagamento</legend>
         <div class="field"><label for="cl-sit">Situação</label><select class="inp" id="cl-sit">
           ${['teste', 'ativo', 'bloqueado'].map((s) => `<option value="${s}"${e.situacao === s ? ' selected' : ''}>${{ teste: 'Teste grátis', ativo: 'Ativo (assinante)', bloqueado: 'Bloqueado' }[s]}</option>`).join('')}</select></div>
@@ -269,7 +269,7 @@ function formLicencaHtml() {
   return `<section class="secao"><form class="cl-form" id="form-cl-licenca" novalidate>
       <div class="secao-h" style="padding:0 0 6px;border:0"><h2>Emitir licença do Transfera</h2></div>
       <fieldset><legend>Cliente</legend>
-        <div class="field"><label for="lc-empresa">Cliente do Duplica (opcional)</label><select class="inp" id="lc-empresa"><option value="">— cliente só do Transfera —</option>
+        <div class="field"><label for="lc-empresa">Cliente do Lócus Fluxo (opcional)</label><select class="inp" id="lc-empresa"><option value="">— cliente só do Transfera —</option>
           ${(estado.clLista || []).map((e) => `<option value="${e.id}"${e.id === f.empresa_id ? ' selected' : ''}>${esc(e.nome)}</option>`).join('')}</select></div>
         ${campo('lc-cliente', 'Nome na licença', f.cliente ?? emp?.nome ?? '')}
         ${campo('lc-doc', 'CNPJ ou CPF', f.documento ?? cnpjBR(emp?.cnpj || ''), 'inputmode="numeric"')}
@@ -284,7 +284,7 @@ function formLicencaHtml() {
         ${campo('lc-valor', 'Valor por mês (R$)', f.valor ?? '', 'inputmode="decimal" placeholder="vazio = preço do plano"')}
         ${campo('lc-maquina', 'Código do computador (opcional)', f.maquina ?? '', 'autocapitalize="characters" placeholder="prende a licença a um PC"')}
         ${campo('lc-lojas', 'Máx. de lojas de destino', f.lojas ?? '', 'inputmode="numeric" placeholder="vazio = do plano (0 = sem limite)"')}
-        ${campo('lc-obs', 'Observação', f.obs ?? '', 'placeholder="ex.: combo com o Duplica CD"')}
+        ${campo('lc-obs', 'Observação', f.obs ?? '', 'placeholder="ex.: combo com o Lócus Fluxo CD"')}
       </fieldset>
       ${estado.clErro ? `<p class="erro" role="alert" style="margin:0">${esc(estado.clErro)}</p>` : ''}
       <div class="cl-botoes"><button class="bp" type="submit">Emitir e baixar licenca.lic</button><button class="bg" type="button" data-acao="cl-lic-fechar">Cancelar</button></div>
@@ -322,7 +322,7 @@ registrarFormulario('form-nova-empresa', async () => {
     ['ne-nome', 'ne-codigo', 'ne-cidade', 'ne-lojas', 'ne-gnome', 'ne-gusuario', 'ne-gsenha', 'ne-tel', 'ne-email'].forEach((k) => delete estado.rascunho[k]);
     estado.clNova = false; estado.clLista = null;
     estado.modal = { tipo: 'mensagem-acesso', titulo: `${emp.nome} criada`, texto: [
-      `Seu acesso ao Duplica (${emp.nome}) foi criado${r?.teste_ate ? `, em teste grátis até ${dataBR(r.teste_ate)}` : ''}. Seguem os dados para entrar:`, '',
+      `Seu acesso ao Lócus Fluxo (${emp.nome}) foi criado${r?.teste_ate ? `, em teste grátis até ${dataBR(r.teste_ate)}` : ''}. Seguem os dados para entrar:`, '',
       `Site: ${location.origin}`, `Empresa: ${r?.empresa || emp.codigo}`, `Usuário: ${g.usuario}`, `Senha provisória: ${g.senha}`, '',
       'No primeiro acesso o sistema pede para você criar a sua própria senha. Depois é só cadastrar as pessoas de cada setor em Usuários.'].join('\n') };
     desenhar();
@@ -336,7 +336,7 @@ registrarFormulario('form-gerencia', async () => {
     const r = await estado.api.donoCriarGerencia({ nome: v('gr-nome').trim(), usuario: v('gr-usuario').trim().toLowerCase(), senha: v('gr-senha') });
     estado.souDono = false; estado.clMudar = false;
     estado.modal = { tipo: 'mensagem-acesso', titulo: 'Conta de gerência criada', texto: [
-      'Painel de gerência do Duplica (só seu):', '', `Site: ${location.origin}`, `Empresa: ${r.empresa}`, `Usuário: ${r.usuario}`, 'Senha: a que você acabou de criar', '',
+      'Painel de gerência do Lócus Fluxo (só seu):', '', `Site: ${location.origin}`, `Empresa: ${r.empresa}`, `Usuário: ${r.usuario}`, 'Senha: a que você acabou de criar', '',
       `O painel saiu da conta do ${estado.empresa?.nome || 'cliente'}. Saia e entre de novo com a empresa "${r.empresa}".`].join('\n') };
     estado.tela = 'inicio';
     desenhar();
@@ -399,7 +399,7 @@ registrarFormulario('form-cl-licenca', async () => {
 
 registrarCampo('cl-busca', (el) => { estado.clBusca = el.value; desenhar(); });
 registrarCampo('cl-lic-busca', (el) => { estado.clLicBusca = el.value; desenhar(); });
-// escolher o cliente do Duplica preenche nome, CNPJ, e-mail e WhatsApp da licença
+// escolher o cliente do Lócus Fluxo preenche nome, CNPJ, e-mail e WhatsApp da licença
 registrarCampo('lc-empresa', (el) => {
   const v = (id) => document.getElementById(id)?.value ?? '';
   estado.clLicForm = { plano: v('lc-plano'), dias: v('lc-dias'), valor: v('lc-valor'), maquina: v('lc-maquina'), lojas: v('lc-lojas'), obs: v('lc-obs'), empresa_id: el.value };
@@ -429,7 +429,7 @@ registrarAcoes({
     executar(async () => {
       const r = await estado.api.donoSenhaPessoa(p.id, senha);
       estado.modal = { tipo: 'mensagem-acesso', titulo: `Senha nova para ${p.nome}`, texto: [
-        `Sua senha do Duplica (${estado.clDet.empresa.nome}) foi trocada. Seguem os dados para entrar:`, '',
+        `Sua senha do Lócus Fluxo (${estado.clDet.empresa.nome}) foi trocada. Seguem os dados para entrar:`, '',
         `Site: ${location.origin}`, `Empresa: ${r.empresa}`, `Usuário: ${r.usuario}`, `Senha provisória: ${senha}`, '',
         'No primeiro acesso o sistema pede para você criar a sua própria senha.'].join('\n') };
       recarregarDetalhe();

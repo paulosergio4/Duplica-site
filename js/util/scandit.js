@@ -7,7 +7,7 @@
 // Se faltar a chave, a licença vencer ou o aparelho não aguentar
 // (sem WebGL etc.), quem chama cai no leitor próprio (util/camera.js).
 // =====================================================================
-import { CONFIG } from '../config.js?v=b073c31';
+import { CONFIG } from '../config.js?v=289b347';
 
 const VERSAO = '8.7.0';
 const LIB = `https://cdn.jsdelivr.net/npm/@scandit/web-datacapture-barcode@${VERSAO}/sdc-lib/`;
@@ -45,7 +45,7 @@ async function carregar() {
   itf.activeSymbolCounts = Array.from({ length: 45 }, (_, i) => i * 2 + 4).filter((n) => n <= 90);   // pares, até 90
   ajustes.codeDuplicateFilter = 1500;   // o mesmo código só volta depois de 1,5 s
   const captura = await bc.BarcodeCapture.forContext(context, ajustes);
-  // bip/vibração: o Duplica toca o próprio bip (util/camera.js); o da Scandit fica no padrão
+  // bip/vibração: o Lócus Fluxo toca o próprio bip (util/camera.js); o da Scandit fica no padrão
   captura.addListener({
     didScan: async (modo, sessao) => {
       const codigo = sessao.newlyRecognizedBarcode;

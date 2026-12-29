@@ -7,12 +7,12 @@
 // A planilha tem duas abas: "Boletos" (uma linha por parcela) e "Resumo".
 // Gerada no navegador com a biblioteca SheetJS (carregada só na hora).
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=b073c31';
-import { registrarAcoes, avisar } from '../nucleo/eventos.js?v=b073c31';
-import { desenhar } from '../nucleo/desenhar.js?v=b073c31';
-import { NOME_ETAPA } from '../nucleo/regras.js?v=b073c31';
-import { TIPOS_NOTA } from './comuns.js?v=b073c31';
-import { esc, hojeISO, dataHoraBR, cnpjFormatado } from '../util/formato.js?v=b073c31';
+import { estado, filialDe } from '../nucleo/estado.js?v=289b347';
+import { registrarAcoes, avisar } from '../nucleo/eventos.js?v=289b347';
+import { desenhar } from '../nucleo/desenhar.js?v=289b347';
+import { NOME_ETAPA } from '../nucleo/regras.js?v=289b347';
+import { TIPOS_NOTA } from './comuns.js?v=289b347';
+import { esc, hojeISO, dataHoraBR, cnpjFormatado } from '../util/formato.js?v=289b347';
 
 const URL_XLSX = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 
@@ -122,7 +122,7 @@ async function gerar() {
     ['Não chegou', (b) => b.etapa === 'esperado'], ['Cancelado', (b) => b.etapa === 'cancelado']];
   const nomeLoja = loja === 'todas' ? 'Todas as lojas' : filialDe(loja)?.nome;
   const fmt = (s) => s.split('-').reverse().join('/');
-  const resumo = [['Relatório de boletos · Duplica'], [`Período (${campo === 'emissao' ? 'emissão da nota' : 'vencimento'}): ${fmt(de)} a ${fmt(ate)}`],
+  const resumo = [['Relatório de boletos · Lócus Fluxo'], [`Período (${campo === 'emissao' ? 'emissão da nota' : 'vencimento'}): ${fmt(de)} a ${fmt(ate)}`],
     [`Loja: ${nomeLoja}`], [`Gerado em ${dataHoraBR(new Date().toISOString())} por ${estado.perfil.nome}`], [],
     ['Situação', 'Boletos', 'Valor'], ...grupos.map(([t, f]) => { const g = lista.filter(f); return [t, g.length, soma(g)]; }),
     ['Total (sem cancelados)', ativos.length, soma(ativos)], [], ['Por loja (sem cancelados)', 'Boletos', 'Valor', 'Pago', 'Falta pagar']];
@@ -137,7 +137,7 @@ async function gerar() {
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, wr, 'Resumo');
   XLSX.utils.book_append_sheet(wb, ws, 'Boletos');
-  XLSX.writeFile(wb, `Duplica-boletos-${de}-a-${ate}.xlsx`);
+  XLSX.writeFile(wb, `Locus-Fluxo-boletos-${de}-a-${ate}.xlsx`);
   return lista.length;
 }
 

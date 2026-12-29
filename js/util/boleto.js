@@ -3,7 +3,7 @@
 // Lê o código de barras (44 números) ou a linha digitável (47 números)
 // de um boleto bancário e tira dele: banco, valor e vencimento.
 //
-// O código NÃO traz o fornecedor nem o número da nota: o Duplica acha
+// O código NÃO traz o fornecedor nem o número da nota: o Lócus Fluxo acha
 // o boleto certo cruzando valor + vencimento (ver telas/ler-boleto.js).
 //
 // Vencimento: o código guarda um "fator" = dias desde uma data-base.
@@ -83,7 +83,7 @@ export function lerBoleto(texto, hoje) {
   const n = String(texto ?? '').replace(/\D/g, '');
   if (!n) return { ok: false, erro: 'Bipe o código de barras ou digite a linha digitável.' };
   if (n[0] === '8' && (n.length === 44 || n.length === 48)) {
-    return { ok: false, erro: 'Esse é um boleto de conta de consumo ou tributo (luz, água, imposto). Por enquanto o Duplica só lê boleto bancário.' };
+    return { ok: false, erro: 'Esse é um boleto de conta de consumo ou tributo (luz, água, imposto). Por enquanto o Lócus Fluxo só lê boleto bancário.' };
   }
   let barras;
   if (n.length === 44) barras = n;

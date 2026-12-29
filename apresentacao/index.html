@@ -1,10 +1,10 @@
 <!doctype html>
 <!--
   DUPLICA · apresentacao/index.html  (página de vendas)
-  Vende os dois produtos: o Duplica (sistema do CD e das lojas, por loja/mês)
+  Vende os dois produtos: o Lócus Fluxo (sistema do CD e das lojas, por loja/mês)
   e o Transfera (lança as transferências no Avanço, por computador/mês).
   O que trocar:
-    - PREÇOS: procure por "precos" (planos do Duplica e do Transfera)
+    - PREÇOS: procure por "precos" (planos do Lócus Fluxo e do Transfera)
     - CONTATO: SUPORTE_WHATSAPP e SUPORTE_EMAIL em js/config.js
       (o rodapé e os botões "Falar com a gente" leem de lá)
     - Telas: apresentacao/img/tela-*.jpg (capturas da demonstração)
@@ -13,20 +13,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Duplica · O sistema do CD e das lojas</title>
+  <title>Lócus Fluxo · O sistema do CD e das lojas</title>
   <meta name="description" content="Recebimento com validade e lote, transferências, perdas pela etiqueta da balança, estoque das lojas e boletos das notas. No celular e no computador.">
   <link rel="icon" href="../icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root{
-      --marinho:#0F2A43; --marinho-2:#16395A; --noite:#081A2B;
-      --verde:#12A150; --verde-esc:#0B6B36; --verde-claro:#DDF3E6;
-      --fundo:#F5F7FA; --branco:#FFFFFF; --tinta:#1F2933; --tinta-2:#52606D; --linha:#E1E7EE;
-      --ambar:#8A5A10; --ambar-bg:#F6EBCF;
-      --titulo:'Bricolage Grotesque','Plus Jakarta Sans',system-ui,sans-serif;
-      --texto:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+      --marinho:#4F5B46; --marinho-2:#3C4735; --noite:#343D2D;
+      --verde:#B87A55; --verde-esc:#87492A; --verde-claro:#F5E6DB;
+      --fundo:#F4F2EE; --branco:#FFFFFF; --tinta:#2B2826; --tinta-2:#645E58; --linha:#DDD3C4;
+      --ambar:#87492A; --ambar-bg:#E8DFD2;
+      --titulo:Mulish,system-ui,sans-serif;
+      --texto:Mulish,system-ui,-apple-system,'Segoe UI',sans-serif;
     }
     *{box-sizing:border-box}
     html{scroll-behavior:smooth}
@@ -40,9 +40,9 @@
     h3{font-size:22px;font-weight:700;letter-spacing:-.01em}
     p{margin:0}
     .wrap{width:min(1120px,100% - 32px);margin-inline:auto}
-    .botao{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:14px;font-weight:700;font-size:16px;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
-    .botao-verde{background:var(--verde);color:#fff}
-    .botao-verde:hover{background:var(--verde-esc)}
+    .botao{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;font-weight:700;font-size:16px;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
+    .botao-verde{background:#E8DFD2;color:var(--tinta)}
+    .botao-verde:hover{background:#fff}
     .botao-claro{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
     .botao-claro:hover{background:rgba(255,255,255,.18)}
     .botao-marinho{background:var(--marinho);color:#fff}
@@ -51,7 +51,7 @@
     .botao-linha:hover{box-shadow:inset 0 0 0 1.5px var(--marinho)}
 
     /* topo */
-    .topo{position:sticky;top:0;z-index:5;background:rgba(8,26,43,.94);backdrop-filter:blur(8px);color:#fff}
+    .topo{position:sticky;top:0;z-index:5;background:rgba(52,61,45,.96);backdrop-filter:blur(8px);color:#fff}
     .topo .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
     .marca{display:flex;align-items:center;gap:10px;font-family:var(--titulo);font-weight:800;font-size:22px;text-decoration:none;letter-spacing:-.02em}
     .marca img{width:30px;height:30px;border-radius:8px}
@@ -62,14 +62,14 @@
     @media (max-width:820px){.topo nav a:not(.botao){display:none}}
 
     /* abertura: a lista do dia */
-    .abertura{background:radial-gradient(90% 120% at 85% 10%,#1B4A76 0%,var(--marinho) 46%,var(--noite) 100%);color:#fff;overflow:hidden}
+    .abertura{background:radial-gradient(90% 120% at 85% 10%,#6B7860 0%,var(--marinho) 46%,var(--noite) 100%);color:#fff;overflow:hidden}
     .abertura .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding:72px 0 0}
     .abertura h1{font-size:clamp(40px,6vw,74px);font-weight:800}
-    .abertura .sub{margin-top:22px;font-size:clamp(17px,1.6vw,20px);line-height:1.55;color:#C9D6E3;max-width:32em}
+    .abertura .sub{margin-top:22px;font-size:clamp(17px,1.6vw,20px);line-height:1.55;color:#DCE2D5;max-width:32em}
     .acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-    .abertura .nota{margin-top:16px;font-size:14px;color:#9FB1C4}
+    .abertura .nota{margin-top:16px;font-size:14px;color:#C6CFBC}
     .abertura .nota b{color:#fff;font-weight:600}
-    .fone{width:min(100%,330px);margin:0 auto;border-radius:34px 34px 0 0;padding:12px 12px 0;background:#0b1622;box-shadow:0 40px 80px rgba(0,0,0,.5),inset 0 0 0 1.5px #2a3d52}
+    .fone{width:min(100%,330px);margin:0 auto;border-radius:34px 34px 0 0;padding:12px 12px 0;background:#2B2826;box-shadow:0 40px 80px rgba(0,0,0,.5),inset 0 0 0 1.5px #4B453F}
     .fone img{width:100%;border-radius:24px 24px 0 0;aspect-ratio:560/860;object-fit:cover;object-position:top}
     .abertura .fone{animation:sobe .9s cubic-bezier(.2,.7,.2,1) both}
     @keyframes sobe{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
@@ -95,7 +95,7 @@
     .modulo ul{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px;max-width:34em}
     .modulo li{position:relative;padding-left:28px}
     .modulo li::before{content:"";position:absolute;left:2px;top:8px;width:14px;height:8px;border-left:2.5px solid var(--verde);border-bottom:2.5px solid var(--verde);transform:rotate(-45deg)}
-    .tela{border-radius:26px;padding:9px;background:#0b1622;box-shadow:0 24px 48px rgba(15,42,67,.22)}
+    .tela{border-radius:26px;padding:9px;background:#2B2826;box-shadow:0 24px 48px rgba(43,40,38,.2)}
     .tela img{width:100%;border-radius:18px;aspect-ratio:560/900;object-fit:cover;object-position:top;background:#fff}
     @media (max-width:820px){.modulo,.modulo:nth-of-type(even){grid-template-columns:1fr;gap:28px;margin-top:64px}.modulo:nth-of-type(even) .tela{order:0}.tela{width:min(100%,300px)}}
 
@@ -108,10 +108,10 @@
     /* transfera */
     .transfera{background:var(--noite);color:#fff}
     .transfera .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
-    .transfera p{color:#C9D6E3;margin-top:16px;font-size:18px}
-    .transfera .quem{font-size:14px;font-weight:700;color:#6EE0A0}
-    .terminal{background:#02101c;border-radius:14px;padding:20px 22px;font:14px/1.7 ui-monospace,Menlo,Consolas,monospace;color:#9FE8BD;box-shadow:inset 0 0 0 1px #1d3247;overflow-x:auto}
-    .terminal span{color:#5d7891}
+    .transfera p{color:#DCE2D5;margin-top:16px;font-size:18px}
+    .transfera .quem{font-size:14px;font-weight:700;color:#E7B999}
+    .terminal{background:#23291E;border-radius:14px;padding:20px 22px;font:14px/1.7 ui-monospace,Menlo,Consolas,monospace;color:#DCE2D5;box-shadow:inset 0 0 0 1px #4F5B46;overflow-x:auto}
+    .terminal span{color:#9BA88F}
     .terminal b{color:#fff;font-weight:600}
     @media (max-width:860px){.transfera .wrap{grid-template-columns:1fr;gap:32px}}
 
@@ -132,8 +132,8 @@
     .plano li::before{content:"";position:absolute;left:2px;top:7px;width:12px;height:7px;border-left:2.5px solid var(--verde);border-bottom:2.5px solid var(--verde);transform:rotate(-45deg)}
     .plano .botao{margin-top:auto}
     .combo{margin-top:28px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;background:var(--ambar-bg);border-radius:18px;padding:22px 26px}
-    .combo p{color:#4a3a12;max-width:44em}
-    .combo b{color:#2e2307}
+    .combo p{color:#4B453F;max-width:44em}
+    .combo b{color:#2B2826}
     @media (max-width:900px){.planos,.planos.dois{grid-template-columns:1fr}}
 
     /* como começar */
@@ -156,9 +156,9 @@
     /* fim */
     .fim{background:var(--marinho);color:#fff;text-align:center}
     .fim .wrap{padding:88px 0}
-    .fim p{margin:16px auto 0;color:#C9D6E3;max-width:32em;font-size:18px}
+    .fim p{margin:16px auto 0;color:#DCE2D5;max-width:32em;font-size:18px}
     .fim .acoes{justify-content:center}
-    footer{background:var(--noite);color:#9FB1C4;font-size:14px}
+    footer{background:var(--noite);color:#C6CFBC;font-size:14px}
     footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;padding:28px 0}
     footer a{color:#fff}
   </style>
@@ -167,7 +167,7 @@
 
 <header class="topo">
   <div class="wrap">
-    <a class="marca" href="#"><img src="../icons/icon-192.png" alt="">Duplica</a>
+    <a class="marca" href="#"><img src="../icons/icon-192.png" alt="">Lócus Fluxo</a>
     <nav>
       <a href="#modulos">O que faz</a>
       <a href="#transfera">Transfera</a>
@@ -182,14 +182,14 @@
   <div class="wrap">
     <div>
       <h1>O dia do CD inteiro numa tela.</h1>
-      <p class="sub">Quem chega de manhã abre o Duplica e vê o que tem para fazer: transferências sem nota, perdas para dar baixa, produtos vencendo, notas para conferir. Cada item abre a tela certa, no celular ou no computador.</p>
+      <p class="sub">Quem chega de manhã abre o Lócus Fluxo e vê o que tem para fazer: transferências sem nota, perdas para dar baixa, produtos vencendo, notas para conferir. Cada item abre a tela certa, no celular ou no computador.</p>
       <div class="acoes">
         <a class="botao botao-verde" href="../index.html?demo">Ver demonstração</a>
         <a class="botao botao-claro" href="../html/criar-conta.html">Testar 14 dias grátis</a>
       </div>
       <p class="nota">A demonstração abre com um mercado de exemplo. <b>Usuário gerente, senha 123456.</b></p>
     </div>
-    <div class="fone"><img src="img/tela-inicio.jpg" alt="Tela Início do Duplica no celular, com a lista do que fazer hoje: transferências sem nota, perdas para dar baixa, produtos vencidos e que vencem em 7 dias" width="560" height="860"></div>
+    <div class="fone"><img src="img/tela-inicio.jpg" alt="Tela Início do Lócus Fluxo no celular, com a lista do que fazer hoje: transferências sem nota, perdas para dar baixa, produtos vencidos e que vencem em 7 dias" width="560" height="860"></div>
   </div>
 </section>
 
@@ -213,7 +213,7 @@
       <div>
         <span class="quem">Recebimento</span>
         <h3>A nota chega, o conferente bipa.</h3>
-        <p>Bipe a chave da nota com a câmera do celular ou o leitor USB. O Duplica traz os produtos da nota e o conferente confere item por item.</p>
+        <p>Bipe a chave da nota com a câmera do celular ou o leitor USB. O Lócus Fluxo traz os produtos da nota e o conferente confere item por item.</p>
         <ul>
           <li>Validade e lote obrigatórios na conferência</li>
           <li>Notas que não chegaram e notas que faltam conferir, separadas</li>
@@ -227,7 +227,7 @@
       <div>
         <span class="quem">Validade e perdas</span>
         <h3>Nada vence escondido na prateleira.</h3>
-        <p>O Duplica avisa o que vence em 7 dias para rebaixar, transferir ou promover. Perda de verdura, fruta e frios entra pela etiqueta da balança: bipou, ele lê o produto e o peso.</p>
+        <p>O Lócus Fluxo avisa o que vence em 7 dias para rebaixar, transferir ou promover. Perda de verdura, fruta e frios entra pela etiqueta da balança: bipou, ele lê o produto e o peso.</p>
         <ul>
           <li>Perdas separadas por loja, com custo e preço de venda</li>
           <li>Relatório do mês em planilha, uma loja ou todas</li>
@@ -268,7 +268,7 @@
       <div>
         <span class="quem">Fiscal e financeiro</span>
         <h3>Nenhum boleto esquecido na gaveta.</h3>
-        <p>Suba o XML da nota e o Duplica acompanha o boleto até o pagamento: se a nota chegou, se foi para o financeiro, quando vence. O que vence logo e ainda não chegou aparece em destaque.</p>
+        <p>Suba o XML da nota e o Lócus Fluxo acompanha o boleto até o pagamento: se a nota chegou, se foi para o financeiro, quando vence. O que vence logo e ainda não chegou aparece em destaque.</p>
         <ul>
           <li>Leitura do boleto pela câmera ou pela linha digitável</li>
           <li>Calendário de pagamentos e contas fixas</li>
@@ -315,7 +315,7 @@
       <p>Sem taxa de instalação e sem fidelidade. Cancele quando quiser.</p>
     </div>
 
-    <h3>Duplica</h3>
+    <h3>Lócus Fluxo</h3>
     <p class="grupo-sub">Por loja, por mês. O CD conta como uma loja.</p>
     <div class="planos">
       <div class="plano">
@@ -360,7 +360,7 @@
     </div>
 
     <div class="combo">
-      <p><b>Levando os dois:</b> quem assina o Duplica CD ou Completo paga o Transfera Completo pelo preço do Básico, R$ 40 por computador.</p>
+      <p><b>Levando os dois:</b> quem assina o Lócus Fluxo CD ou Completo paga o Transfera Completo pelo preço do Básico, R$ 40 por computador.</p>
       <a class="botao botao-marinho" data-contato href="../html/criar-conta.html">Falar com a gente</a>
     </div>
   </div>
@@ -381,8 +381,8 @@
   <div class="wrap">
     <h2>Dúvidas</h2>
     <div class="duvidas">
-      <details><summary>Precisa instalar alguma coisa?</summary><p>O Duplica não. Ele abre no navegador do celular e do computador. O Transfera é um programa instalado no computador que acessa o Avanço.</p></details>
-      <details><summary>Funciona com o meu ERP?</summary><p>O Duplica funciona com qualquer ERP: ele lê o XML das notas e planilhas do estoque. O Transfera funciona só com o ERP Avanço.</p></details>
+      <details><summary>Precisa instalar alguma coisa?</summary><p>O Lócus Fluxo não. Ele abre no navegador do celular e do computador. O Transfera é um programa instalado no computador que acessa o Avanço.</p></details>
+      <details><summary>Funciona com o meu ERP?</summary><p>O Lócus Fluxo funciona com qualquer ERP: ele lê o XML das notas e planilhas do estoque. O Transfera funciona só com o ERP Avanço.</p></details>
       <details><summary>E se a internet cair no CD?</summary><p>O que já estava aberto continua na tela. Quando a internet volta, é só seguir de onde parou.</p></details>
       <details><summary>Quantas pessoas podem usar?</summary><p>Quantas precisar. O preço é por loja, não por usuário.</p></details>
       <details><summary>O que acontece se eu atrasar o pagamento?</summary><p>O sistema avisa 5 dias antes do vencimento. Com 7 dias de atraso, ele continua mostrando os dados, mas para de gravar coisas novas até o pagamento.</p></details>
@@ -403,7 +403,7 @@
 
 <footer>
   <div class="wrap">
-    <span>Duplica · sistema do CD e das lojas</span>
+    <span>Lócus Fluxo · sistema do CD e das lojas</span>
     <span id="contato"><a href="../index.html">Entrar</a> · <a href="../html/termos.html">Termos de uso</a></span>
   </div>
 </footer>
@@ -416,7 +416,7 @@
     const mail = String(CONFIG.SUPORTE_EMAIL || '').trim();
     const c = document.getElementById('contato');
     if (zap) {
-      const url = 'https://wa.me/' + zap + '?text=' + encodeURIComponent('Olá! Quero saber mais sobre o Duplica.');
+      const url = 'https://wa.me/' + zap + '?text=' + encodeURIComponent('Olá! Quero saber mais sobre o Lócus Fluxo.');
       document.querySelectorAll('[data-contato]').forEach((a) => { a.href = url; a.target = '_blank'; a.rel = 'noopener'; });
       const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'WhatsApp';
       c.append(' · ', a);

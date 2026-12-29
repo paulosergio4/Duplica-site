@@ -6,12 +6,12 @@
 // Ninguém é apagado: quem sai é DESATIVADO (o nome fica no histórico).
 // "Editar" abre uma janela para mudar nome, usuário, setor ou dar senha nova.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=b073c31';
-import { ehGerente, podeAlterarPessoa, NOME_PAPEL } from '../nucleo/regras.js?v=b073c31';
-import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=b073c31';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=b073c31';
-import { cabecalho, toastHtml } from '../componentes/comuns.js?v=b073c31';
-import { esc, normalizarLogin } from '../util/formato.js?v=b073c31';
+import { estado } from '../nucleo/estado.js?v=289b347';
+import { ehGerente, podeAlterarPessoa, NOME_PAPEL } from '../nucleo/regras.js?v=289b347';
+import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=289b347';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=289b347';
+import { cabecalho, toastHtml } from '../componentes/comuns.js?v=289b347';
+import { esc, normalizarLogin } from '../util/formato.js?v=289b347';
 
 const SETORES = [['Fiscal', 'marca chegou e envia'], ['Financeiro', 'dá o visto'], ['Contabilidade', 'etapa própria'], ['Recebimento', 'CD: recebe, confere, transfere e cuida do estoque']];
 
@@ -92,8 +92,8 @@ function mensagemAcesso({ nome, usuario, senha, setor }, nova) {
   const emp = estado.empresa || {};
   return [
     `Olá, ${nome.split(' ')[0]}!`,
-    nova ? `Sua senha do Duplica (${emp.nome || 'controle de boletos'}) foi trocada. Seguem os dados para entrar:`
-      : `Seu acesso ao Duplica (${emp.nome || 'controle de boletos'}) foi criado, no setor ${setor}. Seguem os dados para entrar:`,
+    nova ? `Sua senha do Lócus Fluxo (${emp.nome || 'notas e boletos'}) foi trocada. Seguem os dados para entrar:`
+      : `Seu acesso ao Lócus Fluxo (${emp.nome || 'notas e boletos'}) foi criado, no setor ${setor}. Seguem os dados para entrar:`,
     '',
     `Site: ${location.origin}`,
     `Empresa: ${emp.codigo || ''}`,

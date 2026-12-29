@@ -2,7 +2,7 @@
 // DUPLICA · telas/agenda.js
 // Agenda: as rotinas e tarefas de cada pessoa, dia a dia, em ordem de hora.
 //   - Toque na bolinha para marcar como feito (vale só para aquele dia).
-//   - Algumas o Duplica marca sozinho quando dá para saber (estoque subido,
+//   - Algumas o Lócus Fluxo marca sozinho quando dá para saber (estoque subido,
 //     transferência criada, nenhuma sem nota, nenhuma perda sem baixa).
 //   - Hora que já passou e não foi feito = atrasada (só no dia de hoje).
 //   - Nova tarefa: só um dia, todo dia, dias da semana ou todo mês.
@@ -11,11 +11,11 @@
 // trabalho, sem repetir as que já caem nele.
 // Quem cuida do CD já começa com as rotinas do guia do estoque.
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=b073c31';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=b073c31';
-import { desenhar } from '../nucleo/desenhar.js?v=b073c31';
-import { toastHtml, cabecalho, vazio } from '../componentes/comuns.js?v=b073c31';
-import { esc, plural, MESES } from '../util/formato.js?v=b073c31';
+import { estado } from '../nucleo/estado.js?v=289b347';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=289b347';
+import { desenhar } from '../nucleo/desenhar.js?v=289b347';
+import { toastHtml, cabecalho, vazio } from '../componentes/comuns.js?v=289b347';
+import { esc, plural, MESES } from '../util/formato.js?v=289b347';
 
 const SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const CURTO = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -70,7 +70,7 @@ function linhaHtml(t, dia) {
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></button>
     <time class="ag-hora num">${t.hora || '—'}</time>
     <div class="ag-txt"><b>${esc(t.titulo)}</b>${t.detalhe ? `<small>${esc(t.detalhe)}</small>` : ''}
-      <span class="ag-tags"><span class="ag-rep">${esc(repeticao(t))}</span>${t.adiada_de ? `<span class="pill p-breve">Passou de ${esc(curtoDia(t.adiada_de))}${t.adiada_motivo ? ` · ${esc(t.adiada_motivo)}` : ''}</span>` : ''}${atrasada ? '<span class="pill p-vencido">Atrasada</span>' : ''}${sistema ? `<span class="pill p-visto">Feito pelo sistema · ${esc(AUTO[t.auto] || '')}</span>` : ''}${!ok && t.auto && !t.auto_ok ? '<span class="ag-auto">o Duplica marca sozinho quando fizer</span>' : ''}</span></div>
+      <span class="ag-tags"><span class="ag-rep">${esc(repeticao(t))}</span>${t.adiada_de ? `<span class="pill p-breve">Passou de ${esc(curtoDia(t.adiada_de))}${t.adiada_motivo ? ` · ${esc(t.adiada_motivo)}` : ''}</span>` : ''}${atrasada ? '<span class="pill p-vencido">Atrasada</span>' : ''}${sistema ? `<span class="pill p-visto">Feito pelo sistema · ${esc(AUTO[t.auto] || '')}</span>` : ''}${!ok && t.auto && !t.auto_ok ? '<span class="ag-auto">o Lócus Fluxo marca sozinho quando fizer</span>' : ''}</span></div>
     <span class="ag-bt">${t.tela ? `<button class="bg" type="button" data-acao="ag-abrir" data-id="${esc(t.tela)}" data-aba="${esc(t.aba || '')}">Abrir</button>` : ''}
       <button class="bg ag-editar" type="button" data-acao="ag-editar" data-id="${t.id}" aria-label="Editar ${esc(t.titulo)}">Editar</button></span></li>`;
 }

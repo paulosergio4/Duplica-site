@@ -9,12 +9,12 @@
 .login-hero h1{margin:0;font-size:clamp(32px,4.4vw,46px);line-height:1.08;font-weight:800;letter-spacing:-1px;max-width:14ch}
 .login-hero p{margin:0;font-size:17px;line-height:1.6;color:var(--menu-txt2);max-width:48ch}
 .trilha{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;font-weight:700}
-.trilha span{padding:7px 12px;border-radius:999px;border:1px solid var(--nevoa)}
-.trilha span.fim{background:var(--creme);color:var(--petroleo);border-color:var(--sobre)}
-.trilha i{color:var(--nevoa);font-style:normal}
+.trilha span{padding:7px 12px;border-radius:999px;border:1px solid var(--menu-on)}
+.trilha span.fim{background:var(--menu-on);color:var(--menu-on-txt);border-color:var(--menu-on)}
+.trilha i{color:var(--menu-txt2);font-style:normal}
 .login-side{flex:1 1 420px;display:flex;align-items:center;justify-content:center;padding-block:40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .login-card{width:100%;max-width:400px;background:var(--creme);border-radius:20px;padding:36px 32px;display:flex;flex-direction:column;gap:18px;box-shadow:var(--sombra-alta)}
-.login-card h2{margin:0;font-size:26px;font-weight:800;color:var(--petroleo)}
+.login-card h2{margin:0;font-size:26px;font-weight:800;color:var(--cafe)}
 .dica{margin:0;padding:12px;border-radius:10px;background:var(--cinza-bg);font-size:13px;line-height:1.5;color:var(--terra)}
 .dica b{color:var(--petroleo)}
 .marca{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:800;letter-spacing:-.5px}
@@ -27,8 +27,9 @@
 .nav{display:flex;flex-direction:column;gap:4px}
 .nav button{width:100%;min-height:46px;padding:0 14px;border:0;border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:transparent;color:var(--menu-txt);font-weight:600;text-align:left}
 .nav button:hover{background:rgba(255,255,255,.08)}
-.nav button[aria-current="page"]{background:var(--creme);color:var(--petroleo);font-weight:800}
+.nav button[aria-current="page"]{background:var(--menu-on);color:var(--menu-on-txt);font-weight:800}
 .badge{min-width:22px;padding:2px 7px;border-radius:999px;background:var(--alerta);color:#fff;font-size:12px;font-weight:700;text-align:center}
+.menu .badge{background:var(--cobre-bg);color:var(--cobre-txt)}
 .eu{margin-top:8px;display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:rgba(255,255,255,.07)}
 .av{width:38px;height:38px;border-radius:50%;background:var(--menu-txt2);color:var(--menu);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
 .eu div{display:flex;flex-direction:column;flex:1;min-width:0}
@@ -38,7 +39,7 @@
 main{flex:999 1 560px;min-width:0;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px),2.5vw);padding-right:max(16px,env(safe-area-inset-right,0px),2.5vw);display:flex;flex-direction:column;gap:22px}
 .topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
 .eyebrow{font-size:12px;font-weight:700;color:var(--terra);text-transform:uppercase;letter-spacing:1.2px}
-.topo h1{margin:4px 0 0;font-size:clamp(26px,3vw,32px);font-weight:800;color:var(--petroleo);letter-spacing:-.5px}
+.topo h1{margin:4px 0 0;font-size:clamp(26px,3vw,32px);font-weight:800;color:var(--cafe);letter-spacing:-.5px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
 .card{text-align:left;padding:18px;border-radius:16px;display:flex;flex-direction:column;gap:6px;background:var(--creme);border:1.5px solid transparent}
 .card:hover{border-color:var(--nevoa)}
@@ -170,7 +171,7 @@ main{flex:999 1 560px;min-width:0;padding-block:28px 48px;padding-left:max(16px,
   .app:has(.abas-baixo) .menu{position:fixed;top:auto;left:0;right:0;bottom:0;max-height:calc(100dvh - 72px);overflow-y:auto;overscroll-behavior:contain;
     border-radius:22px 22px 0 0;z-index:15;gap:14px;padding-top:0;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 32px rgba(0,0,0,.35)}
   .app:has(.abas-baixo) .menu.aberto{animation:gaveta-sobe .22s cubic-bezier(.2,.8,.2,1)}
-  .menu-fundo{position:fixed;inset:0;z-index:14;background:rgba(5,12,20,.55)}
+  .menu-fundo{position:fixed;inset:0;z-index:14;background:rgba(43,40,38,.55)}
   body:has(.menu.aberto .menu-topo){overflow:hidden}
   .menu-topo{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;
     margin:0 -16px 0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:18px 16px 10px max(16px,env(safe-area-inset-left,0px));background:inherit}
@@ -187,7 +188,7 @@ main{flex:999 1 560px;min-width:0;padding-block:28px 48px;padding-left:max(16px,
 .inicio{display:flex;flex-direction:column;gap:12px;max-width:620px}
 .ini-topo{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
 .ini-topo span{font-size:13px;font-weight:600;color:var(--terra)}
-.ini-topo h1{margin:0;font-size:clamp(26px,3vw,32px);font-weight:800;color:var(--petroleo);letter-spacing:-.5px}
+.ini-topo h1{margin:0;font-size:clamp(26px,3vw,32px);font-weight:800;color:var(--cafe);letter-spacing:-.5px}
 .ini-rot{font-size:13px;font-weight:700;color:var(--terra);margin-top:6px}
 .ini-lista{display:flex;flex-direction:column;gap:10px}
 .ini-cartao{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border:0;border-radius:18px;background:var(--creme);color:var(--cafe);text-align:left;cursor:pointer;font:inherit}
@@ -207,7 +208,7 @@ main{flex:999 1 560px;min-width:0;padding-block:28px 48px;padding-left:max(16px,
 .ini-ontem span{font-size:12px;color:var(--terra)}
 
 /* =====================================================================
-   PC mais limpo (dez/2026): menu lateral claro com ícones e grupos,
+   PC mais limpo (dez/2026): menu lateral na cor da Lócus, com ícones e grupos,
    menos contornos, filtros sem borda e conteúdo com largura confortável.
    Só vale de 901px para cima; o celular continua igual.
    ===================================================================== */
@@ -219,23 +220,17 @@ main{flex:999 1 560px;min-width:0;padding-block:28px 48px;padding-left:max(16px,
 .nav-rot{flex:1;min-width:0}
 
 @media (min-width:901px){
-  .menu{flex:0 0 236px;background:var(--creme);color:var(--cafe);border-right:1px solid var(--linha);gap:18px;padding-block:22px 16px;padding-right:14px}
-  .menu .marca{color:var(--petroleo)}
+  .menu{flex:0 0 236px;gap:18px;padding-block:22px 16px;padding-right:14px}
   .empresa{background:transparent;padding:0 14px;gap:0}
-  .empresa small{color:var(--terra)}
-  .empresa b{font-size:14px;font-weight:700;color:var(--cafe)}
+  .empresa b{font-size:14px;font-weight:700}
   .nav{gap:0;flex:1}
-  .nav-titulo{color:var(--apagado);padding:0 12px 6px}
-  .nav button{min-height:40px;padding:0 12px;border-radius:10px;color:var(--terra);font-weight:600;font-size:14px;gap:12px}
-  .nav button:hover{background:var(--creme-2);color:var(--cafe)}
-  .nav button[aria-current="page"]{background:var(--azul-bg);color:var(--petroleo);font-weight:700}
+  .nav-titulo{padding:0 12px 6px}
+  .nav button{min-height:40px;padding:0 12px;border-radius:12px;font-weight:600;font-size:14px;gap:12px}
+  .nav button[aria-current="page"]{font-weight:700}
   .nav button[aria-current="page"] .nav-ic{opacity:1}
-  .eu{margin-top:0;background:transparent;border-top:1px solid var(--linha);border-radius:0;padding:14px 4px 0 12px}
-  .av{background:var(--azul-bg);color:var(--petroleo)}
+  .eu{margin-top:0;background:transparent;border-top:1px solid var(--menu-linha);border-radius:0;padding:14px 4px 0 12px}
   .eu b{font-size:14px}
-  .eu small{color:var(--terra)}
-  .sair{color:var(--terra);width:38px;height:38px}
-  .sair:hover{background:var(--creme-2);color:var(--cafe)}
+  .sair{width:38px;height:38px}
 
   main{padding-block:32px 56px;padding-inline:clamp(24px,3vw,48px);gap:20px}
   main > *{width:100%;max-width:1280px}
@@ -274,13 +269,13 @@ main{flex:999 1 560px;min-width:0;padding-block:28px 48px;padding-left:max(16px,
 .area-sel{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 .area-sel label{font-size:12px;font-weight:700;color:var(--menu-txt2);padding:0 2px}
 .area-sel select{height:44px;font-weight:700;background:rgba(255,255,255,.08);color:var(--menu-txt);border:1px solid rgba(255,255,255,.2)}
-.area-sel select option,.area-sel select optgroup{color:#1F2933;background:#FFFFFF}
+.area-sel select option,.area-sel select optgroup{color:#2B2826;background:#FFFFFF}
 .filiais-sel{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .filiais-sel select{height:42px;min-width:260px;max-width:100%;font-weight:600;padding-right:36px}
 @media (min-width:901px){
-  .area-sel label{color:var(--apagado);padding:0 12px}
-  .area-sel select{background:var(--creme-2);color:var(--cafe);border:1px solid transparent;border-radius:12px}
-  .area-sel select:hover{border-color:var(--linha)}
+  .area-sel label{padding:0 12px}
+  .area-sel select{border-radius:12px}
+  .area-sel select:hover{border-color:var(--menu-txt2)}
 }
 .filiais.filiais-sel{background:transparent;padding:0}
 .ini-vazio{margin:0;padding:22px 20px;border-radius:16px;background:var(--creme);font-weight:700;color:var(--cafe)}
@@ -302,9 +297,9 @@ main{flex:999 1 560px;min-width:0;padding-block:28px 48px;padding-left:max(16px,
 .ldt-item:only-child::before{display:none}
 .ldt-hora{font-size:13px;font-weight:600;color:var(--terra);text-align:right}
 .ldt-ic{position:relative;z-index:1;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 0 0 4px var(--salvia)}
-.ldt-ic.c-azul{background:#3B7DDD}.ldt-ic.c-amarelo{background:#D9A21B}.ldt-ic.c-verde{background:#1FA45A}
-.ldt-ic.c-turquesa{background:#13A3A0}.ldt-ic.c-vermelho{background:#E0533D}.ldt-ic.c-cinza{background:#7E8C9B}
-.ldt-ic.c-laranja{background:#EC7B24}.ldt-ic.c-roxo{background:#7C5CD6}.ldt-ic.c-petroleo{background:#1B4F80}
+.ldt-ic.c-azul{background:#5B7C8D}.ldt-ic.c-amarelo{background:#B58526}.ldt-ic.c-verde{background:#3F7A4E}
+.ldt-ic.c-turquesa{background:#4A8A82}.ldt-ic.c-vermelho{background:#A8453A}.ldt-ic.c-cinza{background:#857C72}
+.ldt-ic.c-laranja{background:#B87A55}.ldt-ic.c-roxo{background:#7D6485}.ldt-ic.c-petroleo{background:#4F5B46}
 .ldt-cartao{display:flex;flex-direction:column;gap:3px;width:100%;padding:14px 16px;border:1px solid var(--linha);border-radius:14px;background:var(--creme);color:var(--cafe);text-align:left;font:inherit;cursor:pointer}
 .ldt-cartao:hover{background:var(--hover)}
 .ldt-cartao>b{font-size:15px;font-weight:700}
