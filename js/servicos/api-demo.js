@@ -12,10 +12,10 @@
 //   enviarFoto(id, arquivo)           urlFoto(caminho)
 //   criarUsuario(dados)               atualizarPessoa(id, mudancas)     editarUsuario(dados)
 //   salvarFilial(nome, cnpj)          renomearFilial(id, novoNome)
-//   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()
+//   lancarAvulso(dados)               salvarRecorrencia(dados)        gerarRecorrentes()   listarServicos()
 // =====================================================================
-import { soDigitos, normalizarLogin } from '../util/formato.js?v=289b347';
-import { dvChave } from '../util/chave.js?v=289b347';
+import { soDigitos, normalizarLogin } from '../util/formato.js?v=2d2589f';
+import { dvChave } from '../util/chave.js?v=2d2589f';
 
 const CHAVE = 'duplica-demo-v2';
 const SESSAO = 'duplica-demo-sessao';
@@ -488,13 +488,20 @@ export const apiDemo = {
 
   async salvarRecorrencia(dados) {
     const p = eu(), d = carregar();
-    if (!(p.papel === 'gerente' || ['Fiscal', 'Financeiro'].includes(p.setor))) throw new Error('Só Fiscal ou Financeiro cuidam das contas fixas.');
+    if (!(p.papel === 'gerente' || ['Fiscal', 'Financeiro'].includes(p.setor))) throw new Error('Só Fiscal ou Financeiro cuidam dos serviços recorrentes.');
     d.recorrencias = d.recorrencias || [];
     const campos = { filial_id: dados.filial_id, fornecedor: dados.fornecedor, fornecedor_cnpj: soDigitos(dados.fornecedor_cnpj) || null,
       descricao: dados.descricao, valor: Number(dados.valor), dia: Number(dados.dia) };
     if (dados.id) Object.assign(d.recorrencias.find((r) => r.id === dados.id), campos, dados.ativa === undefined ? {} : { ativa: dados.ativa });
     else d.recorrencias.push({ id: id(), ...campos, ativa: true, inicio: new Date().toISOString().slice(0, 10), criado_por: p.nome });
     salvar();
+  },
+
+  async listarServicos() {
+    const d = carregar();
+    return (d.notas || []).filter((n) => ['servico', 'recorrente'].includes(n.tipo))
+      .map((n) => ({ ...n, boletos: (d.boletos || []).filter((b) => b.nota_id === n.id) }))
+      .sort((a, b) => (a.emissao < b.emissao ? 1 : -1));
   },
 
   async gerarRecorrentes() {

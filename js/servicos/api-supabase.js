@@ -7,8 +7,8 @@
 // Usuários → função "usuarios" no servidor          (supabase/functions/usuarios)
 // =====================================================================
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { CONFIG } from '../config.js?v=289b347';
-import { normalizarLogin } from '../util/formato.js?v=289b347';
+import { CONFIG } from '../config.js?v=2d2589f';
+import { normalizarLogin } from '../util/formato.js?v=2d2589f';
 
 // login guardado só nesta aba (sessionStorage): fechou a aba ou o navegador, pede usuário e senha de novo
 let guarda;
@@ -321,6 +321,15 @@ export const apiSupabase = {
     const { data, error } = await sb.rpc('salvar_recorrencia', { dados });
     falha(error);
     return data;
+  },
+
+  /** Notas de serviço (NFS-e avulsa e as geradas pelos serviços recorrentes) dos últimos 6 meses, com os boletos */
+  async listarServicos() {
+    const de = new Date(); de.setDate(de.getDate() - 180);
+    return buscarTodas(() => sb.from('notas')
+      .select('id,filial_id,tipo,numero,valor,fornecedor,descricao,emissao,importado_por,boletos(id,etapa,vencimento,valor,pago_em)')
+      .in('tipo', ['servico', 'recorrente']).gte('emissao', de.toISOString().slice(0, 10))
+      .order('emissao', { ascending: false }));
   },
 
   async gerarRecorrentes() {

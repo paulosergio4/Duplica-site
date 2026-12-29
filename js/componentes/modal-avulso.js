@@ -7,11 +7,11 @@
 //
 // Botão que abre: data-acao="abrir-avulso"   (Fiscal e Financeiro)
 // =====================================================================
-import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=289b347';
-import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=289b347';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=289b347';
-import { esc, brl, dataBR, hojeISO, mascaraCnpj } from '../util/formato.js?v=289b347';
-import { TIPOS_NOTA } from './comuns.js?v=289b347';
+import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=2d2589f';
+import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=2d2589f';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=2d2589f';
+import { esc, brl, dataBR, hojeISO, mascaraCnpj } from '../util/formato.js?v=2d2589f';
+import { TIPOS_NOTA } from './comuns.js?v=2d2589f';
 
 /** Copia o que está digitado na janela para o estado (para não perder ao redesenhar) */
 function lerCampos() {
@@ -135,6 +135,7 @@ registrarAcoes({
         emissao: v.emissao, filial_id: v.filial, descricao: v.descricao.trim(), parcelas });
     } catch (e) { m.erro = e.message; desenhar(); return; }
     estado.modal = null;
+    estado.servicos = null;   // aba Serviços recarrega a lista de notas
     await recarregar();
     avisar(`${parcelas.length > 1 ? `${parcelas.length} boletos lançados` : 'Boleto lançado'} para ${v.fornecedor.trim()}. ${parcelas.length > 1 ? 'Estão' : 'Está'} como “Não chegou” até alguém marcar.`);
   }),
