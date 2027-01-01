@@ -7,11 +7,11 @@
 // "Não chegou" no começo do mês do vencimento (só o mês corrente), para ninguém esquecer.
 // Quem vê: Fiscal, Financeiro e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js';
-import { desenhar, recarregar } from '../nucleo/desenhar.js';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js';
-import { esc, brl, cnpjFormatado, mascaraCnpj, plural, dataBR } from '../util/formato.js';
+import { estado, filialDe } from '../nucleo/estado.js?v=508b1dc';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=508b1dc';
+import { desenhar, recarregar } from '../nucleo/desenhar.js?v=508b1dc';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=508b1dc';
+import { esc, brl, cnpjFormatado, mascaraCnpj, plural, dataBR } from '../util/formato.js?v=508b1dc';
 
 const numero = (t) => Number(String(t).replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
 const valorBR = (v) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 });

@@ -8,12 +8,12 @@
 //     O Fiscal baixa a planilha para lançar a baixa no Avanço e marca "Baixa lançada".
 // Quem vê: Recebimento, Fiscal e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=2d2589f';
-import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=2d2589f';
-import { desenhar } from '../nucleo/desenhar.js?v=2d2589f';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=2d2589f';
-import { esc, brl, plural, dataBR, dataHoraBR, hojeISO } from '../util/formato.js?v=2d2589f';
-import { abrirCamera, bip } from '../util/camera.js?v=2d2589f';
+import { estado, filialDe } from '../nucleo/estado.js?v=508b1dc';
+import { registrarAcoes, registrarFormulario, avisar, executar } from '../nucleo/eventos.js?v=508b1dc';
+import { desenhar } from '../nucleo/desenhar.js?v=508b1dc';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=508b1dc';
+import { esc, brl, plural, dataBR, dataHoraBR, hojeISO } from '../util/formato.js?v=508b1dc';
+import { abrirCamera, bip } from '../util/camera.js?v=508b1dc';
 
 const ehFiscal = (p) => p.papel === 'gerente' || p.setor === 'Fiscal';
 const numeroLoja = (f) => Number((/loja\s*(\d+)/i.exec(f?.nome || '') || [])[1]) || null;

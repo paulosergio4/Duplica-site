@@ -14,11 +14,11 @@
 // As sugestões que saem do CD viram transferência no Lócus Fluxo com um toque;
 // as entre lojas saem em planilha (Loja;Item;Descricao;Quantidade).
 // =====================================================================
-import { estado } from '../nucleo/estado.js?v=2d2589f';
-import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=2d2589f';
-import { desenhar } from '../nucleo/desenhar.js?v=2d2589f';
-import { vazio } from '../componentes/comuns.js?v=2d2589f';
-import { esc, plural, dataHoraBR } from '../util/formato.js?v=2d2589f';
+import { estado } from '../nucleo/estado.js?v=508b1dc';
+import { registrarAcoes, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=508b1dc';
+import { desenhar } from '../nucleo/desenhar.js?v=508b1dc';
+import { vazio } from '../componentes/comuns.js?v=508b1dc';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=508b1dc';
 
 export const REGRAS = { MIN: 3, ALVO: 7, SOBRA: 14, EXCESSO: 60, GRITANTE: 120 };
 const qtd = (q) => Number(q).toLocaleString('pt-BR', { maximumFractionDigits: 3 });

@@ -4,22 +4,22 @@
 // Para criar uma tela nova: copie um arquivo desta pasta, mude o "id",
 // "rotulo", "visivel" e "render", e acrescente aqui.
 // =====================================================================
-import { telaFiscal } from './fiscal.js?v=2d2589f';
-import { telaFinanceiro } from './financeiro.js?v=2d2589f';
-import { telaCalendario } from './calendario.js?v=2d2589f';
-import { telaContasFixas } from './contas-fixas.js?v=2d2589f';
-import { telaContabilidade } from './contabilidade.js?v=2d2589f';
-import { telaUsuarios } from './usuarios.js?v=2d2589f';
-import { telaFiliais } from './filiais.js?v=2d2589f';
-import { telaRecebimento } from './recebimento.js?v=2d2589f';
-import { telaTransferencias } from './transferencias.js?v=2d2589f';
-import { telaEntrada } from './entrada.js?v=2d2589f';
-import { telaValidade } from './validade.js?v=2d2589f';
-import { telaInicio } from './inicio.js?v=2d2589f';
-import { telaAgenda } from './agenda.js?v=2d2589f';
-import { telaEstoque } from './estoque.js?v=2d2589f';
-import { telaClientes } from './clientes.js?v=2d2589f';
-import { estado } from '../nucleo/estado.js?v=2d2589f';
+import { telaFiscal } from './fiscal.js?v=508b1dc';
+import { telaFinanceiro } from './financeiro.js?v=508b1dc';
+import { telaCalendario } from './calendario.js?v=508b1dc';
+import { telaContasFixas } from './contas-fixas.js?v=508b1dc';
+import { telaContabilidade } from './contabilidade.js?v=508b1dc';
+import { telaUsuarios } from './usuarios.js?v=508b1dc';
+import { telaFiliais } from './filiais.js?v=508b1dc';
+import { telaRecebimento } from './recebimento.js?v=508b1dc';
+import { telaTransferencias } from './transferencias.js?v=508b1dc';
+import { telaEntrada } from './entrada.js?v=508b1dc';
+import { telaValidade } from './validade.js?v=508b1dc';
+import { telaInicio } from './inicio.js?v=508b1dc';
+import { telaAgenda } from './agenda.js?v=508b1dc';
+import { telaEstoque } from './estoque.js?v=508b1dc';
+import { telaClientes } from './clientes.js?v=508b1dc';
+import { estado } from '../nucleo/estado.js?v=508b1dc';
 
 export const TELAS = [telaInicio, telaAgenda, telaFiscal, telaRecebimento, telaEntrada, telaTransferencias, telaValidade, telaEstoque, telaClientes, telaFinanceiro, telaCalendario, telaContasFixas, telaContabilidade, telaUsuarios, telaFiliais];
 

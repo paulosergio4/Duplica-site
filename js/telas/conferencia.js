@@ -18,12 +18,12 @@
 //   - As fotos ficam 3 meses; depois o Fiscal/Admin apaga sozinho (ver
 //     limparFotosProduto) e fica só quem conferiu e quando.
 // =====================================================================
-import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=2d2589f';
-import { registrarAcoes, registrarCampo, registrarFormulario, avisar } from '../nucleo/eventos.js?v=2d2589f';
-import { desenhar } from '../nucleo/desenhar.js?v=2d2589f';
-import { esc, plural, dataHoraBR } from '../util/formato.js?v=2d2589f';
-import { abrirCamera, bip } from '../util/camera.js?v=2d2589f';
-import { lerData } from './validade.js?v=2d2589f';
+import { estado, notaDe, filialDe } from '../nucleo/estado.js?v=508b1dc';
+import { registrarAcoes, registrarCampo, registrarFormulario, avisar } from '../nucleo/eventos.js?v=508b1dc';
+import { desenhar } from '../nucleo/desenhar.js?v=508b1dc';
+import { esc, plural, dataHoraBR } from '../util/formato.js?v=508b1dc';
+import { abrirCamera, bip } from '../util/camera.js?v=508b1dc';
+import { lerData } from './validade.js?v=508b1dc';
 
 const semZeros = (t) => String(t || '').replace(/\D/g, '').replace(/^0+/, '');
 const diasAte = (iso) => Math.round((new Date(iso + 'T12:00:00') - new Date(new Date().toLocaleDateString('sv-SE') + 'T12:00:00')) / 864e5);
