@@ -7,7 +7,7 @@
 .painel{flex:1 1 340px;max-width:100%;background:var(--creme);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:20px;box-shadow:var(--sombra-alta)}
 /* detalhes do boleto abertos como janela no meio da tela (fica abaixo das janelas de confirmação) */
 .painel-fundo{z-index:15}
-.painel-modal{flex:none;width:100%;max-width:640px;max-height:calc(100vh - 48px);overflow-y:auto}
+.painel-modal{flex:none;width:100%;max-width:640px;max-height:calc(100vh - 48px);overflow-y:auto;overflow-x:hidden}
 .painel-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .painel-h div{display:flex;flex-direction:column;gap:4px}
 .painel-h small{font-size:12px;font-weight:700;color:var(--terra)}
@@ -38,7 +38,7 @@
 .hist small{font-size:12px;color:var(--terra)}
 
 /* seções genéricas */
-.secao{background:var(--creme);border-radius:16px;overflow:hidden}
+.secao{background:var(--creme);border-radius:16px;overflow:hidden;max-width:100%}
 .secao-h{padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--linha)}
 .secao-h h2{margin:0;font-size:18px;font-weight:800;color:var(--petroleo)}
 .visto{flex:none;justify-content:center;height:42px;padding:0 18px;border:0;border-radius:999px;background:var(--musgo);color:#fff;font-weight:700;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
@@ -66,7 +66,7 @@
 .filiais button[aria-pressed="true"] span{background:rgba(128,128,128,.28);color:var(--sobre)}
 .lote{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px;background:var(--hist-bg);border-bottom:1px solid var(--linha)}
 .lote small{font-size:12px;color:var(--terra);margin-right:auto}
-.grupo{padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--hist-bg);border-bottom:1px solid var(--linha);min-width:660px}
+.grupo{padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--hist-bg);border-bottom:1px solid var(--linha);min-width:0}
 .grupo .kv{margin-right:auto}
 .cal-item{padding:14px 20px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--linha)}
 .cal-item:last-child{border-bottom:0}
@@ -126,7 +126,7 @@
 
 /* ---------- boleto avulso / contas fixas ---------- */
 .p-tipo{background:var(--azul-bg);color:var(--azul-txt)}
-.modal-largo{max-width:620px;max-height:calc(100vh - 48px);overflow-y:auto}
+.modal-largo{max-width:620px;max-height:calc(100vh - 48px);overflow-y:auto;overflow-x:hidden}
 .av-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .av-grade .av-largo{grid-column:1 / -1}
 .av-parcela{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
@@ -258,7 +258,7 @@
 @media (max-width:760px){.rec-tickets .rec-ticket{align-items:flex-start}}
 
 /* ---------- janela "Ver nota" ---------- */
-.modal-nota{max-width:760px;width:100%;max-height:calc(100vh - 48px);overflow-y:auto;gap:14px}
+.modal-nota{max-width:760px;width:100%;max-height:calc(100vh - 48px);overflow-y:auto;overflow-x:hidden;gap:14px}
 .nota-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .nota-topo h2{margin:0}
 .nota-topo small{color:var(--terra)}
@@ -277,7 +277,7 @@
 .nota-botoes{flex-wrap:wrap}
 @media (max-width:760px){.nota-item{grid-template-columns:1fr auto}.nota-item>span:last-child{display:none}.nota-boleto{grid-template-columns:36px 1fr auto}.nota-boleto>.pill{grid-column:1 / -1;justify-self:start}}
 .conf-divergente{color:var(--ocre-txt);font-size:12px;font-weight:600}
-.qual-lista{display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow-y:auto}
+.qual-lista{display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow-y:auto;overflow-x:hidden}
 .qual-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;height:auto !important;padding:12px 14px !important;text-align:left}
 .qual-item small{color:var(--terra);font-weight:500}
 

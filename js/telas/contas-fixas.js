@@ -7,11 +7,11 @@
 // "Não chegou" no começo do mês do vencimento (só o mês corrente), para ninguém esquecer.
 // Quem vê: Fiscal, Financeiro e gerente.
 // =====================================================================
-import { estado, filialDe } from '../nucleo/estado.js?v=2d2589f';
-import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js?v=2d2589f';
-import { desenhar, recarregar } from '../nucleo/desenhar.js?v=2d2589f';
-import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js?v=2d2589f';
-import { esc, brl, cnpjFormatado, mascaraCnpj, plural, dataBR } from '../util/formato.js?v=2d2589f';
+import { estado, filialDe } from '../nucleo/estado.js';
+import { registrarAcoes, registrarFormulario, registrarCampo, avisar, executar } from '../nucleo/eventos.js';
+import { desenhar, recarregar } from '../nucleo/desenhar.js';
+import { cabecalho, toastHtml, vazio } from '../componentes/comuns.js';
+import { esc, brl, cnpjFormatado, mascaraCnpj, plural, dataBR } from '../util/formato.js';
 
 const numero = (t) => Number(String(t).replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
 const valorBR = (v) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
@@ -45,7 +45,7 @@ function secaoNotas() {
   const blocos = [...meses.entries()].map(([k, ns]) => `<div class="secao-h" style="border-top:1px solid var(--linha)"><h3 style="margin:0;font-size:15px">${esc(nomeMes(k))}</h3>
       <span class="num" style="font-size:13px;color:var(--terra)">${plural(ns.length, 'nota', 'notas')} · <b>${brl(ns.reduce((s, n) => s + Number(n.valor || 0), 0))}</b></span></div>
     ${ns.map((n) => { const [t, c] = situacao(n); const venc = (n.boletos || []).map((b) => b.vencimento).filter(Boolean).sort()[0];
-      return `<div class="u-linha" style="min-width:720px">
+      return `<div class="u-linha">
         <span class="av num" aria-hidden="true" title="dia da emissão">${esc((n.emissao || '').slice(8, 10))}</span>
         <div class="u-info"><b>${esc(n.fornecedor || '')}</b><small>${n.tipo === 'recorrente' ? 'Recorrente' : 'NFS'} ${esc(n.numero || '')}${n.descricao ? ' · ' + esc(n.descricao) : ''} · ${esc(filialDe(n.filial_id)?.nome || '')}${venc ? ' · vence ' + dataBR(venc) : ''}</small></div>
         <b class="num" style="width:120px">${brl(n.valor)}</b>
@@ -70,7 +70,7 @@ export const telaContasFixas = {
     const ativas = lista.filter((r) => r.ativa);
     const totalMes = ativas.reduce((s, r) => s + Number(r.valor), 0);
 
-    const linhas = lista.map((r) => `<div class="u-linha${r.ativa ? '' : ' off'}" style="min-width:720px">
+    const linhas = lista.map((r) => `<div class="u-linha${r.ativa ? '' : ' off'}">
         <span class="av num" aria-hidden="true" title="dia do vencimento">${r.dia}</span>
         <div class="u-info"><b>${esc(r.descricao)}</b><small>${esc(r.fornecedor)}${r.fornecedor_cnpj ? ' · ' + cnpjFormatado(r.fornecedor_cnpj) : ''} · ${esc(filialDe(r.filial_id)?.nome || '')}</small></div>
         <b class="num" style="width:120px">${brl(r.valor)}</b>

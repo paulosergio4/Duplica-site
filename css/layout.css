@@ -70,8 +70,8 @@ main{flex:999 1 560px;min-width:0;padding-block:28px 48px;padding-left:max(16px,
 .barra{height:8px;border-radius:99px;background:var(--linha);overflow:hidden}
 .barra i{display:block;height:100%;border-radius:99px;background:var(--petroleo)}
 .barra i.ok{background:var(--musgo)}
-.rolagem{overflow-x:auto}
-.linha{padding:14px 20px;display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--linha);min-width:660px}
+.rolagem{overflow-x:visible}
+.linha{padding:14px 20px;display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--linha);min-width:0;flex-wrap:wrap}
 .linha:last-child{border-bottom:0}
 .linha:hover{background:var(--hover)}
 .linha.alerta{background:var(--alerta-row);box-shadow:inset 4px 0 0 var(--alerta)}
@@ -89,7 +89,7 @@ main{flex:999 1 560px;min-width:0;padding-block:28px 48px;padding-left:max(16px,
 /* PC: a lateral fica fixa na tela enquanto a página rola */
 @media (min-width:901px){
   .app{flex-wrap:nowrap;align-items:flex-start}
-  .menu{flex:0 0 250px;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .menu{flex:0 0 250px;position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden}
 }
 @media (max-width:900px){
   .app{flex-direction:column;flex-wrap:nowrap}
@@ -168,7 +168,7 @@ main{flex:999 1 560px;min-width:0;padding-block:28px 48px;padding-left:max(16px,
   .app:has(.abas-baixo) .botao-menu{display:none}
   .app:has(.abas-baixo) main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   /* "Mais": gaveta que sobe de baixo, por trás das abas, com fundo escuro */
-  .app:has(.abas-baixo) .menu{position:fixed;top:auto;left:0;right:0;bottom:0;max-height:calc(100dvh - 72px);overflow-y:auto;overscroll-behavior:contain;
+  .app:has(.abas-baixo) .menu{position:fixed;top:auto;left:0;right:0;bottom:0;max-height:calc(100dvh - 72px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
     border-radius:22px 22px 0 0;z-index:15;gap:14px;padding-top:0;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 32px rgba(0,0,0,.35)}
   .app:has(.abas-baixo) .menu.aberto{animation:gaveta-sobe .22s cubic-bezier(.2,.8,.2,1)}
   .menu-fundo{position:fixed;inset:0;z-index:14;background:rgba(43,40,38,.55)}

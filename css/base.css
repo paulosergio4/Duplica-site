@@ -36,7 +36,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none !important}
-html,body{min-height:100%}
+html,body{min-height:100%;overflow-x:clip}
 body{margin:0;background:var(--salvia);color:var(--cafe);font-family:var(--f);font-size:15px}
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 a{color:var(--petroleo)}
