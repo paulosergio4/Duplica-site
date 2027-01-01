@@ -456,13 +456,19 @@
 .cv-nota{margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--creme-2)}
 
 /* diagnóstico do estoque */
-.ed-rolar{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 20px 8px}
-.ed-tab{min-width:560px;width:100%}
+.ed-rolar{padding:0 20px 8px}
+.ed-tab{width:100%;margin:0;table-layout:fixed}
+.ed-tab th,.ed-tab td{padding-left:6px;padding-right:6px}
+.ed-tab td small{white-space:nowrap}
+.ed-tab th{white-space:normal;line-height:1.25;vertical-align:bottom}
+.ed-tab th:first-child,.ed-tab td:first-child{width:16%;padding-left:0}
+.ed-tab th:last-child,.ed-tab td:last-child{padding-right:0}
 .ed-tab td small{display:block;font-size:11px;color:var(--terra);font-weight:600}
 .ed-tab .ed-total td{font-weight:800;border-top:2px solid var(--linha)}
 .ed-alerta{color:var(--alerta-txt);font-weight:800}
 .ed-tab small.ed-melhor{color:var(--musgo-txt)}
 .ed-tab small.ed-pior{color:var(--alerta-txt)}
+@media (max-width:720px){.ed-rolar{padding:0 10px 8px}.ed-tab{font-size:12px}.ed-tab th{font-size:10px}.ed-tab td small{font-size:9.5px}.ed-tab th,.ed-tab td{padding-left:3px;padding-right:3px}.ed-tab th:first-child,.ed-tab td:first-child{width:14%}}
 .ed-evol{padding:8px 0 4px}
 .ed-evol h3{font-size:16px;margin:8px 20px}
 .ed .conf-cega{margin:12px 20px}
